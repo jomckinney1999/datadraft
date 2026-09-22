@@ -4,7 +4,7 @@
 
 Last updated: July 18, 2026
 
-This policy is issued by Jojo Lee McKinney, doing business as SQL Sports (a sole proprietorship, [mailing address]).
+This policy is issued by Jojo Lee McKinney, doing business as DataDraft (a sole proprietorship, [mailing address]).
 
 ---
 
