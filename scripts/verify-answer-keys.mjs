@@ -236,6 +236,28 @@ stage("Question bank (same seeded lesson DB)");
     if (!q) problems.push(`season pass: starter question "${id}" doesn't exist`);
     else if (q.lang !== "sql" || q.difficulty !== "easy") problems.push(`season pass: starter question "${id}" isn't easy SQL`);
   }
+  // "Easy" means the basics: SELECT, WHERE, ORDER BY, LIMIT, DISTINCT,
+  // GROUP BY with COUNT/SUM/AVG/MIN/MAX, and at most one JOIN. On 2026-12-01
+  // the home page's "easy" warm-up was building "J.Goff" with SUBSTR, INSTR
+  // and ||, which a beginner has never met. strftime is allowed only when the
+  // question spells the call out.
+  {
+    const NOT_EASY = [
+      [/\|\|/, "|| (string concatenation)"], [/\bOVER\b/i, "a window function"], [/^\s*WITH\b/i, "a CTE"],
+      [/\bUNION\b/i, "UNION"], [/\bEXISTS\b/i, "EXISTS"], [/\(\s*SELECT\b/i, "a subquery"],
+      [/\bprintf\b/i, "printf"], [/\bSUBSTR\b/i, "SUBSTR"], [/\bINSTR\b/i, "INSTR"], [/\bGROUP_CONCAT\b/i, "GROUP_CONCAT"],
+      [/\bREPLACE\b/i, "REPLACE"], [/\b[LR]?TRIM\b/i, "TRIM"], [/\bjulianday\b/i, "julianday"], [/\bCAST\b/i, "CAST"],
+      [/\bCASE\b/i, "CASE"], [/\bHAVING\b/i, "HAVING"],
+    ];
+    for (const q of bank.QUESTIONS.filter((x) => x.lang === "sql" && x.difficulty === "easy")) {
+      const uses = NOT_EASY.filter(([re]) => re.test(q.expected)).map(([, what]) => what);
+      if ((q.expected.match(/\bJOIN\b/gi) ?? []).length > 1) uses.push("more than one JOIN");
+      if (/\bstrftime\b/i.test(q.expected) && !/strftime/.test(`${q.ask} ${q.prompt} ${q.returns}`)) {
+        uses.push("strftime the question doesn't spell out");
+      }
+      if (uses.length) problems.push(`question ${q.id} is marked easy but its key uses ${uses.join(", ")}: make it medium`);
+    }
+  }
   // The home page only ever shows an easy SQL question (frontDoorQuestion),
   // and it has to be free on its day, or the front door would open on a
   // paywall once the gate is on.
@@ -479,29 +501,57 @@ ${q.expected}`);
   }
 }
 
-// Every question must get its own day before any repeats, within its own
-// language. The rotation walks a stride co-prime with that language's pool
-// size to guarantee it; if someone adds a question and the stride silently
-// stops being co-prime, this catches it.
-for (const lang of ["sql", "python", "r", "excel"]) {
-  const pool = questions.questionsIn(lang);
-  if (pool.length === 0) {
-    problems.push(`no questions at all in ${lang} — the nav offers a filter with nothing behind it`);
-    continue;
-  }
-  const seen = new Set();
-  // Count from the day the whole pool is in the rotation: a question with an
-  // `added` date only joins on that day, so before it the pool is smaller.
-  const latest = pool.map((q) => q.added).filter(Boolean).sort().pop();
-  const startMs = Date.parse(`${latest && latest > "2026-01-01" ? latest : "2026-01-01"}T00:00:00Z`);
-  for (let i = 0; i < pool.length; i++) {
-    const day = new Date(startMs + i * 86400000).toISOString().slice(0, 10);
-    seen.add(questions.questionOfTheDay(day, lang).id);
-  }
-  if (seen.size !== pool.length) {
-    problems.push(
-      `QOTD rotation repeats in ${lang}: ${pool.length} questions but only ${seen.size} distinct in the first ${pool.length} days`,
-    );
+// No question repeats until every question in its language has had a day,
+// and nothing comes back inside two weeks: the language dailies and the home
+// page's warm-up alike. The old stride walk only held while a pool stayed the
+// same size, and by 2026-12-01 the SQL daily had already repeated three times.
+// This checks the property, not the algorithm: it replays every day from
+// launch (the old picks before DAILY_CUTOVER count as history) and enforces
+// it from the cutover through two years from today.
+{
+  const LAUNCH = questions.DAILY_LAUNCH;
+  const CUTOVER = questions.DAILY_CUTOVER;
+  const GAP = questions.DAILY_MIN_GAP;
+  const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const end = addDays(questions.leagueDay(), 730);
+  for (const lang of ["sql", "python", "r", "excel", "front door"]) {
+    const isFront = lang === "front door";
+    const all = isFront ? [] : questions.questionsIn(lang);
+    if (!isFront && all.length === 0) {
+      problems.push(`no questions at all in ${lang} — the nav offers a filter with nothing behind it`);
+      continue;
+    }
+    const last = new Map();
+    const cycle = new Set();
+    let bad = 0;
+    for (let day = LAUNCH; day <= end && bad < 3; day = addDays(day, 1)) {
+      const q = isFront ? questions.frontDoorQuestion(day).question : questions.questionOfTheDay(day, lang);
+      const enforce = day >= CUTOVER;
+      if (enforce && last.has(q.id)) {
+        const gap = (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${last.get(q.id)}T00:00:00Z`)) / 86400000;
+        if (gap <= GAP) {
+          problems.push(`${lang} rotation: "${q.id}" on ${day} again after ${gap} days (it was on ${last.get(q.id)})`);
+          bad++;
+        }
+      }
+      if (!isFront && cycle.has(q.id)) {
+        // A repeat is only allowed once the whole pool has had a day.
+        const pool = all.filter((x) => !x.added || x.added <= day);
+        const unseen = pool.filter((x) => !cycle.has(x.id));
+        if (enforce && unseen.length > 0) {
+          problems.push(`${lang} rotation: "${q.id}" repeats on ${day} while ${unseen.length} questions (e.g. "${unseen[0].id}") haven't had a day`);
+          bad++;
+        }
+        if (unseen.length === 0 || !enforce) cycle.clear();
+      }
+      cycle.add(q.id);
+      last.set(q.id, day);
+    }
+    // Every question gets a day at all.
+    if (!isFront) {
+      const never = all.filter((x) => !last.has(x.id));
+      if (never.length) problems.push(`${lang} rotation: ${never.length} questions never get a day (e.g. "${never[0].id}")`);
+    }
   }
 }
 

@@ -2307,7 +2307,7 @@ ORDER BY streak_weeks DESC, player;`,
     id: "christmas-football",
     title: "Christmas Football",
     ask: "For each season, count the games played on December 25 and show which weekday that was.",
-    difficulty: "easy",
+    difficulty: "medium",
     lang: "sql",
     added: "2026-10-03",
     tags: ["Dates", "strftime", "GROUP BY"],
@@ -4273,7 +4273,7 @@ ORDER BY empty_weeks DESC, r.team_name;`,
     id: "best-sellers",
     title: "Best Sellers",
     ask: "Find the five products with the most units sold, leaving out cancelled orders.",
-    difficulty: "easy",
+    difficulty: "medium",
     lang: "sql",
     added: "2026-10-06",
     tags: ["JOIN", "GROUP BY", "SUM", "LIMIT"],
@@ -4299,7 +4299,7 @@ LIMIT 5;`,
     id: "rush-season",
     title: "Rush Season",
     ask: "Find the three months with the most orders.",
-    difficulty: "easy",
+    difficulty: "medium",
     lang: "sql",
     added: "2026-10-06",
     tags: ["Dates", "strftime", "GROUP BY"],
@@ -5669,7 +5669,7 @@ FROM (
     id: "initial-here",
     title: "Initial Here",
     ask: "For each player, build his play-by-play name: first initial, a full stop, then the rest of the name after the first space (like J.Goff).",
-    difficulty: "easy",
+    difficulty: "medium",
     lang: "sql",
     added: "2026-10-07",
     tags: ["SUBSTR", "INSTR", "Strings"],
@@ -6065,7 +6065,7 @@ ORDER BY full_kit_customers DESC, team;`,
     id: "waiver-headline",
     title: "Waiver Headline",
     ask: "Format each waiver-wire player as a headline, a rostered-share line and a signed move.",
-    difficulty: "easy",
+    difficulty: "medium",
     lang: "sql",
     added: "2026-10-07",
     tags: ["Strings", "ORDER BY"],
@@ -6260,7 +6260,7 @@ LIMIT 4;`,
     id: "team-sheets",
     title: "Team Sheets",
     ask: "For each fantasy team, list its players in one comma-separated string, A–Z.",
-    difficulty: "easy",
+    difficulty: "medium",
     lang: "sql",
     added: "2026-10-07",
     tags: ["GROUP_CONCAT", "Strings", "GROUP BY"],
@@ -6378,7 +6378,7 @@ ORDER BY situation DESC;`,
     id: "order-references",
     title: "Order References",
     ask: "Build a reference like GG-02248-WEB for the five most recent orders.",
-    difficulty: "easy",
+    difficulty: "medium",
     lang: "sql",
     added: "2026-10-07",
     tags: ["Strings", "ORDER BY", "LIMIT"],
@@ -6985,23 +6985,156 @@ export function questionsIn(lang: QuestionLang): Question[] {
   return QUESTIONS.filter((q) => q.lang === lang);
 }
 
-/** The day's pick from a pool, walked by a co-prime stride (see dailyStride). */
-function pickForDay(pool: Question[], day: string): Question {
+/**
+ * The old walk: the day's pick from a pool by a co-prime stride (see
+ * dailyStride). It visits every question before repeating only while the
+ * pool stays the same size; every batch of new questions re-dealt it, and by
+ * 2026-12-01 the SQL daily had repeated three times (Tied Up after 22 days)
+ * and the smaller languages after as little as two. It still decides every
+ * day before DAILY_CUTOVER, so no day that has already been played changes.
+ */
+function legacyPick(pool: Question[], day: string): Question {
   const dayNumber = Math.floor(Date.parse(`${day}T00:00:00Z`) / MS_PER_DAY);
   const n = pool.length;
   const index = (((dayNumber * dailyStride(n)) % n) + n) % n;
   return pool[index];
 }
 
+/** Daily #1 (lib/daily-share.ts), where every rotation's history starts. */
+export const DAILY_LAUNCH = "2026-10-02";
+/**
+ * From this day on, the no-repeat schedule below decides. It is after the
+ * day the change shipped, so nobody's question changed mid-day.
+ */
+export const DAILY_CUTOVER = "2026-12-03";
+/** A new cycle never opens on a question shown in the last two weeks. */
+export const DAILY_MIN_GAP = 14;
+
+function addDays(day: string, n: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + n * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
+/** A fixed, well-mixed order for a pool: FNV-1a of the id. Never random. */
+function orderKey(id: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h;
+}
+
+type Rotation = {
+  /** The questions that may be dealt on a day. */
+  pool: (day: string) => Question[];
+  /** The old answer for a day before the cutover. */
+  legacy: (day: string, pool: Question[]) => Question;
+  /** A day the rotation must show this question (the front door, on a day the daily is easy). */
+  forced?: (day: string) => Question | null;
+  /** Ids to keep off this day if anything else is left (the front door: SQL dailies two weeks either side). */
+  avoid?: (day: string) => Set<string>;
+};
+
+/**
+ * A rotation's history, day by day from launch, so each day can see what
+ * every earlier day showed. Before the cutover it records the old picks;
+ * from it, each day deals the first question in a fixed order that hasn't
+ * been shown this cycle. A cycle ends when the day's whole pool has been
+ * shown, and a new one opens on the first question not shown in the last
+ * DAILY_MIN_GAP days. So no question repeats until every question in its
+ * language has had a day, however many are added in between: a new question
+ * simply joins the cycle it arrives in. Cached, and extended as later days
+ * are asked for.
+ */
+class DailySchedule {
+  private picks: Question[] = [];
+  private shown = new Set<string>();
+  constructor(private r: Rotation) {}
+
+  pick(day: string): Question {
+    const target = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${DAILY_LAUNCH}T00:00:00Z`)) / MS_PER_DAY);
+    if (target < 0) {
+      const pool = this.r.pool(day);
+      return this.r.legacy(day, pool.length ? pool : this.r.pool(DAILY_LAUNCH));
+    }
+    while (this.picks.length <= target) this.extend(addDays(DAILY_LAUNCH, this.picks.length));
+    return this.picks[target];
+  }
+
+  private extend(day: string) {
+    const pool = this.r.pool(day);
+    let q: Question;
+    const forced = this.r.forced?.(day) ?? null;
+    if (day < DAILY_CUTOVER) {
+      q = forced ?? this.r.legacy(day, pool);
+    } else if (forced) {
+      q = forced;
+    } else {
+      // Questions the rotation must keep off today (the front door: the SQL
+      // dailies two weeks either side) aren't candidates at all, unless
+      // that would leave nothing.
+      const avoid = this.r.avoid?.(day) ?? new Set<string>();
+      const allowed = pool.filter((x) => !avoid.has(x.id));
+      const candidates = allowed.length ? allowed : pool;
+      let fresh = candidates.filter((x) => !this.shown.has(x.id));
+      if (fresh.length === 0) {
+        // Everything has had a day: a new cycle.
+        this.shown.clear();
+        fresh = candidates;
+      }
+      // Within the cycle, prefer what wasn't on in the last two weeks (the
+      // tail of the last cycle).
+      const recent = new Set(this.picks.slice(-DAILY_MIN_GAP).map((x) => x.id));
+      const rested = fresh.filter((x) => !recent.has(x.id));
+      q = firstInOrder(rested.length ? rested : fresh);
+    }
+    if (pool.every((x) => this.shown.has(x.id) || x.id === q.id) && this.shown.has(q.id)) this.shown.clear();
+    this.shown.add(q.id);
+    this.picks.push(q);
+  }
+}
+
+function firstInOrder(pool: Question[]): Question {
+  let best = pool[0];
+  for (const q of pool) {
+    const a = orderKey(q.id);
+    const b = orderKey(best.id);
+    if (a < b || (a === b && q.id < best.id)) best = q;
+  }
+  return best;
+}
+
+function livePool(lang: QuestionLang) {
+  return (day: string) => questionsIn(lang).filter((q) => !q.added || q.added <= day);
+}
+
+const SCHEDULES = new Map<string, DailySchedule>();
+function schedule(key: string, make: () => Rotation): DailySchedule {
+  let s = SCHEDULES.get(key);
+  if (!s) SCHEDULES.set(key, (s = new DailySchedule(make())));
+  return s;
+}
+
 export function questionOfTheDay(
   day: string = leagueDay(),
   lang: QuestionLang = "sql",
 ): Question {
-  const pool = questionsIn(lang).filter((q) => !q.added || q.added <= day);
   // Never throws on an empty pool: a language with no questions yet falls
   // back to SQL rather than crashing a server render.
-  if (pool.length === 0) return questionsIn("sql")[0];
-  return pickForDay(pool, day);
+  if (questionsIn(lang).length === 0) return questionsIn("sql")[0];
+  return schedule(lang, () => ({ pool: livePool(lang), legacy: (d, pool) => legacyPick(pool, d) })).pick(day);
+}
+
+function frontDoorPool(day: string): Question[] {
+  return questionsIn("sql").filter(
+    (q) => q.difficulty === "easy" && isLeagueOnly(q.tables) && (!q.added || q.added <= day),
+  );
+}
+
+/** Today's SQL daily, when it can stand in for the warm-up. */
+function easyDaily(day: string): Question | null {
+  const daily = questionOfTheDay(day, "sql");
+  return daily.difficulty === "easy" && isLeagueOnly(daily.tables) ? daily : null;
 }
 
 /**
@@ -7012,19 +7145,29 @@ export function questionOfTheDay(
  *
  * When today's SQL daily is easy, it is the daily (`isDaily`), so a visitor
  * who solves it has done the same question as everyone else that day.
- * Otherwise it's the day's pick from the easy SQL questions, walked the same
- * way, so everyone who lands on the home page still gets the same one. It is
- * free on its day once the Season Pass gate is on (lib/pass-gates.ts).
+ * Otherwise it's the day's pick from the easy SQL questions, on its own
+ * no-repeat rotation, so everyone who lands on the home page still gets the
+ * same one. It is free on its day once the Season Pass gate is on
+ * (lib/pass-gates.ts).
  */
 export function frontDoorQuestion(day: string = leagueDay()): { question: Question; isDaily: boolean } {
   // League data only: the home page's panel boots the lesson database, and
   // a first visit should meet the football, not the practice store.
-  const daily = questionOfTheDay(day, "sql");
-  if (daily.difficulty === "easy" && isLeagueOnly(daily.tables)) return { question: daily, isDaily: true };
-  const pool = questionsIn("sql").filter(
-    (q) => q.difficulty === "easy" && isLeagueOnly(q.tables) && (!q.added || q.added <= day),
-  );
-  return { question: pickForDay(pool, day), isDaily: false };
+  const daily = easyDaily(day);
+  if (daily) return { question: daily, isDaily: true };
+  const question = schedule("front-door", () => ({
+    pool: frontDoorPool,
+    legacy: (d, pool) => legacyPick(pool, d),
+    forced: easyDaily,
+    // The daily is on the home page whenever it's easy, so the warm-up
+    // keeps clear of any SQL daily two weeks either side.
+    avoid: (d) => {
+      const ids = new Set<string>();
+      for (let k = -DAILY_MIN_GAP; k <= DAILY_MIN_GAP; k++) ids.add(questionOfTheDay(addDays(d, k), "sql").id);
+      return ids;
+    },
+  })).pick(day);
+  return { question, isDaily: false };
 }
 
 /**
