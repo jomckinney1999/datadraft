@@ -7007,7 +7007,7 @@ export const DAILY_LAUNCH = "2026-10-02";
  * day the change shipped, so nobody's question changed mid-day.
  */
 export const DAILY_CUTOVER = "2026-12-03";
-/** A new cycle never opens on a question shown in the last two weeks. */
+/** Nothing comes back inside two weeks; the verifier holds every rotation to it. */
 export const DAILY_MIN_GAP = 14;
 
 function addDays(day: string, n: number): string {
@@ -7038,17 +7038,16 @@ type Rotation = {
 /**
  * A rotation's history, day by day from launch, so each day can see what
  * every earlier day showed. Before the cutover it records the old picks;
- * from it, each day deals the first question in a fixed order that hasn't
- * been shown this cycle. A cycle ends when the day's whole pool has been
- * shown, and a new one opens on the first question not shown in the last
- * DAILY_MIN_GAP days. So no question repeats until every question in its
- * language has had a day, however many are added in between: a new question
- * simply joins the cycle it arrives in. Cached, and extended as later days
- * are asked for.
+ * from it, each day deals the question that has gone longest without a day
+ * (one that never had a day counts as longest of all; ties go to a fixed
+ * order, never random). So a question can't come back until every other
+ * question in its pool has had a day since it last did, however many are
+ * added in between: a new question goes to the front of the queue. Cached,
+ * and extended as later days are asked for.
  */
 class DailySchedule {
   private picks: Question[] = [];
-  private shown = new Set<string>();
+  private lastShown = new Map<string, number>();
   constructor(private r: Rotation) {}
 
   pick(day: string): Question {
@@ -7062,44 +7061,36 @@ class DailySchedule {
   }
 
   private extend(day: string) {
+    const index = this.picks.length;
     const pool = this.r.pool(day);
-    let q: Question;
     const forced = this.r.forced?.(day) ?? null;
-    if (day < DAILY_CUTOVER) {
-      q = forced ?? this.r.legacy(day, pool);
-    } else if (forced) {
+    let q: Question;
+    if (forced) {
       q = forced;
+    } else if (day < DAILY_CUTOVER) {
+      q = this.r.legacy(day, pool);
     } else {
       // Questions the rotation must keep off today (the front door: the SQL
-      // dailies two weeks either side) aren't candidates at all, unless
-      // that would leave nothing.
+      // dailies two weeks either side) aren't candidates, unless that would
+      // leave nothing.
       const avoid = this.r.avoid?.(day) ?? new Set<string>();
       const allowed = pool.filter((x) => !avoid.has(x.id));
-      const candidates = allowed.length ? allowed : pool;
-      let fresh = candidates.filter((x) => !this.shown.has(x.id));
-      if (fresh.length === 0) {
-        // Everything has had a day: a new cycle.
-        this.shown.clear();
-        fresh = candidates;
-      }
-      // Within the cycle, prefer what wasn't on in the last two weeks (the
-      // tail of the last cycle).
-      const recent = new Set(this.picks.slice(-DAILY_MIN_GAP).map((x) => x.id));
-      const rested = fresh.filter((x) => !recent.has(x.id));
-      q = firstInOrder(rested.length ? rested : fresh);
+      q = longestRested(allowed.length ? allowed : pool, this.lastShown);
     }
-    if (pool.every((x) => this.shown.has(x.id) || x.id === q.id) && this.shown.has(q.id)) this.shown.clear();
-    this.shown.add(q.id);
+    this.lastShown.set(q.id, index);
     this.picks.push(q);
   }
 }
 
-function firstInOrder(pool: Question[]): Question {
+/** The question that has gone longest without a day; never-shown first, then a fixed order. */
+function longestRested(pool: Question[], lastShown: Map<string, number>): Question {
   let best = pool[0];
   for (const q of pool) {
-    const a = orderKey(q.id);
-    const b = orderKey(best.id);
-    if (a < b || (a === b && q.id < best.id)) best = q;
+    const a = lastShown.get(q.id) ?? -1;
+    const b = lastShown.get(best.id) ?? -1;
+    if (a < b || (a === b && (orderKey(q.id) < orderKey(best.id) || (orderKey(q.id) === orderKey(best.id) && q.id < best.id)))) {
+      best = q;
+    }
   }
   return best;
 }

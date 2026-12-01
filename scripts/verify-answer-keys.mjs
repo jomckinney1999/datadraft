@@ -522,7 +522,6 @@ ${q.expected}`);
       continue;
     }
     const last = new Map();
-    const cycle = new Set();
     let bad = 0;
     for (let day = LAUNCH; day <= end && bad < 3; day = addDays(day, 1)) {
       const q = isFront ? questions.frontDoorQuestion(day).question : questions.questionOfTheDay(day, lang);
@@ -534,17 +533,16 @@ ${q.expected}`);
           bad++;
         }
       }
-      if (!isFront && cycle.has(q.id)) {
-        // A repeat is only allowed once the whole pool has had a day.
-        const pool = all.filter((x) => !x.added || x.added <= day);
-        const unseen = pool.filter((x) => !cycle.has(x.id));
-        if (enforce && unseen.length > 0) {
-          problems.push(`${lang} rotation: "${q.id}" repeats on ${day} while ${unseen.length} questions (e.g. "${unseen[0].id}") haven't had a day`);
+      if (enforce && !isFront && last.has(q.id)) {
+        // A repeat is only allowed once every other question in the pool has
+        // had a day since this one last did.
+        const since = last.get(q.id);
+        const waiting = all.filter((x) => (!x.added || x.added <= day) && x.id !== q.id && !(last.get(x.id) > since));
+        if (waiting.length > 0) {
+          problems.push(`${lang} rotation: "${q.id}" repeats on ${day} while ${waiting.length} questions (e.g. "${waiting[0].id}") haven't had a day since it last did`);
           bad++;
         }
-        if (unseen.length === 0 || !enforce) cycle.clear();
       }
-      cycle.add(q.id);
       last.set(q.id, day);
     }
     // Every question gets a day at all.
