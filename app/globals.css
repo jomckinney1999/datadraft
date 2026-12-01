@@ -4477,3 +4477,50 @@ html[data-qlang="excel"] [data-qotd-lang="excel"] {
     background: rgb(var(--c-ice) / 0.1);
   }
 }
+
+/* ── SQL Teasers ───────────────────────────────────────────────
+   components/sql-teasers.tsx. The chunky Duolingo progress bar (a turf
+   fill with a light stripe along its top) and the bottom bar that turns
+   turf or gold when an answer is checked. In the components layer so a
+   utility beside them wins. */
+@layer components {
+  .teaser-progress {
+    background: rgb(var(--c-panel-border) / 0.7);
+  }
+  .teaser-progress-fill {
+    position: relative;
+    background: rgb(var(--c-turf));
+    transition: width 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .teaser-progress-fill::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 3px;
+    height: 3px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.35);
+  }
+  .teaser-bar {
+    border-top: 1px solid rgb(var(--c-panel-border) / 0.8);
+    background-color: rgb(var(--c-night) / 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .teaser-bar-right {
+    border-top-color: rgb(var(--c-turf) / 0.6);
+    background-color: rgb(var(--c-panel));
+    background-image: linear-gradient(rgb(var(--c-turf) / 0.14), rgb(var(--c-turf) / 0.14));
+  }
+  .teaser-bar-wrong {
+    border-top-color: rgb(var(--c-gold) / 0.6);
+    background-color: rgb(var(--c-panel));
+    background-image: linear-gradient(rgb(var(--c-gold) / 0.12), rgb(var(--c-gold) / 0.12));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .teaser-progress-fill {
+    transition: none;
+  }
+}

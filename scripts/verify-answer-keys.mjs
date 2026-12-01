@@ -585,6 +585,62 @@ let factsChecked = 0;
   );
 }
 
+stage("SQL Teasers");
+// ── SQL Teasers ───────────────────────────────────────────────
+// Every "what does this return?" teaser is run here, on SQLite like the
+// browser's, and its marked choice must be the answer and the only one.
+// The rest (errors, clause order, dialects) are checked by reading.
+{
+  const teasers = await loadProjectTs(path.join(root, "lib/teasers.ts"), root);
+  const seen = new Set();
+  const topics = new Set(teasers.TEASER_TOPICS.map((t) => t.id));
+  let ran = 0;
+  for (const t of teasers.TEASERS) {
+    const label = `teaser ${t.id}`;
+    if (seen.has(t.id)) problems.push(`${label}: duplicate id`);
+    seen.add(t.id);
+    if (!topics.has(t.topic)) problems.push(`${label}: unknown topic ${t.topic}`);
+    if (t.choices.length < 2 || t.choices.length > 4) problems.push(`${label}: needs 2–4 choices`);
+    if (!(t.answer >= 0 && t.answer < t.choices.length)) problems.push(`${label}: answer is out of range`);
+    if (new Set(t.choices).size !== t.choices.length) problems.push(`${label}: two choices are the same`);
+    if (!t.explain?.trim()) problems.push(`${label}: no explain`);
+    if (t.run && !t.code) problems.push(`${label}: run is set but there's no code`);
+    if (!t.run || !t.code) continue;
+    ran++;
+    let res;
+    try {
+      res = db.exec(t.code);
+    } catch (e) {
+      problems.push(`${label}: the query FAILED: ${e.message}`);
+      continue;
+    }
+    const last = res[res.length - 1];
+    if (t.run === "rows") {
+      const n = last ? last.values.length : 0;
+      const want = parseInt(t.choices[t.answer], 10);
+      if (n !== want) problems.push(`${label}: returns ${n} rows, but the answer says ${t.choices[t.answer]}`);
+      const also = t.choices.filter((c, i) => i !== t.answer && parseInt(c, 10) === n);
+      if (also.length) problems.push(`${label}: another choice also says ${n} rows`);
+    } else {
+      if (!last || last.values.length !== 1 || last.columns.length !== 1) {
+        problems.push(`${label}: a value teaser must return exactly one cell`);
+        continue;
+      }
+      const got = teasers.cellText(last.values[0][0]);
+      const marked = teasers.choiceText(t.choices[t.answer]);
+      if (got !== marked) problems.push(`${label}: returns ${got}, but the marked choice is ${t.choices[t.answer]}`);
+      const also = t.choices.filter((c, i) => i !== t.answer && teasers.choiceText(c) === got);
+      if (also.length) problems.push(`${label}: another choice (${also[0]}) is also right`);
+    }
+  }
+  for (const topic of topics) {
+    if (teasers.teasersIn(topic).length < teasers.TEASER_SET_SIZE) {
+      problems.push(`teasers: topic ${topic} has fewer than a set (${teasers.TEASER_SET_SIZE})`);
+    }
+  }
+  console.log(`SQL Teasers: ${teasers.TEASERS.length} teasers, ${ran} run against SQLite`);
+}
+
 stage("Stat Duel");
 // ── Stat Duel ─────────────────────────────────────────────────
 // Each round's numbers are computed in JavaScript and shown first; the SQL is

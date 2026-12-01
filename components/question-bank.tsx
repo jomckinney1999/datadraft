@@ -268,6 +268,20 @@ export default function QuestionBank({
           <div className="mt-4">
             <DuelCard day={day} compact art={<QuestionArt art="scale" className="h-full w-full" />} />
           </div>
+          {/* The other no-typing way in: SQL multiple choice. A slim line,
+              not a third card, so the bank stays near the top. */}
+          <Link
+            href="/questions/teasers"
+            className="lift surface mt-2 flex items-center justify-between gap-3 rounded-xl border border-panel-border bg-panel px-4 py-3 transition-colors hover:border-turf/40"
+          >
+            <span className="min-w-0">
+              <span className="font-display text-[15px] font-bold text-ink">SQL Teasers</span>
+              <span className="ml-2 text-[13px] text-ink-soft">Short on time? Five multiple choice brain teasers, no typing.</span>
+            </span>
+            <span aria-hidden className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-turf">
+              Play →
+            </span>
+          </Link>
         </div>
 
         {/* ── Progress per language ───────────────────────── */}
