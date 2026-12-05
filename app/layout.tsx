@@ -77,7 +77,8 @@ export const viewport: Viewport = {
 const SPORT_SCRIPT = `
 (function(){try{
 var s=localStorage.getItem("sqlsports.sport.v1");
-if(s==="nfl"||s==="mlb"||s==="nba")document.documentElement.setAttribute("data-sport",s);
+var d=document.documentElement;d.setAttribute("data-sport-ready","");
+if(s==="nfl"||s==="mlb"||s==="nba")d.setAttribute("data-sport",s);
 }catch(e){}})();
 `;
 

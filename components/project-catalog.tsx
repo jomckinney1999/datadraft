@@ -26,6 +26,7 @@ import { loadChecklist } from "@/lib/project-progress";
 import DifficultyChip from "@/components/difficulty-chip";
 import ProjectArt from "@/components/project-art";
 import AppNav from "@/components/app-nav";
+import SportNote from "@/components/sport-note";
 import Coach from "@/components/coach";
 
 type Kind = "all" | "builds" | "cases";
@@ -70,6 +71,7 @@ export default function ProjectCatalog() {
           </div>
           <Coach mood="clipboard" size={80} className="hidden shrink-0 sm:block" />
         </header>
+        <SportNote what="The builds" />
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
           {(

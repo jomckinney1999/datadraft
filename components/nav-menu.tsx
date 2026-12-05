@@ -170,7 +170,7 @@ export function NavDropdown({
             />
             <div className={`relative grid gap-4 ${section.groups.length > 1 ? "sm:grid-cols-2" : ""}`}>
               {section.groups.map((g) => (
-                <div key={g.title}>
+                <div key={g.title} data-nfl-only={g.nflOnly || undefined}>
                   <p
                     className={`px-2 font-mono text-[10px] font-bold uppercase tracking-widest ${GROUP_TONE[g.title] ?? "text-ink-muted"}`}
                   >
@@ -178,7 +178,7 @@ export function NavDropdown({
                   </p>
                   <ul className="mt-1.5 space-y-1.5">
                     {g.items.map((item) => (
-                      <li key={item.href}>
+                      <li key={item.href} data-nfl-only={item.nflOnly || undefined}>
                         <Link
                           href={item.href}
                           onClick={() => setOpen(false)}
@@ -266,7 +266,7 @@ export function NavDrawerSections({
                 .flatMap((g) => g.items)
                 .filter((i) => i.href !== s.href)
                 .map((i) => (
-                  <li key={i.href}>
+                  <li key={i.href} data-nfl-only={i.nflOnly || undefined}>
                     <Link
                       href={i.href}
                       onClick={onNavigate}

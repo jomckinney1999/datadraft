@@ -23,6 +23,7 @@ import { LESSON_INFO, LIVE_LESSONS } from "@/lib/lesson-index.generated";
 import { loadProgress, type Progress, EMPTY_PROGRESS } from "@/lib/progress";
 import CourseArt from "@/components/course-art";
 import AppNav from "@/components/app-nav";
+import SportNote from "@/components/sport-note";
 
 function ClockIcon() {
   return (
@@ -172,6 +173,7 @@ export default function CourseCatalogPage() {
             Short lessons, one idea each, on real NFL data. SQL first — it is
             the one every analytics job actually asks for.
           </p>
+          <SportNote what="The courses" />
         </header>
 
         {hydrated && inProgress && resumeLesson && resumeId && (

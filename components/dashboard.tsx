@@ -260,7 +260,9 @@ export default function Dashboard({
                 <QotdCard question={qotdBySport[sp]} done={qotdDone} streak={progress.qotdStreak} hydrated={hydrated} variant="compact" />
               </SportOnly>
             ))}
-            <DuelCard day={day} compact art={arts.duel} />
+            <SportOnly sport="nfl">
+              <DuelCard day={day} compact art={arts.duel} />
+            </SportOnly>
           </div>
         </section>
 
@@ -364,6 +366,7 @@ export default function Dashboard({
 
         {live && (
           <section
+            data-nfl-only
             className="surface mt-4 rounded-2xl border border-panel-border bg-panel p-5"
             style={{ ["--i" as string]: 4 }}
           >

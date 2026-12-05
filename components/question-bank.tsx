@@ -167,6 +167,16 @@ export default function QuestionBank({
     return p ? new Set(p.ids) : null;
   }, [pattern, patterns]);
 
+  // The sport switch in the nav changes the list too: it's the same choice.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const next = (e as CustomEvent<Sport>).detail;
+      if (isSport(next)) setSport(next);
+    };
+    window.addEventListener("datadraft:sport", on);
+    return () => window.removeEventListener("datadraft:sport", on);
+  }, []);
+
   useEffect(() => {
     setProgress(loadProgress());
     setHydrated(true);
@@ -312,7 +322,7 @@ export default function QuestionBank({
           {/* The warm-up: no code to guess, every answer with its SQL. One
               row: the Draft Room and the other games are in the Questions
               menu, and two big cards here pushed the bank off the screen. */}
-          <div className="mt-4">
+          <div className="mt-4" data-nfl-only>
             <DuelCard day={day} compact art={<QuestionArt art="scale" className="h-full w-full" />} />
           </div>
           {/* The other no-typing way in: SQL multiple choice. A slim line,

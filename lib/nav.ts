@@ -17,6 +17,8 @@ export type NavItem = {
   blurb: string;
   /** A small tag, for the things that change every day. */
   badge?: string;
+  /** Built on football data only: hidden on the baseball and basketball sites. */
+  nflOnly?: boolean;
 };
 
 /**
@@ -32,6 +34,8 @@ export type NavChip = {
 
 export type NavGroup = {
   title: string;
+  /** Every item is football-only, so the heading goes too on the other sites. */
+  nflOnly?: boolean;
   items: NavItem[];
   /** Compact links under the items, with a caption of their own. */
   chips?: { title: string; items: NavChip[] };
@@ -75,9 +79,9 @@ export const NAV: NavSection[] = [
       {
         title: "Play",
         items: [
-          { href: "/questions/duel", label: "Stat Duel", blurb: "Five head-to-heads on real numbers", badge: "Daily" },
-          { href: "/questions/roll-call", label: "Roll Call", blurb: "Name every player on a real list, then see the SQL", badge: "Daily" },
-          { href: "/draft", label: "Draft Room", blurb: "Draft a real season, scouting with SQL" },
+          { href: "/questions/duel", label: "Stat Duel", blurb: "Five head-to-heads on real numbers", badge: "Daily", nflOnly: true },
+          { href: "/questions/roll-call", label: "Roll Call", blurb: "Name every player on a real list, then see the SQL", badge: "Daily", nflOnly: true },
+          { href: "/draft", label: "Draft Room", blurb: "Draft a real season, scouting with SQL", nflOnly: true },
           { href: "/learn/rapid", label: "Rapid Fire", blurb: "Twelve seconds a question, no typing" },
           { href: "/learn/arcade", label: "Arcade", blurb: "Pattern Call, Foul Call, Film Room Match — prep between drives" },
         ],
@@ -113,7 +117,7 @@ export const NAV: NavSection[] = [
       {
         title: "Sandboxes",
         items: [
-          { href: "/field", label: "Practice Field", blurb: "Free-play SQL on this season's real stats", badge: "Free" },
+          { href: "/field", label: "Practice Field", blurb: "Free-play SQL on this season's real stats", badge: "Free", nflOnly: true },
           { href: "/excel", label: "Spreadsheet", blurb: "Real formulas on a real workbook", badge: "Free" },
           { href: "/viz", label: "Viz Builder", blurb: "Tableau-style shelves, marks and filters", badge: "Free" },
           { href: "/dax", label: "DAX Lab", blurb: "Power BI-style measures in a live matrix", badge: "Free" },
@@ -128,10 +132,11 @@ export const NAV: NavSection[] = [
     groups: [
       {
         title: "Builds",
+        nflOnly: true,
         items: [
-          { href: "/projects/my-league-scorecard", label: "Your League Scorecard", blurb: "Chart your own fantasy league", badge: "Free" },
-          { href: "/projects/nflverse-dbt-warehouse", label: "Build the Warehouse", blurb: "A real dbt project on NFL data" },
-          { href: "/projects/fantasy-points-model", label: "Prediction Model", blurb: "Beat a baseline, honestly" },
+          { href: "/projects/my-league-scorecard", label: "Your League Scorecard", blurb: "Chart your own fantasy league", badge: "Free", nflOnly: true },
+          { href: "/projects/nflverse-dbt-warehouse", label: "Build the Warehouse", blurb: "A real dbt project on NFL data", nflOnly: true },
+          { href: "/projects/fantasy-points-model", label: "Prediction Model", blurb: "Beat a baseline, honestly", nflOnly: true },
         ],
       },
       {

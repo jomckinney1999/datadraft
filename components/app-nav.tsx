@@ -40,6 +40,10 @@ import SfxMuteButton from "@/components/sfx-mute-button";
 import BroadcastCut from "@/components/broadcast-cut";
 import SecretPlay from "@/components/secret-play";
 import { NAV, currentSection } from "@/lib/nav";
+import { SportGate, SportSwitcher } from "@/components/sport-switcher";
+
+/** The product's front doors, where a first visit is asked its sport. */
+const GATED = new Set(["/dashboard", "/questions", "/learn", "/projects", "/welcome"]);
 import { playSfx } from "@/lib/sfx";
 
 // Sections in the order someone moves through them: where am I, what can I
@@ -111,9 +115,10 @@ export default function AppNav({
     <Suspense fallback={null}>
       <WelcomePrompt />
     </Suspense>
+    {GATED.has(pathname) && <SportGate />}
     <BroadcastCut />
     <SecretPlay />
-    <header className="glass sticky top-0 z-30 border-b border-panel-border/80">
+    <header className="glass sport-rule sticky top-0 z-30 border-b border-panel-border/80">
       <div className="relative mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <div className="flex min-w-0 shrink-0 items-baseline gap-3">
           <Link
@@ -123,6 +128,7 @@ export default function AppNav({
           >
             Data<span className="text-turf">Draft</span>
           </Link>
+          <SportSwitcher className="self-center" />
           {showBack && (
             <Link
               href={back!}

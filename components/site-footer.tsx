@@ -56,6 +56,9 @@ const COLUMNS = [
   },
 ];
 
+// Football-only destinations, hidden on the baseball and basketball sites.
+const NFL_ONLY = new Set(["/field", "/questions/duel", "/draft"]);
+
 export default function SiteFooter() {
   return (
     <footer className="border-t border-panel-border bg-night/60">
@@ -66,12 +69,12 @@ export default function SiteFooter() {
               Data<span className="text-turf">Draft</span>
             </p>
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">
-              LeetCode for football data. SQL, Python, R and Excel on three
-              real NFL seasons — a new question every day, courses that run
+              LeetCode for sports data. SQL, Python, R and Excel on real NFL,
+              MLB and NBA seasons — a new question every day, courses that run
               your code, projects worth your name.
             </p>
             <p className="mt-4 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
-              Football as the lens · you don&apos;t have to watch the games
+              Sports as the lens · you don&apos;t have to watch the games
             </p>
           </div>
 
@@ -94,7 +97,7 @@ export default function SiteFooter() {
                       </a>
                     </li>
                   ) : (
-                    <li key={l.href}>
+                    <li key={l.href} data-nfl-only={NFL_ONLY.has(l.href) || undefined}>
                       <Link
                         href={l.href}
                         className="text-sm text-ink-soft transition-colors hover:text-turf"

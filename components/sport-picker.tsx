@@ -15,23 +15,12 @@
  */
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Football } from "@/components/art-kit";
-import { Baseball, Basketball } from "@/components/ball-props";
+import SportIcon from "@/components/sport-icon";
 import { SPORTS, readSport, saveSport, type Sport } from "@/lib/sport";
 import { playSfx } from "@/lib/sfx";
 
-function SportIcon({ sport }: { sport: Sport }) {
-  return (
-    <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
-      {sport === "nfl" && <Football x={20} y={20} rx={15} />}
-      {sport === "mlb" && <Baseball x={20} y={20} r={14} />}
-      {sport === "nba" && <Basketball x={20} y={20} r={15} />}
-    </svg>
-  );
-}
-
 /** What the switch shouts, and the sound it makes. */
-const CALL: Record<Sport, { word: string; sfx: "whoosh" | "clack" | "thump" }> = {
+export const CALL: Record<Sport, { word: string; sfx: "whoosh" | "clack" | "thump" }> = {
   nfl: { word: "Kickoff!", sfx: "whoosh" },
   mlb: { word: "Play ball!", sfx: "clack" },
   nba: { word: "Tip-off!", sfx: "thump" },

@@ -6,13 +6,16 @@ import { NavIcon, badgeTone } from "@/components/nav-icons";
  * page and the locker. Same destinations as lib/nav.ts Play group.
  */
 
-const GAMES = [
+// Stat Duel and the Draft Room are football games, so the baseball and
+// basketball sites leave them out (`data-nfl-only`, CSS on html[data-sport]).
+const GAMES: { href: string; name: string; blurb: string; badge: string; tone: "gold" | "ice" | "turf"; nflOnly?: boolean }[] = [
   {
     href: "/questions/duel",
     name: "Stat Duel",
     blurb: "Five head-to-heads. No code.",
     badge: "Daily",
     tone: "gold" as const,
+    nflOnly: true,
   },
   {
     href: "/draft",
@@ -20,6 +23,7 @@ const GAMES = [
     blurb: "Scout with SQL, then watch the season.",
     badge: "Play",
     tone: "turf" as const,
+    nflOnly: true,
   },
   {
     href: "/learn/rapid",
@@ -81,6 +85,7 @@ export default function PlayStrip({
             key={g.href}
             href={g.href}
             data-tone={g.tone}
+            data-nfl-only={g.nflOnly || undefined}
             className="pop-tile surface group flex items-start gap-3 rounded-xl border border-panel-border bg-panel p-3.5"
           >
             <NavIcon href={g.href} />
