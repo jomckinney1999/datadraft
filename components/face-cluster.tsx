@@ -6,7 +6,12 @@ import Headshot from "@/components/headshot";
  * Two or three headshots, overlapping, each haloed in its team's colour.
  * The first is largest; the rest step down and tuck behind it. Names sit
  * underneath so nobody has to guess who they are looking at.
+ *
+ * Team colours are NFL colours, so only football faces wear them: an MLB
+ * "SF" or an NBA "DET" would otherwise ring in the 49ers' or the Lions'.
+ * Baseball rings in ice and basketball in turf, the sport picker's colours.
  */
+const SPORT_RING = { mlb: "rgb(var(--c-ice))", nba: "rgb(var(--c-turf))" } as const;
 export function FaceCluster({
   players,
   size = 88,
@@ -31,7 +36,8 @@ export function FaceCluster({
             key={p.name}
             className="face-ring face-float relative"
             style={{
-              ["--ring" as string]: teamAccent(p.team),
+              ["--ring" as string]:
+                p.sport === "nfl" ? teamAccent(p.team) : SPORT_RING[p.sport],
               marginLeft: i === 0 ? 0 : -overlap,
               zIndex: players.length - i,
               animationDelay: `${i * 0.9}s`,
