@@ -29,6 +29,15 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import {
+  clearDraft,
+  isSaved,
+  readDraft,
+  readSolution,
+  saveDraft,
+  saveSolution,
+  toggleSaved,
+} from "@/lib/workbench";
 import type { Database, QueryExecResult } from "sql.js";
 import ChartIt from "@/components/chart-it";
 import { NFLVERSE_CREDIT } from "@/lib/chart";
@@ -230,9 +239,15 @@ export default function QuestionWorkspace({
   const dbRef = useRef<Database | null>(null);
   const [ready, setReady] = useState(isExcel ? false : isSql ? false : true);
   const [booting, setBooting] = useState(false);
-  const [code, setCode] = useState(
-    question.starter ?? (isSql ? "SELECT " : isExcel ? "=" : ""),
-  );
+  const starter = question.starter ?? (isSql ? "SELECT " : isExcel ? "=" : "");
+  const [code, setCode] = useState(starter);
+  /** The editor came back with work from an earlier visit. */
+  const [draftRestored, setDraftRestored] = useState(false);
+  /** On the learner's saved-for-later list. */
+  const [saved, setSaved] = useState(false);
+  /** The answer that was last graded right, from any visit. */
+  const [mySolution, setMySolution] = useState<string | null>(null);
+  const restoredRef = useRef(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [verdict, setVerdict] = useState<"right" | "wrong" | null>(null);
   const [diag, setDiag] = useState<string | null>(null);
@@ -263,7 +278,30 @@ export default function QuestionWorkspace({
 
   useEffect(() => {
     setAlreadySolved(loadProgress().solvedQuestions.includes(question.id));
+    // The workbench is read after mount, never during render: the server
+    // can't see localStorage, and a draft in the first paint tears hydration.
+    const draft = readDraft(question.id);
+    if (draft !== null) {
+      setCode(draft);
+      setDraftRestored(true);
+    }
+    setSaved(isSaved(question.id));
+    setMySolution(readSolution(question.id));
+    restoredRef.current = true;
   }, [question.id]);
+
+  // Keep what's in the editor, so a reload, a closed tab or a peek at
+  // another question never costs the work. Debounced: one write per pause.
+  useEffect(() => {
+    if (!restoredRef.current) return;
+    const t = window.setTimeout(() => {
+      // The accepted answer isn't a draft (a keystroke's timer can land
+      // just after a solve).
+      if (readSolution(question.id) === code) return;
+      saveDraft(question.id, code, starter);
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [code, question.id, starter]);
 
   // Which extra databases this question seeds, as one string, so moving
   // between questions that need different tables rebuilds the database
@@ -433,6 +471,11 @@ export default function QuestionWorkspace({
         setDiag(why);
         playSfx(ok ? "touchdown" : "miss");
         if (!ok) return;
+        // The accepted answer is kept and the draft let go: coming back to a
+        // solved question opens on a clean editor with "My answer" beside it.
+        saveSolution(question.id, code);
+        setMySolution(code);
+        clearDraft(question.id);
         const firstSolve = !alreadySolved;
         solveQuestion(
           question.id,
@@ -547,6 +590,19 @@ export default function QuestionWorkspace({
                   <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
                     +{DIFFICULTY_XP[question.difficulty]} XP
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => setSaved(toggleSaved(question.id))}
+                    aria-pressed={saved}
+                    title={saved ? "Remove from your saved questions" : "Save this question for later"}
+                    className={`ml-auto rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                      saved
+                        ? "border-gold/60 bg-gold/10 text-gold"
+                        : "border-panel-border text-ink-muted hover:border-gold/40 hover:text-gold"
+                    }`}
+                  >
+                    {saved ? "★ Saved" : "☆ Save"}
+                  </button>
                 </div>
                 <h1 className="mt-2 font-display text-2xl font-bold text-ink">
                   {question.title}
@@ -722,23 +778,38 @@ export default function QuestionWorkspace({
                   ⌘ / Ctrl + Enter submits
                 </span>
                 {locked && <PassTag />}
+                {mySolution && code !== mySolution && (
+                  <button
+                    type="button"
+                    onClick={() => setCode(mySolution)}
+                    title="Put the answer you were graded right on back in the editor"
+                    className="ml-auto font-mono text-[11px] uppercase tracking-wider text-turf transition-colors hover:text-ink"
+                  >
+                    My answer
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
-                    setCode(
-                      question.starter ??
-                        (isSql ? "SELECT " : isExcel ? "=" : ""),
-                    );
+                    setCode(starter);
+                    clearDraft(question.id);
+                    setDraftRestored(false);
                     setOutcome(null);
                     setVerdict(null);
                     setDiag(null);
                     setFindings(null);
                   }}
-                  className="ml-auto font-mono text-[11px] uppercase tracking-wider text-ink-muted transition-colors hover:text-ink"
+                  className={`${mySolution && code !== mySolution ? "" : "ml-auto "}font-mono text-[11px] uppercase tracking-wider text-ink-muted transition-colors hover:text-ink`}
                 >
                   Reset
                 </button>
               </div>
+
+              {draftRestored && (
+                <p className="mt-2 font-mono text-[10px] text-ink-muted" role="status">
+                  Picked up where you left off. Reset starts over.
+                </p>
+              )}
 
               {offer && locked && <PassOffer moment="question" className="mt-3" />}
 
