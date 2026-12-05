@@ -25,6 +25,7 @@ import DriveExplainer from "@/components/drive-explainer";
 import TrophyStrip from "@/components/trophy-strip";
 import ProjectsShowcase from "@/components/projects-showcase";
 import DataPeek from "@/components/data-peek";
+import SportDataBand from "@/components/sport-data-band";
 import Faq from "@/components/faq";
 import PricingSection from "@/components/pricing-section";
 import FinalCta from "@/components/final-cta";
@@ -388,14 +389,14 @@ export default async function Home() {
                 </SportOnly>
               ))}
             </div>
-            <p className="reveal mt-5 text-center text-sm text-ink-soft">
+            <p data-nfl-only className="reveal mt-5 text-center text-sm text-ink-soft">
               Not ready to write SQL?{" "}
               <Link href="/questions/duel" className="font-semibold text-gold hover:underline">
                 Play today&apos;s Stat Duel
               </Link>{" "}
               — five head-to-heads, no code, every answer with the SQL that proves it.
             </p>
-            <div className="reveal mx-auto mt-5 max-w-2xl">
+            <div data-nfl-only className="reveal mx-auto mt-5 max-w-2xl">
               <DraftCard />
             </div>
             <div className="reveal mx-auto mt-8 max-w-4xl">
@@ -404,11 +405,18 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ── Chart your league ──────────────────────────── */}
-        <ChartYourLeague />
-
-        {/* ── This week in the league (live) ─────────────── */}
-        <LiveWeekStrip live={live} />
+        {/* ── Chart your league, and this week's NFL scores ─
+            Football's own: the baseball and basketball sites get their
+            league's data instead (the three-sites rule, CLAUDE.md). */}
+        <div data-nfl-only>
+          <ChartYourLeague />
+          <LiveWeekStrip live={live} />
+        </div>
+        {(["mlb", "nba"] as const).map((sp) => (
+          <SportOnly key={sp} sport={sp}>
+            <SportDataBand sport={sp} />
+          </SportOnly>
+        ))}
 
         {/* ── Four languages ─────────────────────────────── */}
         <section
@@ -534,7 +542,7 @@ export default async function Home() {
         <ProjectsShowcase />
 
         {/* ── Why football ───────────────────────────────── */}
-        <section data-reveal-section className="border-b border-panel-border">
+        <section data-reveal-section data-nfl-only className="border-b border-panel-border">
           <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
             <h2 className="reveal text-center font-display text-2xl font-bold text-ink sm:text-4xl">
               Why your league is the best dataset you&apos;ll ever learn on
@@ -569,7 +577,9 @@ export default async function Home() {
         </section>
 
         {/* ── The data is real ───────────────────────────── */}
-        <DataPeek />
+        <div data-nfl-only>
+          <DataPeek />
+        </div>
 
         <SuccessStories />
 
