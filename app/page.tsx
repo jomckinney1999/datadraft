@@ -126,7 +126,7 @@ const TONE: Record<string, string> = {
 };
 
 const AUDIENCE =
-  "the fan who reads the box score first · the commissioner with the 40-tab spreadsheet · Excel pros who know SQL is next · anyone who wants their Sunday to help their Monday · ";
+  "the fan who reads the box score first · the fan with the 40-tab spreadsheet · Excel pros who know SQL is next · anyone who wants their Sunday to help their Monday · ";
 
 export default async function Home() {
   const day = leagueDay();
