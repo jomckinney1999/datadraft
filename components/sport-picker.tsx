@@ -14,10 +14,11 @@
  * it in `data-sport-only`, so the swap is CSS too (see SportOnly below).
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Football } from "@/components/art-kit";
 import { Baseball, Basketball } from "@/components/ball-props";
 import { SPORTS, readSport, saveSport, type Sport } from "@/lib/sport";
+import { playSfx } from "@/lib/sfx";
 
 function SportIcon({ sport }: { sport: Sport }) {
   return (
@@ -26,6 +27,36 @@ function SportIcon({ sport }: { sport: Sport }) {
       {sport === "mlb" && <Baseball x={20} y={20} r={14} />}
       {sport === "nba" && <Basketball x={20} y={20} r={15} />}
     </svg>
+  );
+}
+
+/** What the switch shouts, and the sound it makes. */
+const CALL: Record<Sport, { word: string; sfx: "whoosh" | "clack" | "thump" }> = {
+  nfl: { word: "Kickoff!", sfx: "whoosh" },
+  mlb: { word: "Play ball!", sfx: "clack" },
+  nba: { word: "Tip-off!", sfx: "thump" },
+};
+
+/**
+ * The switch's moment (2026-12-05): the new sport's ball leaps out of its
+ * tile (a spiral, a spin or a bounce), sparks and a ring go off, and a
+ * sticker calls it. Remounted by key on every switch so it always replays.
+ * Everything is CSS (`.sport-fx-*` in globals.css), kept inside the tile's
+ * width so a phone never scrolls sideways; under reduced motion only the
+ * sticker shows, and it just fades.
+ */
+function SportFx({ sport }: { sport: Sport }) {
+  return (
+    <span aria-hidden className="sport-fx" data-fx-sport={sport}>
+      <span className="sport-fx-ring" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={i} className="sport-fx-spark" style={{ "--a": `${i * 45 + 22}deg`, "--i": i } as CSSProperties} />
+      ))}
+      <span className="sport-fx-ball">
+        <SportIcon sport={sport} />
+      </span>
+      <span className="sport-fx-call">{CALL[sport].word}</span>
+    </span>
   );
 }
 
@@ -55,6 +86,10 @@ export default function SportPicker({
     return () => window.removeEventListener("datadraft:sport", on);
   }, []);
   const current = value ?? chosen;
+  // The last switch, for its moment; n remounts it so a quick second switch replays.
+  const [fx, setFx] = useState<{ sport: Sport; n: number } | null>(null);
+  const fxTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(fxTimer.current), []);
 
   return (
     <div className={compact ? "" : "mx-auto max-w-2xl"}>
@@ -83,15 +118,23 @@ export default function SportPicker({
               data-filter-off={allowAll && current === "all" ? true : undefined}
               aria-pressed={current === s.id}
               onClick={() => {
+                if (current !== s.id) {
+                  setFx((f) => ({ sport: s.id, n: (f?.n ?? 0) + 1 }));
+                  window.clearTimeout(fxTimer.current);
+                  fxTimer.current = window.setTimeout(() => setFx(null), 1400);
+                  playSfx(CALL[s.id].sfx);
+                }
                 saveSport(s.id);
                 setChosen(s.id);
                 onChange?.(s.id);
               }}
               title={`${s.league} · ${s.season}`}
+              data-fx={fx?.sport === s.id ? (fx.n % 2 ? "a" : "b") : undefined}
               // On a phone three tiles share 360px, so the icon sits over
               // the name; from sm up they sit side by side.
-              className={`sport-tile flex flex-col items-center gap-1 rounded-2xl border-2 text-center sm:flex-row sm:gap-2 sm:text-left ${compact ? "px-2 py-2" : "px-2 py-2.5 sm:px-4 sm:py-3"}`}
+              className={`sport-tile relative flex flex-col items-center gap-1 rounded-2xl border-2 text-center sm:flex-row sm:gap-2 sm:text-left ${compact ? "px-2 py-2" : "px-2 py-2.5 sm:px-4 sm:py-3"}`}
             >
+              {fx?.sport === s.id && <SportFx key={fx.n} sport={s.id} />}
               <SportIcon sport={s.id} />
               <span className="min-w-0">
                 <span className="block font-display text-[14px] font-bold leading-tight text-ink sm:text-base">{s.label}</span>
