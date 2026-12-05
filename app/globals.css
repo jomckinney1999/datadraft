@@ -6,10 +6,9 @@
    Theme tokens
 
    Values are "r g b" channel triplets so Tailwind can compose them with
-   alpha modifiers (bg-turf/10, border-panel-border/60). Dark is the default
-   — a document with no data-theme attribute renders dark. Light is a cool
-   paper canvas with the same turf / ice / gold family, darkened enough that
-   accent-as-text clears WCAG AA on white.
+   alpha modifiers (bg-turf/10, border-panel-border/60). The site is dark
+   only (decided 2026-12-05: the light theme and its toggle were removed).
+   A document with no data-theme attribute renders the same.
    ──────────────────────────────────────────────────────────── */
 
 :root,
@@ -40,6 +39,10 @@
   --c-bronze-dim: 140 82 32;
 
   --c-ink: 241 247 251;
+  /* A baseball's leather and outline (components/question-art-sports.tsx).
+     Their own tokens because a ball is always white with a dark edge. */
+  --c-ball: 248 247 242;
+  --c-ball-line: 19 31 36;
   --c-ink-soft: 200 210 216;
   --c-ink-muted: 160 172 180;
 
@@ -79,68 +82,6 @@
   --c-syn-table: 45 212 191;
   --c-syn-comment: 140 155 165;
   --c-syn-punct: 200 210 216;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  /* Cool paper canvas (not cream). Accents darkened so text on the page
-     clears AA; fills and chips still read as turf / ice / gold. */
-  --c-night: 244 247 249;
-  --c-night-50: 180 190 198;
-  --c-night-100: 232 237 241;
-  --c-night-200: 238 242 245;
-  --c-night-300: 244 247 249;
-
-  --c-turf: 36 112 0;
-  --c-turf-dim: 28 90 0;
-  --c-gold: 130 88 0;
-  --c-gold-dim: 105 70 0;
-  --c-ice: 6 100 158;
-  --c-ice-dim: 5 82 130;
-
-  --c-bronze: 145 80 28;
-  --c-bronze-hi: 180 120 70;
-  --c-bronze-dim: 110 60 22;
-
-  --c-ink: 19 31 36;
-  --c-ink-soft: 55 70 79;
-  --c-ink-muted: 90 105 115;
-
-  --c-panel: 255 255 255;
-  --c-panel-border: 210 218 224;
-  --c-panel-hover: 238 242 245;
-
-  --pop-text: 19 31 36;
-  --pop-shadow: none;
-  --glow-strength: 0;
-  --shadow-float: 0 18px 48px rgba(19, 31, 36, 0.1);
-  --shadow-hero-panel: 0 22px 56px rgba(19, 31, 36, 0.12);
-
-  --atmo-turf: 0.05;
-  --atmo-gold: 0.025;
-  --atmo-ice: 0.03;
-  --grain-opacity: 0.015;
-
-  --surface-grad: 0;
-  --surface-specular: 0;
-  --shadow-surface:
-    0 1px 2px rgb(19 31 36 / 0.04),
-    0 14px 32px -14px rgb(19 31 36 / 0.12);
-
-  --selection-bg: rgb(48 140 0 / 0.22);
-  --selection-fg: 19 31 36;
-  --scrollbar-thumb: 190 200 208;
-  --scrollbar-thumb-hover: 150 162 172;
-
-  /* Syntax on white editors. */
-  --c-syn-keyword: 36 112 0;
-  --c-syn-string: 130 88 0;
-  --c-syn-number: 6 100 158;
-  --c-syn-func: 80 50 160;
-  --c-syn-table: 6 115 100;
-  --c-syn-comment: 90 102 112;
-  --c-syn-punct: 55 70 79;
 }
 
 html {
@@ -236,9 +177,7 @@ body {
      Add alongside the existing `border border-panel-border bg-panel` pattern.
      Three cues stacked: a top-down lightening across the fill, a 1px specular
      line where the top edge catches the light, and a shadow that reads as
-     distance rather than as a drop shadow. Light mode zeroes the first two —
-     a highlight needs somewhere darker than itself to sit — and keeps the
-     shadow, which is the only one of the three that works on white. */
+     distance rather than as a drop shadow. */
   .surface {
     background-image: linear-gradient(
       180deg,
@@ -487,8 +426,7 @@ body {
   /* ── Accent buttons ───────────────────────────────────────────
      A flat fill reads as a coloured rectangle; a fill with a highlight along its
      top edge and light spilling underneath reads as an object. The spill is
-     multiplied by --glow-strength so it disappears in light mode instead of
-     turning into a coloured smear. */
+     multiplied by --glow-strength, the one knob for every glow on the site. */
   /* Buttons carry the house typography themselves.
    *
    * These used to be colour fills and nothing else, so a button only looked
@@ -932,9 +870,8 @@ body {
    The one card on the pricing table that should look like the thing to
    want: lit gold from above, a gold ring with a slow sweep of light round
    it, and faint broadcast rays across the top. The glows multiply by
-   --glow-strength, so light mode keeps the ring and the warm wash and loses
-   the halo. It sets its own shadow, so don't add .surface or a shadow
-   utility beside it. */
+   --glow-strength. It sets its own shadow, so don't add .surface or a
+   shadow utility beside it. */
 .pass-card {
   position: relative;
   isolation: isolate;
@@ -991,14 +928,6 @@ body {
   -webkit-mask-image: linear-gradient(180deg, #000, transparent 38%);
   mask-image: linear-gradient(180deg, #000, transparent 38%);
   pointer-events: none;
-}
-
-/* Light mode has no glow to give it, so the card lifts on a warm shadow
-   instead: soft enough to read as paper under a lamp, not a coloured smear. */
-:root[data-theme="light"] .pass-card {
-  box-shadow:
-    0 28px 60px -28px rgb(var(--c-gold) / 0.45),
-    var(--shadow-float);
 }
 
 /* The ribbon that straddles the card's top edge. */
@@ -1728,27 +1657,9 @@ body {
   background-color: rgb(var(--c-turf) / 0.15);
 }
 
-/* ── Theme switching ──────────────────────────────────────── */
-
-/* Applied for one frame while data-theme changes (fallback path when the
-   View Transitions API isn't available).
-   Two reasons this is required, not cosmetic:
-   1. Chrome does not re-resolve a var()-derived color on an element with an
-      active color transition — the specified value is textually unchanged, so
-      elements with `transition-colors` stay stuck on the OLD theme's colors
-      indefinitely. Killing transitions across the swap forces a clean recompute.
-   2. Without it, every bordered element crossfades for 150ms, which reads as
-      lag rather than a deliberate switch. */
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none !important;
-}
-
-/* Theme toggle used to drive a View Transitions circular wipe. That path
-   captured two full-page snapshots and felt lagged on this UI; the toggle
-   now flips instantly via .theme-switching. Leave VT hooks inert if some
-   other feature starts a transition later. */
+/* View Transitions stay inert: a page-wide snapshot crossfade felt lagged
+   on this UI (it once drove the theme toggle, removed with light mode on
+   2026-12-05). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -1798,22 +1709,6 @@ body {
 
 /* Toggle icon swap — driven by the root attribute rather than React state, so
    the correct glyph is painted on the first frame, before hydration. */
-.icon-when-dark {
-  display: block;
-}
-
-.icon-when-light {
-  display: none;
-}
-
-:root[data-theme="light"] .icon-when-dark {
-  display: none;
-}
-
-:root[data-theme="light"] .icon-when-light {
-  display: block;
-}
-
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -2028,33 +1923,6 @@ body {
     0 0 0 0 rgb(var(--c-night)),
     0 8px 20px -10px rgb(var(--sticker-fill) / calc(0.5 * var(--glow-strength)));
   transition-duration: 0.06s;
-}
-/* Light mode remaps --c-night to the paper canvas, so the hard "thickness"
-   shadow (and outline) would wash out to white. Keep dark mode as above;
-   in light, ink is the charcoal the sticker needs. Soft drop replaces the
-   coloured glow (glow-strength is 0 on paper). */
-:root[data-theme="light"] .btn-sticker {
-  border-color: rgb(var(--c-ink));
-  color: rgb(var(--c-ink));
-  box-shadow:
-    inset 0 -5px 0 0 rgb(var(--sticker-shade)),
-    0 6px 0 0 rgb(var(--c-ink)),
-    0 14px 28px -12px rgb(var(--c-ink) / 0.22);
-}
-:root[data-theme="light"] .btn-sticker:hover {
-  box-shadow:
-    inset 0 -5px 0 0 rgb(var(--sticker-shade)),
-    0 9px 0 0 rgb(var(--c-ink)),
-    0 20px 36px -12px rgb(var(--c-ink) / 0.28);
-}
-:root[data-theme="light"] .btn-sticker:active {
-  box-shadow:
-    inset 0 -3px 0 0 rgb(var(--sticker-shade)),
-    0 0 0 0 rgb(var(--c-ink)),
-    0 6px 16px -8px rgb(var(--c-ink) / 0.18);
-}
-:root[data-theme="light"] .sticker-icon {
-  filter: drop-shadow(0 2px 0 rgb(var(--c-ink) / 0.55));
 }
 /* The icon sits a little crooked, as a stuck-on sticker does, and wiggles
    when the button is hovered or focused. */
@@ -4428,4 +4296,200 @@ html[data-qlang="python"] [data-qotd-lang="python"],
 html[data-qlang="r"] [data-qotd-lang="r"],
 html[data-qlang="excel"] [data-qotd-lang="excel"] {
   display: block;
+}
+
+/* ── The task card ─────────────────────────────────────────────
+   The question's one-sentence ask (components/question-task.tsx), set as
+   the loudest thing on a question: a gold-lit card with a gold rail down its
+   left edge and a warm halo, the answer's shape in an inset ice panel under
+   it, and column names as code chips. Solved turns it turf. The halo
+   multiplies by --glow-strength. In the components layer so a utility
+   beside it wins. */
+@layer components {
+  .task-card {
+    --task: var(--c-gold);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgb(var(--task) / 0.55);
+    background:
+      radial-gradient(110% 80% at 0% 0%, rgb(var(--task) / 0.16), transparent 60%),
+      linear-gradient(180deg, rgb(var(--c-panel-hover)), rgb(var(--c-panel)));
+    box-shadow:
+      inset 4px 0 0 0 rgb(var(--task)),
+      inset 0 1px 0 0 rgb(255 255 255 / calc(0.08 * var(--glow-strength))),
+      0 18px 48px -26px rgb(var(--task) / calc(0.7 * var(--glow-strength))),
+      var(--shadow-surface);
+    transition: border-color 300ms ease, box-shadow 300ms ease;
+  }
+  .task-card[data-done] {
+    --task: var(--c-turf);
+  }
+  .task-returns {
+    border: 1px solid rgb(var(--c-ice) / 0.3);
+    background: rgb(var(--c-ice) / 0.07);
+  }
+  .task-col {
+    display: inline-block;
+    margin: 0 0.1em;
+    padding: 0 0.4em;
+    border-radius: 0.35rem;
+    border: 1px solid rgb(var(--c-ice) / 0.4);
+    background: rgb(var(--c-night) / 0.5);
+    font-family: theme("fontFamily.mono");
+    font-size: 0.85em;
+    line-height: 1.6;
+    color: rgb(var(--c-ice));
+  }
+}
+
+/* ── SQL Teasers ───────────────────────────────────────────────
+   components/sql-teasers.tsx. The chunky Duolingo progress bar (a turf
+   fill with a light stripe along its top) and the bottom bar that turns
+   turf or gold when an answer is checked. In the components layer so a
+   utility beside them wins. */
+@layer components {
+  .teaser-progress {
+    background: rgb(var(--c-panel-border) / 0.7);
+  }
+  .teaser-progress-fill {
+    position: relative;
+    background: rgb(var(--c-turf));
+    transition: width 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .teaser-progress-fill::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 3px;
+    height: 3px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.35);
+  }
+  .teaser-bar {
+    border-top: 1px solid rgb(var(--c-panel-border) / 0.8);
+    background-color: rgb(var(--c-night) / 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .teaser-bar-right {
+    border-top-color: rgb(var(--c-turf) / 0.6);
+    background-color: rgb(var(--c-panel));
+    background-image: linear-gradient(rgb(var(--c-turf) / 0.14), rgb(var(--c-turf) / 0.14));
+  }
+  .teaser-bar-wrong {
+    border-top-color: rgb(var(--c-gold) / 0.6);
+    background-color: rgb(var(--c-panel));
+    background-image: linear-gradient(rgb(var(--c-gold) / 0.12), rgb(var(--c-gold) / 0.12));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .teaser-progress-fill {
+    transition: none;
+  }
+}
+
+/* ── Choose your sport ─────────────────────────────────────────
+   html[data-sport] is set before first paint by SPORT_SCRIPT in
+   app/layout.tsx from the remembered choice (lib/sport.ts). No attribute
+   means football. Content for one sport sits in [data-sport-only] and only
+   the chosen sport's shows; `contents` so the wrapper adds no box. The
+   picker's chosen tile is styled from the same attribute, so the server's
+   HTML is already right and nothing swaps after hydration. */
+[data-sport-only] {
+  display: none;
+}
+html:not([data-sport]) [data-sport-only="nfl"],
+html[data-sport="nfl"] [data-sport-only="nfl"],
+html[data-sport="mlb"] [data-sport-only="mlb"],
+html[data-sport="nba"] [data-sport-only="nba"] {
+  display: contents;
+}
+/* The bank's SQL daily, one per sport inside the SQL slot. */
+[data-qotd-sport] {
+  display: none;
+}
+html:not([data-sport]) [data-qotd-sport="nfl"],
+html[data-sport="nfl"] [data-qotd-sport="nfl"],
+html[data-sport="mlb"] [data-qotd-sport="mlb"],
+html[data-sport="nba"] [data-qotd-sport="nba"] {
+  display: block;
+}
+@layer components {
+  .sport-tile {
+    border-color: rgb(var(--c-panel-border));
+    background: rgb(var(--c-panel));
+    transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+  }
+  .sport-tile:hover {
+    border-color: rgb(var(--c-gold) / 0.6);
+    transform: translateY(-1px);
+  }
+  html:not([data-sport]) .sport-tile[data-sport="nfl"]:not([data-filter-off]),
+  html[data-sport="nfl"] .sport-tile[data-sport="nfl"]:not([data-filter-off]),
+  html[data-sport="mlb"] .sport-tile[data-sport="mlb"]:not([data-filter-off]),
+  html[data-sport="nba"] .sport-tile[data-sport="nba"]:not([data-filter-off]),
+  .sport-tile-all[data-all-selected] {
+    border-color: rgb(var(--c-gold));
+    background: linear-gradient(180deg, rgb(var(--c-gold) / 0.16), rgb(var(--c-gold) / 0.05)), rgb(var(--c-panel));
+    box-shadow: 0 10px 28px -14px rgb(var(--c-gold) / calc(0.8 * var(--glow-strength)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport-tile {
+    transition: none;
+  }
+  .sport-tile:hover {
+    transform: none;
+  }
+}
+
+/* ── The landing page's background props ───────────────────────
+   components/sports-backdrop.tsx: cartoon sports gear down both edges of
+   the home page, behind every section (the layer is -z-10 inside an
+   `isolate` <main>). The hard sticker shadow is a second copy of each prop
+   painted night. Desktop bobs slowly; phones get fewer, smaller, fainter
+   props that hold still, because a phone has no gutter and they sit
+   behind text there. */
+.doodle {
+  --doodle-gutter: calc((100% - 72rem) / 2);
+  position: absolute;
+  width: var(--doodle-size);
+  height: var(--doodle-size);
+  opacity: 0.8;
+  transform: rotate(var(--doodle-rot, 0deg));
+}
+.doodle[data-side="left"] {
+  left: max(var(--doodle-off), calc((var(--doodle-gutter) - var(--doodle-size)) / 2));
+}
+.doodle[data-side="right"] {
+  right: max(var(--doodle-off), calc((var(--doodle-gutter) - var(--doodle-size)) / 2));
+}
+.doodle-shadow * {
+  fill: rgb(var(--c-night)) !important;
+  stroke: rgb(var(--c-night)) !important;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .doodle {
+    animation: doodle-bob var(--doodle-dur, 8s) ease-in-out var(--doodle-delay, 0s) infinite;
+  }
+}
+@keyframes doodle-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--doodle-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(calc(var(--doodle-rot, 0deg) + 4deg));
+  }
+}
+@media (max-width: 767px) {
+  .doodle {
+    opacity: 0.22;
+    scale: 0.62;
+  }
+  .doodle:not([data-phone]) {
+    display: none;
+  }
 }

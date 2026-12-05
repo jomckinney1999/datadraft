@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Measure the shipped palette against WCAG AA (dark and light).
+ * Measure the shipped palette against WCAG AA. The site is dark only
+ * (2026-12-05); the light palette and its check were removed with the toggle.
  *
  *   node scripts/verify-contrast.mjs
  */
@@ -81,9 +82,7 @@ function check(label, marker) {
   return failed.length;
 }
 
-const bad =
-  check("dark", ':root,\n:root[data-theme="dark"]') +
-  check("light", ':root[data-theme="light"]');
+const bad = check("dark", ':root,\n:root[data-theme="dark"]');
 
 if (bad) {
   console.error(`\n${bad} pairing(s) below WCAG AA 4.5:1.`);

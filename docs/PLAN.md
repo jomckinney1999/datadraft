@@ -82,6 +82,8 @@ The line everything ladders up to: **"You already love sports. Put it to work."*
 
 **Why it changed (2026-11-17, the owner's call).** The first line was "You're already the numbers person in your league. Make it your job." It spoke only to people chasing an analyst job, but the person above already includes the ones who want to become the data person at their current company, and a fan whose work runs on spreadsheets gets the same value without changing careers. The new line keeps the setup and punchline shape and the football lens, and widens the payoff from a new job to the job you have. The Season Pass is unchanged: it's still for the ones going for the job. `docs/OFFER.md`'s draft launch email still opens on the old line; rewrite it when the launch copy is next touched.
 
+**Learning code through sports (2026-12-05).** The owner restated the central thesis when baseball and basketball arrived: you learn to code on the sports you already follow. The hero's subhead says it ("Learn to code on the games you already follow…"), and choosing your sport is step 1, right under it. Football is still the default before anyone chooses, and "Chart your league" is still a fantasy football ask.
+
 Rules: talk to one person, not four audiences. The two asks everywhere are **Solve today's question** (90 seconds, no signup) and **Chart your league**. Use their vocabulary — league, waivers, start/sit, the group chat, commissioner — and never promise a job; promise the skills and the story.
 
 ## Market size: can this avatar reach $20k/month? (2026-10-02)
@@ -194,7 +196,21 @@ Before building the real version, these need real decisions (not made yet):
 - **Data source**: is there a real live NFL stats feed to grade answers against, or are questions manually authored/verified each week using stats you look up yourself? (Note: the SQL sandbox's `week_results` data is entirely synthetic/generated — not a real stats feed — so it can't be the source of truth for a real weekly challenge without separate work.)
 - **Perks**: what do points actually unlock? (Free month of Practice, a badge, something else?)
 
-## A second sport: MLB, after a trigger (decided 2026-10-06)
+## Three sports: MLB and NBA added (decided 2026-12-05, the owner's call)
+
+**The owner overrode the retention trigger below** (2026-12-05): "add MLB and NBA now, and it's step 1, choose your sport. The marketing is learning code through sports, which has always been the central thesis." What shipped that day:
+
+- **Data, pinned like the NFL's and checked by the verifier.** MLB from Retrosheet's parsed CSVs (`scripts/build-mlb-dataset.mjs`): every regular-season game of 2023–2025 and every 2025 batting and pitching line. Retrosheet's 2026 files weren't published yet; rebuild when they are. NBA from ESPN's box scores as republished by sportsdataverse/hoopR (`scripts/build-nba-dataset.mjs`): every game of 2023-24 to 2025-26 and every 2025-26 regular-season box score. Both are fetched only by a question that uses them.
+- **15 SQL questions per sport**, each with its own drawing, and a SQL daily per sport. Python, R, Excel, the courses and the games stay football for now.
+- **Step 1 is choosing a sport** (`components/sport-picker.tsx`): on the home page's hero, the question bank and the dashboard, remembered per browser, and the home page's question, the bank's daily and the dashboard's card follow it.
+
+**Licensing, still open and blocking a paid launch for these two sports:**
+- MLB / Retrosheet: free to use, including commercially as far as its notice says, provided the notice is shown wherever the data is. It is, in full (`MLB_CREDIT`).
+- **NBA / ESPN via hoopR: not settled.** The section below already said hoopR mostly reads ESPN and that the NBA needs a permitted source. The hoopR repositories license their code (MIT) but state no licence for the data, which is ESPN's. It's credited, and fine for a free site in the meantime, but before anything is sold, either a lawyer clears it or the NBA tables move to a source that allows a paid product. Track it with the owl avatars as a licensing question that has to close before `PAYWALL_LIVE`.
+
+The rest of this section is the October reasoning, kept for the record; the calendar argument still holds, and its port order (dailies, then questions, then art) is roughly what was followed, except that questions came first.
+
+## A second sport: MLB, after a trigger (decided 2026-10-06, overridden 2026-12-05)
 
 Football stays the only sport for now. This records which sport comes next, why, and what has to be true before it starts. It replaces the old "NBA/MLB in build" plan in Big picture vision.
 
@@ -251,7 +267,7 @@ The content playbook (linked from Notion HQ) runs the brand anonymously, with Co
 - **Founding-cohort mechanics**: what specifically triggers "out of early access" (a member count? a date? a funding/revenue milestone?), and how existing members get grandfathered in practice (a tagged account flag, a manually maintained list?). Decide before the first price increase, not after.
 - **Live code execution (decided 2026-08-10):** Ship it. Python and R run in-browser via Pyodide and WebR (`lib/runtimes.ts`), lazy-loaded only when a `code` exercise opens. SQL keeps `query` result-set grading. Remaining follow-ups: seed shared fantasy DataFrames into Pyodide/WebR (today those drills use inline toy data), and broaden `code` coverage beyond the first drills in units 7 and 11. Git/stats/viz stay on `mc`/`fill` — they aren't languages with a single REPL.
 - ~~Get a second sport's data in~~ and ~~what "in build" means for NBA/MLB~~: answered by "A second sport" above (2026-10-06). The sport picker is gone, so the site promises nothing.
-- **The retention number that triggers MLB.** Set it once Vercel Analytics is on.
+- ~~**The retention number that triggers MLB.**~~ Overridden 2026-12-05: MLB and NBA shipped on the owner's call. The open question is now the NBA data licence (see "Three sports").
 - **Whether jobs earn a page.** Decided by the hand test in "Jobs, matched to practice": clicks on the weekly five jobs, and whether testers say they'd come back for them.
 - **Whether the name still fits.** "DataDraft" now sells Python, R, Git, and statistics too. Renaming is expensive (domain, Vercel project, Stripe, legal docs) and wasn't part of the pivot decision — but the mismatch is real and deserves an explicit keep-or-change call.
 - Weekly Challenge & Leaderboard build-out (see above) — auth, database, content workflow, data source, and perks all still need real decisions.

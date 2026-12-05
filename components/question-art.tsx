@@ -27,6 +27,7 @@
  */
 
 import type { QuestionArt } from "@/lib/questions";
+import { SPORT_ART_TONE, SPORT_SCENES } from "@/components/question-art-sports";
 import {
   Flame,
   Football,
@@ -48,6 +49,7 @@ import {
 
 /** Which accent lights each scene — keeps a grid of cards varied. */
 export const ART_TONE: Record<QuestionArt, Tone> = {
+  ...SPORT_ART_TONE,
   hammer: "gold",
   quarterback: "ice",
   burger: "gold",
@@ -6024,6 +6026,7 @@ function ScoringDrive() {
 }
 
 const SCENES: Record<QuestionArt, () => JSX.Element> = {
+  ...SPORT_SCENES,
   hammer: Hammer,
   quarterback: Quarterback,
   burger: Burger,

@@ -29,6 +29,14 @@ export type TablesFile = {
 const INDEXES: Record<string, string[]> = {
   events: ["CREATE INDEX events_user_time ON events (user_id, event_time);"],
   subscriptions: ["CREATE INDEX subscriptions_user ON subscriptions (user_id);"],
+  // The baseball and basketball files use this same seeder
+  // (lib/sport-datasets.ts): per-player and per-game lookups are their
+  // whole job, so they get the indexes a real warehouse would.
+  mlb_games: ["CREATE INDEX mlb_games_id ON mlb_games (game_id);"],
+  mlb_batting: ["CREATE INDEX mlb_batting_player ON mlb_batting (player_id, game_date);", "CREATE INDEX mlb_batting_game ON mlb_batting (game_id);"],
+  mlb_pitching: ["CREATE INDEX mlb_pitching_player ON mlb_pitching (player_id, game_date);", "CREATE INDEX mlb_pitching_game ON mlb_pitching (game_id);"],
+  nba_games: ["CREATE INDEX nba_games_id ON nba_games (game_id);"],
+  nba_box_scores: ["CREATE INDEX nba_box_player ON nba_box_scores (player_id, game_date);", "CREATE INDEX nba_box_game ON nba_box_scores (game_id);"],
 };
 
 /** Creates each table and loads its rows, all in one transaction. */

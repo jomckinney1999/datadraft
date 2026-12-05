@@ -13,6 +13,7 @@
  */
 
 import { frontDoorQuestion, isDailyQuestion, type Question } from "@/lib/questions";
+import { SPORT_IDS } from "@/lib/sport";
 
 /** How long a question stays free after its day as the daily. */
 export const DAILY_FREE_DAYS = 7;
@@ -43,7 +44,7 @@ export function questionIsFree(q: Question, day: string): boolean {
   for (let i = 0; i < DAILY_FREE_DAYS; i++) {
     const d = daysBefore(day, i);
     if (isDailyQuestion(d, q)) return true;
-    if (frontDoorQuestion(d).question.id === q.id) return true;
+    for (const sport of SPORT_IDS) if (frontDoorQuestion(d, sport).question.id === q.id) return true;
   }
   return false;
 }
