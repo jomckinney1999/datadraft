@@ -105,6 +105,28 @@ function FlameIcon({ lit }: { lit: boolean }) {
   );
 }
 
+/**
+ * The minimal look's daily: one row, like the rest of the list, instead of
+ * the hero card. Hidden in the arcade look (CSS on data-min-only).
+ */
+function MinDaily({ q, n, done }: { q: Pick<Question, "id" | "title" | "difficulty">; n?: number; done: boolean }) {
+  return (
+    <Link
+      data-min-only
+      href={`/questions/${q.id}`}
+      className="flex items-center gap-3 rounded-lg border border-panel-border px-4 py-2.5 text-[14px] hover:bg-panel-hover"
+    >
+      <span className="shrink-0 text-[12px] font-semibold text-gold">Daily</span>
+      <span className="min-w-0 flex-1 truncate text-ink">
+        {n ? <span className="text-ink-muted">{n}. </span> : null}
+        {q.title}
+      </span>
+      {done && <span className="text-turf" title="Solved">✓</span>}
+      <DifficultyChip difficulty={q.difficulty} />
+    </Link>
+  );
+}
+
 /** What the list shows for one question: no key, prelude or hints. */
 export type BankItem = Pick<Question, "id" | "title" | "lang" | "difficulty" | "tags" | "tables" | "prompt" | "ask"> & {
   art: QuestionArtId;
@@ -261,6 +283,9 @@ export default function QuestionBank({
   // language everything else here assumes, and the only one that costs
   // nothing to start. Which one shows is CSS on html[data-qlang] (qlangScript).
 
+  /** A stable number per question, LeetCode-style: its place in the bank. */
+  const numberOf = useMemo(() => new Map(list.map((q, i) => [q.id, i + 1])), [list]);
+
   const shown = list.filter((q) => {
     if (patternIds && !patternIds.has(q.id)) return false;
     if (lang !== "all" && q.lang !== lang) return false;
@@ -287,7 +312,7 @@ export default function QuestionBank({
           <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
             Questions
           </h1>
-          <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+          <p data-min-hide className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
             Learn to code on the sports you follow: SQL on real NFL, MLB and
             NBA data, plus Python, R and Excel on the NFL, and an invented
             store and app for the schemas interviews hand you. One problem at a
@@ -325,6 +350,8 @@ export default function QuestionBank({
               {l === "sql" ? (
                 (Object.keys(sportDailies) as Sport[]).map((sp) => (
                   <div key={sp} data-qotd-sport={sp}>
+                    <MinDaily q={sportDailies[sp]} n={numberOf.get(sportDailies[sp].id)} done={qotdDone} />
+                    <div data-min-hide>
                     <QotdCard
                       question={sportDailies[sp]}
                       done={qotdDone}
@@ -332,32 +359,39 @@ export default function QuestionBank({
                       hydrated={hydrated}
                       art={<QuestionArt art={sportDailies[sp].art} className="qotd-hero-art" />}
                     />
+                    </div>
                   </div>
                 ))
               ) : (
-                <QotdCard
-                  question={dailies[l]}
-                  done={qotdDone}
-                  streak={progress.qotdStreak}
-                  hydrated={hydrated}
-                  art={<QuestionArt art={dailies[l].art} className="qotd-hero-art" />}
-                />
+                <>
+                  <MinDaily q={dailies[l]} n={numberOf.get(dailies[l].id)} done={qotdDone} />
+                  <div data-min-hide>
+                    <QotdCard
+                      question={dailies[l]}
+                      done={qotdDone}
+                      streak={progress.qotdStreak}
+                      hydrated={hydrated}
+                      art={<QuestionArt art={dailies[l].art} className="qotd-hero-art" />}
+                    />
+                  </div>
+                </>
               )}
             </div>
           ))}
-          <p className="mt-3 text-center font-mono text-[10px] leading-relaxed text-ink-muted">
+          <p data-min-hide className="mt-3 text-center font-mono text-[10px] leading-relaxed text-ink-muted">
             Every language has its own daily. Solve any one of them and the
             streak survives.
           </p>
           {/* The warm-up: no code to guess, every answer with its SQL. One
               row: the Draft Room and the other games are in the Questions
               menu, and two big cards here pushed the bank off the screen. */}
-          <div className="mt-4" data-nfl-only>
+          <div className="mt-4" data-nfl-only data-min-hide>
             <DuelCard day={day} compact art={<QuestionArt art="scale" className="h-full w-full" />} />
           </div>
           {/* The other no-typing way in: SQL multiple choice. A slim line,
               not a third card, so the bank stays near the top. */}
           <Link
+            data-min-hide
             href="/questions/teasers"
             className="lift surface mt-2 flex items-center justify-between gap-3 rounded-xl border border-panel-border bg-panel px-4 py-3 transition-colors hover:border-turf/40"
           >
@@ -373,7 +407,7 @@ export default function QuestionBank({
 
         {/* ── Progress per language ───────────────────────── */}
         {hydrated && (
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-min-hide className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {LANGS.map((l) => {
               const pool = list.filter((q) => q.lang === l);
               const done = pool.filter((q) => solved.has(q.id)).length;
@@ -411,7 +445,7 @@ export default function QuestionBank({
         )}
 
         {/* ── Interview prep ──────────────────────────────── */}
-        <section id="interview" className="mt-10 scroll-mt-20">
+        <section id="interview" data-min-hide className="mt-10 scroll-mt-20">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="label-broadcast text-turf">interview prep</p>
@@ -489,8 +523,34 @@ export default function QuestionBank({
           </Link>
         </section>
 
+        {/* ── Minimal: the patterns as a row of topic tabs ─── */}
+        <nav data-min-only aria-label="Topics" className="mt-6 flex flex-wrap gap-x-1 gap-y-1 text-[13px]">
+          <button
+            type="button"
+            onClick={() => setPattern(null)}
+            aria-pressed={pattern === null}
+            className={`rounded-full px-3 py-1 ${pattern === null ? "bg-panel-hover text-ink" : "text-ink-muted hover:text-ink"}`}
+          >
+            All topics
+          </button>
+          {patterns.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                setPattern(pattern === p.id ? null : p.id);
+                if (pattern !== p.id) pickLang("sql");
+              }}
+              aria-pressed={pattern === p.id}
+              className={`rounded-full px-3 py-1 ${pattern === p.id ? "bg-panel-hover text-ink" : "text-ink-muted hover:text-ink"}`}
+            >
+              {p.name}
+            </button>
+          ))}
+        </nav>
+
         {/* ── Filters ─────────────────────────────────────── */}
-        <div id="bank-filters" className="mt-6 scroll-mt-20 space-y-2">
+        <div id="bank-filters" data-bank-filters className="mt-6 scroll-mt-20 space-y-2">
           {pattern && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">Pattern</span>
@@ -679,6 +739,7 @@ export default function QuestionBank({
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-display text-[15px] font-bold text-ink">
+                        <span data-min-only className="text-ink-muted">{numberOf.get(q.id)}. </span>
                         {q.title}
                       </span>
                       {done && (
@@ -702,7 +763,7 @@ export default function QuestionBank({
                     </span>
                     {/* What it asks, not just what it's called: a list of
                         titles made people open five to find one. */}
-                    <span className="mt-0.5 block line-clamp-2 text-[13px] leading-snug text-ink-soft sm:line-clamp-1">
+                    <span data-min-hide className="mt-0.5 block line-clamp-2 text-[13px] leading-snug text-ink-soft sm:line-clamp-1">
                       {q.ask}
                     </span>
                   </span>
@@ -711,11 +772,11 @@ export default function QuestionBank({
                       +{DIFFICULTY_XP[q.difficulty]} XP
                     </span>
                     {datasetOf(q.tables) !== "league" && (
-                      <span className="hidden rounded-md border border-ice/40 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ice sm:inline">
+                      <span data-min-plain className="hidden rounded-md border border-ice/40 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ice sm:inline">
                         {DATASETS.find((d) => d.id === datasetOf(q.tables))?.label}
                       </span>
                     )}
-                    <span className="rounded-md border border-panel-border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-soft">
+                    <span data-min-plain className="rounded-md border border-panel-border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-soft">
                       {LANG_LABEL[q.lang]}
                     </span>
                     <DifficultyChip difficulty={q.difficulty} />
@@ -740,7 +801,7 @@ export default function QuestionBank({
           </p>
         )}
 
-        <p className="mt-8 text-center font-mono text-[11px] text-ink-muted">
+        <p data-min-hide className="mt-8 text-center font-mono text-[11px] text-ink-muted">
           {list.length} questions across {LANGS.length} languages · Python
           and R download their runtime the first time you run one
         </p>

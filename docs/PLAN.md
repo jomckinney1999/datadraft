@@ -57,7 +57,7 @@ Overall picture: **freelance work + DataDraft** — two things, not three. An ea
 
 **The fantasy league's numbers person who wants it to be their job.** One person, and everything on the site is written to them:
 
-- **Who:** roughly 23–35, has played in a home league for years — often the commissioner, or the one who keeps the rankings spreadsheet.
+- **Who:** roughly 23–35, has played in a home league for years, often the one who keeps the rankings spreadsheet. (Not the commissioner specifically: on 2026-12-05 the owner said commissioners are no longer a target, so copy doesn't address them.)
 - **Job:** works near data but not in it — operations, finance, marketing, sales ops, supply chain, teaching, or a recent business/econ grad. Comfortable in Excel; SQL is the wall.
 - **History:** started an online SQL course or the Google Data Analytics certificate and stalled. Did a Titanic or fake-company project and felt nothing.
 - **Goal:** a first data analyst job, or becoming the data person at their current company, within 6–12 months. On the side: win the league, settle arguments with numbers.
@@ -76,7 +76,7 @@ Overall picture: **freelance work + DataDraft** — two things, not three. An ea
 
 The line everything ladders up to: **"You already love sports. Put it to work."** Three supporting ideas, in their words:
 
-1. **Identity** — the fan who reads the box score first, the commissioner with the 40-tab spreadsheet, the one who brings stats to the group chat. That is already analyst behaviour.
+1. **Identity** — the fan who reads the box score first, the fan with the 40-tab spreadsheet, the one who brings stats to the group chat. That is already analyst behaviour.
 2. **Fun first** — practise on the stats you already follow; chart who got lucky in your own league.
 3. **Work payoff** — the SQL, Python and Excel your job runs on, learned on Sundays and used on Mondays; and for anyone going for an analyst job, a portfolio an interviewer remembers ("I modelled my fantasy league"), built ninety seconds a day.
 
@@ -84,7 +84,7 @@ The line everything ladders up to: **"You already love sports. Put it to work."*
 
 **Learning code through sports (2026-12-05).** The owner restated the central thesis when baseball and basketball arrived: you learn to code on the sports you already follow. The hero's subhead says it ("Learn to code on the games you already follow…"), and choosing your sport is step 1, right under it. Football is still the default before anyone chooses, and "Chart your league" is still a fantasy football ask.
 
-Rules: talk to one person, not four audiences. The two asks everywhere are **Solve today's question** (90 seconds, no signup) and **Chart your league**. Use their vocabulary — league, waivers, start/sit, the group chat, commissioner — and never promise a job; promise the skills and the story.
+Rules: talk to one person, not four audiences. The two asks everywhere are **Solve today's question** (90 seconds, no signup) and **Chart your league**. Use their vocabulary — league, waivers, start/sit, the group chat — and never promise a job; promise the skills and the story.
 
 ## Market size: can this avatar reach $20k/month? (2026-10-02)
 
@@ -95,7 +95,7 @@ Yes — at $20k a month the avatar is not the limit; reaching it is. Illustrativ
 - **Steady state:** at ~5% monthly churn, ~100 payers to replace each month → **about 2,500 new free signups a month (~80 a day).**
 - **Pool:** tens of millions of Americans play fantasy football. If even 1% work near spreadsheets and want a data career, that is hundreds of thousands of people, of whom 2,000 need to pay.
 
-Where narrow caps out: somewhere past $50–100k/month (~10,000 payers) the plan would need to widen — non-fans, students, other sports, team sales. That is the normal order: win a beachhead, then expand; the product already serves the wider groups, only the marketing is narrow. The real risks are **distribution** (no audience yet: fantasy Reddit, fantasy Twitter via Chart it, a weekly chart we post ourselves), **seasonality** (peak September–January: sell annual at the draft; run "the season's over — now get the job" January–March) and **who pays** (the career-minded minority, so the paid tier has to be about the career). A possible second line later: a commissioner plan with weekly charts for the whole league.
+Where narrow caps out: somewhere past $50–100k/month (~10,000 payers) the plan would need to widen — non-fans, students, other sports, team sales. That is the normal order: win a beachhead, then expand; the product already serves the wider groups, only the marketing is narrow. The real risks are **distribution** (no audience yet: fantasy Reddit, fantasy Twitter via Chart it, a weekly chart we post ourselves), **seasonality** (peak September–January: sell annual at the draft; run "the season's over — now get the job" January–March) and **who pays** (the career-minded minority, so the paid tier has to be about the career).
 
 ## Core "why" argument (positioning)
 
@@ -129,7 +129,7 @@ Most drills are honest `placeholder` stubs; Data Analyst foundation drills that 
 | **Founding Season Pass** (launch only) | Season Pass | **$79/yr, kept for as long as the membership is active**. First 500 members or Jan 31, whichever comes first; early-access users get a 7-day head start | The first believers |
 
 - **Why two tiers:** one decision for the buyer (free or Pass), one thing to build and support. Monthly is priced at twice the annual rate per month so annual reads as half off, because annual survives the fantasy season ending and monthly doesn't.
-- **Later, tested after launch:** Gift a Pass (December), a League Pass for commissioners (~$49 a season, everyone in the league gets the weekly charts), student pricing if students ask. Not at launch.
+- **Later, tested after launch:** Gift a Pass (December), student pricing if students ask. Not at launch.
 - **Retired (2026-10-03):** **Roadmap** ($200–500 one-time) and **Career Track** ($1–5k/yr, resume review, mock interviews with a human, application strategy). Coaching was cut on 2026-09-30, and a human reading your resume was the only thing that justified Career Track's price. The interview practice it promised now lives in the Season Pass as software (mock screens, Query Doctor). Don't bring either back without a conversation.
 - **New launch gate found 2026-10-03:** Vercel's Hobby plan is non-commercial, and that covers advertising a product for sale, not just taking payment. The project moves to Pro (~$20/month) before prices appear on the site. Full gate list in `docs/OFFER.md` §9.
 

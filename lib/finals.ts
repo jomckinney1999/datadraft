@@ -25,7 +25,7 @@ export const FINAL_UNITS: Unit[] = [
         id: "u23-l1",
         title: "Trade Deadline Desk",
         blurb:
-          "~30 min. Answer the commissioner's questions against the live season data.",
+          "~30 min. Answer the league's questions against the live season data.",
         brief: {
           goal: "Settle a trade-deadline argument with queries, not opinions.",
           steps: [
@@ -47,13 +47,13 @@ export const FINAL_UNITS: Unit[] = [
             },
           ],
           setup:
-            `Trade deadline desk: answer the commissioner's questions with live SQL against real PPR data from ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}.`,
+            `Trade deadline desk: answer the league's questions with live SQL against real PPR data from ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}.`,
           previewSql:
             "SELECT player, week, fantasy_pts FROM week_results WHERE season = 2024 ORDER BY fantasy_pts DESC LIMIT 8;",
           previewCaption: "2024 · biggest single-game scores",
         },
         intro: {
-          title: "Commissioner's checklist",
+          title: "Trade deadline checklist",
           text: "Ten snaps. Most are write-the-query. A couple check whether you still recognise the right tool. Need a column name? Open Tables & columns on the left — every sheet and field you can query is listed there beside the terminal.",
           code: "-- tables on the board\n-- week_results · rosters · waiver_wire",
         },
