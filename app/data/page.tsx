@@ -13,6 +13,12 @@ import AppNav from "@/components/app-nav";
 import {
   APP_DOWNLOADS,
   APP_PROVENANCE,
+  MLB_CREDIT,
+  MLB_DOWNLOADS,
+  MLB_PROVENANCE,
+  NBA_CREDIT,
+  NBA_DOWNLOADS,
+  NBA_PROVENANCE,
   PLAYS_PROVENANCE,
   SHOP_DOWNLOADS,
   SHOP_PROVENANCE,
@@ -152,6 +158,24 @@ export default function DataPage() {
           downloads={APP_DOWNLOADS}
           practice="/questions?data=app"
         />
+        <InventedDataset
+          id="mlb"
+          title="Baseball (real)"
+          intro="The baseball questions run on Retrosheet's game files: every regular-season game of 2023, 2024 and 2025, and every batting and pitching line of 2025, one row per player per game. Retrosheet is a volunteer project that has recorded nearly every game since the 1890s and gives it away; its terms ask for the notice below wherever the data is used. Team codes are mapped from Retrosheet's (LAN, NYA) to the scoreboard's (LAD, NYY). The 2026 season joins when Retrosheet publishes it."
+          tables={MLB_PROVENANCE}
+          downloads={MLB_DOWNLOADS}
+          practice="/questions?sport=mlb"
+          credit={MLB_CREDIT}
+        />
+        <InventedDataset
+          id="nba"
+          title="Basketball (real)"
+          intro="The basketball questions run on ESPN's box scores as published by sportsdataverse (the hoopR project, from the same open-source family as nflverse): every game of 2023-24, 2024-25 and 2025-26, and every 2025-26 regular-season box score. The NBA Cup final is labelled, because ESPN files it with the regular season even though it doesn't count in the standings. ESPN's three-letter codes are mapped to the league's (GS to GSW, NY to NYK)."
+          tables={NBA_PROVENANCE}
+          downloads={NBA_DOWNLOADS}
+          practice="/questions?sport=nba"
+          credit={NBA_CREDIT}
+        />
 
         {/* ── downloads ── */}
         <section className="mt-10">
@@ -235,6 +259,7 @@ function InventedDataset({
   tables,
   downloads,
   practice,
+  credit,
 }: {
   id: string;
   title: string;
@@ -242,11 +267,14 @@ function InventedDataset({
   tables: TableProvenance[];
   downloads: { file: string; label: string }[];
   practice: string;
+  /** A real source's attribution, shown in full under the intro. */
+  credit?: string;
 }) {
   return (
     <section id={id} className="mt-10 scroll-mt-20">
       <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-soft">{intro}</p>
+      {credit && <p className="mt-2 border-l-2 border-ice/60 pl-3 text-[13px] leading-relaxed text-ink">{credit}</p>}
       <div className="mt-4 space-y-2">
         {tables.map((t) => (
           <div
@@ -261,7 +289,7 @@ function InventedDataset({
             </div>
             <p className="text-[13px] leading-relaxed text-ink-soft">
               {/* The section already says it's invented; drop the repeat. */}
-              {t.note.replace(/^Invented\.[^.]*\.\s*(\([^)]*\)\.\s*)?/, "")}
+              {t.note.replace(/^(Invented|Real)\.[^.]*\.\s*(\([^)]*\)\.\s*)?/, "")}
             </p>
           </div>
         ))}

@@ -64,7 +64,8 @@ import { QuestionTask } from "@/components/question-task";
 import AppNav from "@/components/app-nav";
 import { FaceCluster } from "@/components/face-cluster";
 import { featuredPlayers } from "@/lib/question-players";
-import { inventedCredit, usesApp, usesPlays, usesShop } from "@/lib/practice-schemas";
+import { chartCredit, dataCredit, usesApp, usesMlb, usesNba, usesPlays, usesShop } from "@/lib/practice-schemas";
+import { sportInfo, sportOfTables } from "@/lib/sport";
 import Coach, { celebrationFor } from "@/components/coach";
 import ExcelGrid from "@/components/excel-grid";
 import DifficultyChip from "@/components/difficulty-chip";
@@ -271,6 +272,8 @@ export default function QuestionWorkspace({
     usesShop(question.tables) ? "shop" : "",
     usesPlays(question.tables) ? "plays" : "",
     usesApp(question.tables) ? "app" : "",
+    usesMlb(question.tables) ? "mlb" : "",
+    usesNba(question.tables) ? "nba" : "",
   ].join(",");
 
   // SQL and Excel are local and cheap, so warm them immediately. Python and R
@@ -290,17 +293,21 @@ export default function QuestionWorkspace({
         extraTables.includes("plays") ? import("@/lib/plays-dataset") : null,
         // Benchwarmer's event log (~170 KB), likewise.
         extraTables.includes("app") ? import("@/lib/app-dataset") : null,
+        // Baseball (~1.1 MB) or basketball (~0.7 MB), likewise.
+        extraTables.includes("mlb") || extraTables.includes("nba") ? import("@/lib/sport-datasets") : null,
         // Arriving through a page transition: seed after the curtain lifts,
         // or the seed lands mid-reveal and stutters it on a phone.
         transitionSettled(),
       ])
-        .then(async ([SQL, data, practice, plays, app]) => {
+        .then(async ([SQL, data, practice, plays, app, sports]) => {
           if (cancelled) return;
           const made = new SQL.Database();
           made.run(data.buildSeedSql());
           if (practice) made.run(practice.buildShopSeedSql());
           if (plays) await plays.loadPlays(made);
           if (app) await app.loadApp(made);
+          if (sports && extraTables.includes("mlb")) await sports.loadMlb(made);
+          if (sports && extraTables.includes("nba")) await sports.loadNba(made);
           // The page may have moved on while the rows downloaded.
           if (cancelled) {
             made.close();
@@ -469,8 +476,12 @@ export default function QuestionWorkspace({
     [code, question, isSql, isExcel, alreadySolved, isQotd, day, prevDay, locked, pass],
   );
 
-  // A question on invented data credits that dataset, not nflverse.
-  const invented = inventedCredit(question.tables);
+  // Credit the data's own source: nflverse for the NFL, Retrosheet for MLB,
+  // ESPN via sportsdataverse for the NBA, "invented" for the store and app.
+  const invented = dataCredit(question.tables);
+  const sport = sportOfTables(question.tables);
+  const invented_ = invented?.text.startsWith("Invented") ?? false;
+  const dataPhrase = invented_ ? "invented practice data" : `real ${sportInfo(sport).league} data`;
   const weight = LANG_WEIGHT[question.lang];
   // A friend's link from an earlier day still works; it just isn't today's.
   const challengeIsToday = !!challenge && isQotd && challenge.number === dailyNumber(day);
@@ -956,8 +967,11 @@ ${SITE_URL}/questions/${question.id}/vs/${encodeDailyResult(dailyNumber(day), tr
                     <ChartIt
                       grid={outcome.grid}
                       title={question.title}
-                      subtitle={isQotd ? "Today's DataDraft question · one SQL query on real NFL data" : "One SQL query on real NFL data"}
-                      credit={NFLVERSE_CREDIT}
+                      subtitle={isQotd ? `Today's DataDraft question · one SQL query on ${dataPhrase}` : `One SQL query on ${dataPhrase}`}
+                      credit={chartCredit(question.tables, NFLVERSE_CREDIT)}
+                      // Team colours and crests are the NFL's: an MLB "SF" or
+                      // an NBA "DET" would wear the wrong ones.
+                      preset={sport === "nfl" ? undefined : { team: null, players: null, logos: false }}
                       shareUrl={`${SITE_URL}/questions/${question.id}`}
                       shareText={isQotd ? `Solved today's DataDraft question: ${question.title}` : `${question.title}, in one SQL query.`}
                     />

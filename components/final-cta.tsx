@@ -10,11 +10,14 @@
  * The weekly-challenge waitlist rides underneath as the quiet second ask.
  */
 
+import { SportOnly } from "@/components/sport-picker";
+import type { Sport } from "@/lib/sport";
 import Coach from "@/components/coach";
 import StickerLink from "@/components/sticker-cta";
 import WaitlistForm from "@/components/waitlist-form";
 
-export default function FinalCta({ qotdId }: { qotdId?: string }) {
+/** Today's easy question for each sport; the chosen sport's button shows (CSS on html[data-sport]). */
+export default function FinalCta({ doors }: { doors: { sport: Sport; id: string }[] }) {
   return (
     <section
       data-reveal-section
@@ -34,12 +37,16 @@ export default function FinalCta({ qotdId }: { qotdId?: string }) {
         <p className="reveal mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg">
           Today&apos;s question is waiting and it doesn&apos;t need an
           account. Ninety seconds from now you&apos;ll have run real SQL on a
-          real season.
+          real season of the sport you picked.
         </p>
         <div className="reveal mt-8 flex flex-wrap items-center justify-center gap-4">
-          <StickerLink href={qotdId ? `/questions/${qotdId}` : "/questions"} tone="gold" icon="question" transition={{ kind: "snap", label: "Today's question" }}>
-            Solve today&apos;s question
-          </StickerLink>
+          {doors.map((d) => (
+            <SportOnly key={d.sport} sport={d.sport}>
+              <StickerLink href={`/questions/${d.id}`} tone="gold" icon="question" transition={{ kind: "snap", label: "Today's question" }}>
+                Solve today&apos;s question
+              </StickerLink>
+            </SportOnly>
+          ))}
           <StickerLink href="/projects/my-league-scorecard#your-league" tone="turf" icon="football" arrow transition={{ kind: "chart", label: "Your league" }}>
             Chart your league
           </StickerLink>

@@ -41,6 +41,8 @@
 import { FACTS } from "@/lib/lesson-facts.generated";
 import { WEEKLY_2024 } from "@/lib/question-frames.generated";
 import { isLeagueOnly } from "@/lib/practice-schemas";
+import { sportOfTables, type Sport } from "@/lib/sport";
+import { SPORT_QUESTIONS } from "@/lib/questions-sports";
 
 // Labels, prices and the two unions live in a small module so cards can use
 // them without importing the bank; re-exported here so nothing else changes.
@@ -293,7 +295,38 @@ export type QuestionArt =
   | "seven-day-window"
   | "three-and-out"
   | "field-marker"
-  | "scoring-drive";
+  | "scoring-drive"
+  // Baseball and basketball (components/question-art-sports.tsx).
+  | "moonshot-leaders"
+  | "three-homer-games"
+  | "free-baseball"
+  | "biggest-crowd"
+  | "strikeout-kings"
+  | "under-the-lights"
+  | "batting-title"
+  | "on-base-machine"
+  | "ace-card"
+  | "home-cooking-plate"
+  | "speed-kills"
+  | "two-of-a-name"
+  | "run-differential"
+  | "hitting-streak"
+  | "win-streak"
+  | "fifty-piece"
+  | "triple-double-watch"
+  | "home-court"
+  | "blowout"
+  | "iron-man"
+  | "christmas-ornament"
+  | "scoring-title"
+  | "splash-zone"
+  | "double-double-machine"
+  | "bench-mob"
+  | "position-cleanup"
+  | "road-warriors"
+  | "standings"
+  | "heat-check"
+  | "second-night";
 
 export type Question = {
   id: string;
@@ -6932,6 +6965,8 @@ cat(sprintf("%s (%s): %.1f pts", wrs$player, wrs$team, wrs$points), sep = "\\n")
       "19.60. The tempting answer is the average of each player's points per game, AVERAGE(E2:E17/D2:D17), which gives 19.51: it counts a 13-game season as much as a 17-game one. An average of averages is only right when every group is the same size.",
     art: "balance-scale",
   },
+  // Baseball and basketball (2026-12-05).
+  ...SPORT_QUESTIONS,
 ];
 
 export const QUESTION_COUNT = QUESTIONS.length;
@@ -7006,7 +7041,7 @@ export const DAILY_LAUNCH = "2026-10-02";
  * From this day on, the no-repeat schedule below decides. It is after the
  * day the change shipped, so nobody's question changed mid-day.
  */
-export const DAILY_CUTOVER = "2026-12-03";
+export const DAILY_CUTOVER = "2026-12-07";
 /** Nothing comes back inside two weeks; the verifier holds every rotation to it. */
 export const DAILY_MIN_GAP = 14;
 
@@ -7027,8 +7062,12 @@ function orderKey(id: string): number {
 type Rotation = {
   /** The questions that may be dealt on a day. */
   pool: (day: string) => Question[];
-  /** The old answer for a day before the cutover. */
-  legacy: (day: string, pool: Question[]) => Question;
+  /**
+   * The old answer for a day before the cutover. Rotations that started
+   * after it (baseball, basketball) have none, and use the no-repeat rule
+   * from their first day.
+   */
+  legacy?: (day: string, pool: Question[]) => Question;
   /** A day the rotation must show this question (the front door, on a day the daily is easy). */
   forced?: (day: string) => Question | null;
   /** Ids to keep off this day if anything else is left (the front door: SQL dailies two weeks either side). */
@@ -7046,7 +7085,8 @@ type Rotation = {
  * and extended as later days are asked for.
  */
 class DailySchedule {
-  private picks: Question[] = [];
+  /** null on a day the pool was empty (a sport before its first question). */
+  private picks: (Question | null)[] = [];
   private lastShown = new Map<string, number>();
   constructor(private r: Rotation) {}
 
@@ -7054,20 +7094,35 @@ class DailySchedule {
     const target = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${DAILY_LAUNCH}T00:00:00Z`)) / MS_PER_DAY);
     if (target < 0) {
       const pool = this.r.pool(day);
-      return this.r.legacy(day, pool.length ? pool : this.r.pool(DAILY_LAUNCH));
+      const any = pool.length ? pool : this.r.pool(DAILY_LAUNCH);
+      return this.r.legacy ? this.r.legacy(day, any) : longestRested(any, new Map());
     }
     while (this.picks.length <= target) this.extend(addDays(DAILY_LAUNCH, this.picks.length));
-    return this.picks[target];
+    // Before a sport's first question joins, there's no daily: hand back the
+    // one its first day will deal, so a render never crashes on an empty pool.
+    return this.picks[target] ?? this.firstEver();
+  }
+
+  private firstEver(): Question {
+    for (let i = 0; i < 3650; i++) {
+      const pool = this.r.pool(addDays(DAILY_LAUNCH, i));
+      if (pool.length) return longestRested(pool, new Map());
+    }
+    throw new Error("a daily rotation with no questions at all");
   }
 
   private extend(day: string) {
     const index = this.picks.length;
     const pool = this.r.pool(day);
     const forced = this.r.forced?.(day) ?? null;
+    if (!forced && pool.length === 0) {
+      this.picks.push(null);
+      return;
+    }
     let q: Question;
     if (forced) {
       q = forced;
-    } else if (day < DAILY_CUTOVER) {
+    } else if (day < DAILY_CUTOVER && this.r.legacy) {
       q = this.r.legacy(day, pool);
     } else {
       // Questions the rotation must keep off today (the front door: the SQL
@@ -7095,8 +7150,13 @@ function longestRested(pool: Question[], lastShown: Map<string, number>): Questi
   return best;
 }
 
-function livePool(lang: QuestionLang) {
-  return (day: string) => questionsIn(lang).filter((q) => !q.added || q.added <= day);
+/** Which sport a question is on (from its tables; Python, R and Excel are football). */
+export function sportOf(q: Pick<Question, "tables">): Sport {
+  return sportOfTables(q.tables);
+}
+
+function livePool(lang: QuestionLang, sport: Sport) {
+  return (day: string) => questionsIn(lang).filter((q) => sportOf(q) === sport && (!q.added || q.added <= day));
 }
 
 const SCHEDULES = new Map<string, DailySchedule>();
@@ -7106,26 +7166,54 @@ function schedule(key: string, make: () => Rotation): DailySchedule {
   return s;
 }
 
+/**
+ * The day's question for a language and a sport. Each pair is its own
+ * rotation: baseball and basketball have a SQL daily each (2026-12-05), and
+ * football's pool leaves their questions out, so adding them didn't touch it
+ * (under the no-repeat rule a batch of never-shown questions would otherwise
+ * have taken over the football daily for weeks). Python, R and Excel are
+ * football only for now.
+ */
 export function questionOfTheDay(
   day: string = leagueDay(),
   lang: QuestionLang = "sql",
+  sport: Sport = "nfl",
 ): Question {
-  // Never throws on an empty pool: a language with no questions yet falls
-  // back to SQL rather than crashing a server render.
-  if (questionsIn(lang).length === 0) return questionsIn("sql")[0];
-  return schedule(lang, () => ({ pool: livePool(lang), legacy: (d, pool) => legacyPick(pool, d) })).pick(day);
+  // Never throws on an empty pool: a language or sport with no questions yet
+  // falls back to the football SQL daily rather than crashing a render.
+  if (!questionsIn(lang).some((q) => sportOf(q) === sport)) {
+    return lang === "sql" && sport === "nfl" ? questionsIn("sql")[0] : questionOfTheDay(day, "sql", "nfl");
+  }
+  // Football keeps the history its rotation had before the cutover; the new
+  // sports start on the no-repeat rule from their first day.
+  const key = sport === "nfl" ? lang : `${lang}:${sport}`;
+  return schedule(key, () => ({
+    pool: livePool(lang, sport),
+    legacy: sport === "nfl" ? (d, pool) => legacyPick(pool, d) : undefined,
+  })).pick(day);
 }
 
-function frontDoorPool(day: string): Question[] {
-  return questionsIn("sql").filter(
-    (q) => q.difficulty === "easy" && isLeagueOnly(q.tables) && (!q.added || q.added <= day),
-  );
+/**
+ * The warm-up's pool. Football's stays on the league tables (the home page's
+ * panel boots the lesson database, and a first visit should meet football,
+ * not the practice store); baseball's and basketball's are their own tables.
+ */
+function frontDoorPool(sport: Sport) {
+  return (day: string): Question[] =>
+    questionsIn("sql").filter(
+      (q) =>
+        q.difficulty === "easy" &&
+        sportOf(q) === sport &&
+        (sport !== "nfl" || isLeagueOnly(q.tables)) &&
+        (!q.added || q.added <= day),
+    );
 }
 
-/** Today's SQL daily, when it can stand in for the warm-up. */
-function easyDaily(day: string): Question | null {
-  const daily = questionOfTheDay(day, "sql");
-  return daily.difficulty === "easy" && isLeagueOnly(daily.tables) ? daily : null;
+/** Today's SQL daily for a sport, when it can stand in for the warm-up. */
+function easyDaily(day: string, sport: Sport): Question | null {
+  const daily = questionOfTheDay(day, "sql", sport);
+  if (sportOf(daily) !== sport) return null;
+  return daily.difficulty === "easy" && (sport !== "nfl" || isLeagueOnly(daily.tables)) ? daily : null;
 }
 
 /**
@@ -7141,20 +7229,33 @@ function easyDaily(day: string): Question | null {
  * same one. It is free on its day once the Season Pass gate is on
  * (lib/pass-gates.ts).
  */
-export function frontDoorQuestion(day: string = leagueDay()): { question: Question; isDaily: boolean } {
-  // League data only: the home page's panel boots the lesson database, and
-  // a first visit should meet the football, not the practice store.
-  const daily = easyDaily(day);
+export function frontDoorQuestion(
+  day: string = leagueDay(),
+  sport: Sport = "nfl",
+): { question: Question; isDaily: boolean } {
+  if (!questionsIn("sql").some((q) => sportOf(q) === sport && q.difficulty === "easy")) {
+    return frontDoorQuestion(day, "nfl");
+  }
+  // Baseball and basketball have a handful of easy questions each, too few
+  // for football's rule (the daily when it's easy, else a warm-up kept two
+  // weeks clear of every daily): with six to choose from there's nothing
+  // left to keep clear. Their warm-up is its own plain no-repeat rotation,
+  // and it's labelled the daily on the days the two happen to agree.
+  if (sport !== "nfl") {
+    const question = schedule(`front-door:${sport}`, () => ({ pool: frontDoorPool(sport) })).pick(day);
+    return { question, isDaily: questionOfTheDay(day, "sql", sport).id === question.id };
+  }
+  const daily = easyDaily(day, sport);
   if (daily) return { question: daily, isDaily: true };
   const question = schedule("front-door", () => ({
-    pool: frontDoorPool,
+    pool: frontDoorPool(sport),
     legacy: (d, pool) => legacyPick(pool, d),
-    forced: easyDaily,
+    forced: (d) => easyDaily(d, sport),
     // The daily is on the home page whenever it's easy, so the warm-up
     // keeps clear of any SQL daily two weeks either side.
     avoid: (d) => {
       const ids = new Set<string>();
-      for (let k = -DAILY_MIN_GAP; k <= DAILY_MIN_GAP; k++) ids.add(questionOfTheDay(addDays(d, k), "sql").id);
+      for (let k = -DAILY_MIN_GAP; k <= DAILY_MIN_GAP; k++) ids.add(questionOfTheDay(addDays(d, k), "sql", sport).id);
       return ids;
     },
   })).pick(day);
@@ -7166,5 +7267,5 @@ export function frontDoorQuestion(day: string = leagueDay()): { question: Questi
  * advances the same streak, which is the point of splitting them.
  */
 export function isDailyQuestion(day: string, q: Question): boolean {
-  return questionOfTheDay(day, q.lang).id === q.id;
+  return questionOfTheDay(day, q.lang, sportOf(q)).id === q.id;
 }

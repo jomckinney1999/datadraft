@@ -85,6 +85,14 @@ db.run((await loadProjectTs(path.join(root, "lib/practice-datasets.ts"), root)).
   db,
   JSON.parse((await import("node:fs")).readFileSync(path.join(root, "public/practice/benchwarmer-2025.json"), "utf8")),
 );
+// Baseball and basketball, from the same files the browser fetches.
+{
+  const seeder = await loadProjectTs(path.join(root, "lib/app-dataset.ts"), root);
+  const fsx = await import("node:fs");
+  for (const file of ["public/practice/mlb-2025.json", "public/practice/nba-2026.json"]) {
+    seeder.seedTables(db, JSON.parse(fsx.readFileSync(path.join(root, file), "utf8")));
+  }
+}
 const practiceSchemas = await loadProjectTs(path.join(root, "lib/practice-schemas.ts"), root);
 
 stage("Lesson keys");
@@ -262,9 +270,10 @@ stage("Question bank (same seeded lesson DB)");
   // and it has to be free on its day, or the front door would open on a
   // paywall once the gate is on.
   const startMs = Date.parse(`${bank.leagueDay()}T00:00:00Z`);
-  for (let i = 0; i < 180; i++) {
-    const day = new Date(startMs + i * 86400000).toISOString().slice(0, 10);
-    const { question: q } = bank.frontDoorQuestion(day);
+  for (let i = 0; i < 180 * 3; i++) {
+    const sport = ["nfl", "mlb", "nba"][Math.floor(i / 180)];
+    const day = new Date(startMs + (i % 180) * 86400000).toISOString().slice(0, 10);
+    const { question: q } = bank.frontDoorQuestion(day, sport);
     if (q.lang !== "sql" || q.difficulty !== "easy") {
       problems.push(`home page: ${day} would show "${q.id}", which isn't easy SQL`);
       break;
@@ -514,9 +523,24 @@ ${q.expected}`);
   const GAP = questions.DAILY_MIN_GAP;
   const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
   const end = addDays(questions.leagueDay(), 730);
-  for (const lang of ["sql", "python", "r", "excel", "front door"]) {
-    const isFront = lang === "front door";
-    const all = isFront ? [] : questions.questionsIn(lang);
+  // The day each sport's first questions join (football's is launch).
+  const sportStart = new Map();
+  for (const x of questions.QUESTIONS) {
+    const sp = questions.sportOf(x);
+    if (sp === "nfl") continue;
+    const d = x.added ?? LAUNCH;
+    if (!sportStart.has(sp) || d < sportStart.get(sp)) sportStart.set(sp, d);
+  }
+  const ROTATIONS = [
+    ...["sql", "python", "r", "excel"].map((lang) => ({ label: lang, lang, sport: "nfl", front: false })),
+    { label: "sql · baseball", lang: "sql", sport: "mlb", front: false },
+    { label: "sql · basketball", lang: "sql", sport: "nba", front: false },
+    ...["nfl", "mlb", "nba"].map((sport) => ({ label: `front door · ${sport}`, lang: "sql", sport, front: true })),
+  ];
+  for (const rot of ROTATIONS) {
+    const lang = rot.label;
+    const isFront = rot.front;
+    const all = isFront ? [] : questions.questionsIn(rot.lang).filter((q) => questions.sportOf(q) === rot.sport);
     if (!isFront && all.length === 0) {
       problems.push(`no questions at all in ${lang} — the nav offers a filter with nothing behind it`);
       continue;
@@ -524,11 +548,23 @@ ${q.expected}`);
     const last = new Map();
     let bad = 0;
     for (let day = LAUNCH; day <= end && bad < 3; day = addDays(day, 1)) {
-      const q = isFront ? questions.frontDoorQuestion(day).question : questions.questionOfTheDay(day, lang);
+      // Before a sport's first questions join there's no rotation to check.
+      if (day < (sportStart.get(rot.sport) ?? LAUNCH)) continue;
+      const q = isFront ? questions.frontDoorQuestion(day, rot.sport).question : questions.questionOfTheDay(day, rot.lang, rot.sport);
+      if (questions.sportOf(q) !== rot.sport && day >= (sportStart.get(rot.sport) ?? LAUNCH)) {
+        problems.push(`${lang} rotation: ${day} dealt "${q.id}", which isn't ${rot.sport}`);
+        bad++;
+      }
       const enforce = day >= CUTOVER;
       if (enforce && last.has(q.id)) {
         const gap = (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${last.get(q.id)}T00:00:00Z`)) / 86400000;
-        if (gap <= GAP) {
+        // A pool smaller than two weeks has to come round sooner; the
+        // no-repeat rule below still holds, so the floor is its size.
+        const poolNow = isFront
+          ? questions.QUESTIONS.filter((x) => x.lang === "sql" && x.difficulty === "easy" && questions.sportOf(x) === rot.sport && (!x.added || x.added <= day)).length
+          : all.filter((x) => !x.added || x.added <= day).length;
+        const floor = Math.min(GAP, poolNow - 1);
+        if (gap <= floor) {
           problems.push(`${lang} rotation: "${q.id}" on ${day} again after ${gap} days (it was on ${last.get(q.id)})`);
           bad++;
         }

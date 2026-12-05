@@ -82,6 +82,18 @@ document.documentElement.setAttribute("data-theme",t);
 }catch(e){document.documentElement.setAttribute("data-theme","dark");}})();
 `;
 
+/**
+ * The chosen sport (components/sport-picker.tsx), on <html> before first
+ * paint, so every page's per-sport content and the picker are right in the
+ * server's HTML. Read from the same key as lib/sport.ts (SPORT_KEY).
+ */
+const SPORT_SCRIPT = `
+(function(){try{
+var s=localStorage.getItem("sqlsports.sport.v1");
+if(s==="nfl"||s==="mlb"||s==="nba")document.documentElement.setAttribute("data-sport",s);
+}catch(e){}})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -96,6 +108,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SPORT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased bg-stadium">
         {children}

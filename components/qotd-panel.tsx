@@ -19,6 +19,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { QuestionTask } from "@/components/question-task";
+import { sportOfTables } from "@/lib/sport";
 import Link from "next/link";
 import type { Database, QueryExecResult } from "sql.js";
 import type { Question } from "@/lib/questions";
@@ -77,6 +78,7 @@ export default function QotdPanel({
   // this panel sits below the hero. Loading them on page load made every
   // visitor pay for it, including the ones who never scroll. So they load
   // when the panel comes within a screen of view, or the moment it's touched.
+  const sport = sportOfTables(tables.map((t) => t.table));
   useEffect(() => {
     const el = rootRef.current;
     if (!el || wanted) return;
@@ -101,16 +103,27 @@ export default function QotdPanel({
     if (!wanted) return;
     let cancelled = false;
     let db: Database | null = null;
+    // Baseball and basketball questions bring their own tables (~1.1 MB and
+    // ~0.7 MB). Only the chosen sport's panel is on screen, so only its
+    // data ever downloads: a hidden panel never comes into view.
     Promise.all([
       import("sql.js").then((m) =>
         m.default({ locateFile: () => "/sql-wasm.wasm" }),
       ),
       import("@/lib/fantasy-data"),
+      sport === "nfl" ? null : import("@/lib/sport-datasets"),
     ])
-      .then(([SQL, data]) => {
+      .then(async ([SQL, data, sports]) => {
         if (cancelled) return;
-        db = new SQL.Database();
-        db.run(data.buildSeedSql());
+        const made = new SQL.Database();
+        made.run(data.buildSeedSql());
+        if (sports && sport === "mlb") await sports.loadMlb(made);
+        if (sports && sport === "nba") await sports.loadNba(made);
+        if (cancelled) {
+          made.close();
+          return;
+        }
+        db = made;
         dbRef.current = db;
         setReady(true);
       })
@@ -120,7 +133,7 @@ export default function QotdPanel({
       db?.close();
       dbRef.current = null;
     };
-  }, [wanted]);
+  }, [wanted, sport]);
 
   function attempt(grade: boolean) {
     const db = dbRef.current;

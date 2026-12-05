@@ -22,6 +22,8 @@ import type { QueryExecResult, SqlValue } from "sql.js";
 import { PROVENANCE } from "@/lib/data-source";
 import { EXTRA_PROVENANCE } from "@/lib/practice-schemas";
 import TeamChip, { isTeamColumn } from "@/components/team-chip";
+// Team colours are the NFL's; baseball and basketball codes stay plain text.
+import { sportOfTables } from "@/lib/sport";
 
 const PROV = new Map([...PROVENANCE, ...EXTRA_PROVENANCE].map((p) => [p.table, p]));
 
@@ -165,7 +167,7 @@ export default function TablePreview({
                             <td key={j} className="whitespace-nowrap px-3 py-1.5 text-ink-soft">
                               {cell === null ? (
                                 <span className="text-ink-muted">NULL</span>
-                              ) : isTeamColumn(columns[j] ?? "") ? (
+                              ) : isTeamColumn(columns[j] ?? "") && sportOfTables([t.table]) === "nfl" ? (
                                 <TeamChip abbr={String(cell)} />
                               ) : (
                                 String(cell)
