@@ -55,7 +55,7 @@ export const LESSON_INFO: Record<string, { title: string; blurb: string }> = {
   "sf-ddl-l1": {"title":"Name the table before the rows","blurb":"CREATE TABLE is the empty sheet. INSERT comes after."},
   "sf-clean-l1": {"title":"Spaces that break a match","blurb":"'Josh Allen' and 'Josh Allen ' are not the same name."},
   "sf-debug-l1": {"title":"Read the error, then the query","blurb":"The message usually names the clause you actually broke."},
-  "u23-l1": {"title":"Trade Deadline Desk","blurb":"~30 min. Answer the commissioner's questions against the live season data."},
+  "u23-l1": {"title":"Trade Deadline Desk","blurb":"~30 min. Answer the league's questions against the live season data."},
   "sa-models-l1": {"title":"What one row is","blurb":"Before the query, say what a row in week_results represents."},
   "sa-models-l2": {"title":"Why the row count jumped","blurb":"A join multiplies when the other table has many matches."},
   "u19-l1": {"title":"Name Your Subquery","blurb":"WITH turns a buried subquery into a named first step."},
