@@ -18,8 +18,10 @@
  * people come back to dozens of times.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { draftIds, savedIds } from "@/lib/workbench";
 import LookToggle from "@/components/look-toggle";
 import type { Question, QuestionArt as QuestionArtId } from "@/lib/questions";
 // The list arrives as props from the server (app/questions/page.tsx): the
@@ -160,7 +162,27 @@ export default function QuestionBank({
    */
   const [sport, setSport] = useState<Sport | "all">(isSport(initialSport) ? initialSport : "all");
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
+  /** Only the questions saved for later. */
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [saved, setSaved] = useState<Set<string>>(new Set());
+  /** Questions with work left in the editor (and not yet solved). */
+  const [started, setStarted] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+
+  // "/" jumps to the search box, as on every list of this shape.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
   /** An interview pattern to narrow the list to (SQL only). */
   const [pattern, setPattern] = useState<string | null>(seedPattern);
   const patternIds = useMemo(() => {
@@ -180,6 +202,8 @@ export default function QuestionBank({
 
   useEffect(() => {
     setProgress(loadProgress());
+    setSaved(new Set(savedIds()));
+    setStarted(draftIds());
     setHydrated(true);
     if (!isSport(initialSport)) {
       const chosen = readSport();
@@ -244,6 +268,7 @@ export default function QuestionBank({
     if (diff !== "all" && q.difficulty !== diff) return false;
     if (data !== "all" && datasetOf(q.tables) !== data) return false;
     if (unsolvedOnly && solved.has(q.id)) return false;
+    if (savedOnly && !saved.has(q.id)) return false;
     if (!query.trim()) return true;
     const needle = query.trim().toLowerCase();
     return (
@@ -586,17 +611,56 @@ export default function QuestionBank({
             >
               Unsolved only
             </button>
+            <button
+              type="button"
+              onClick={() => setSavedOnly((v) => !v)}
+              aria-pressed={savedOnly}
+              title="Questions you starred on their page"
+              className={`rounded-lg border px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                savedOnly
+                  ? "border-gold bg-gold/15 text-gold"
+                  : "border-panel-border text-ink-muted hover:border-gold/40 hover:text-ink"
+              }`}
+            >
+              ★ Saved{hydrated && saved.size > 0 ? ` · ${saved.size}` : ""}
+            </button>
             <label className="ml-auto min-w-[10rem] flex-1 sm:max-w-xs">
               <span className="sr-only">Search questions</span>
               <input
+                ref={searchRef}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search a topic…"
+                placeholder="Search a topic…  ( / )"
                 className="w-full rounded-lg border border-panel-border bg-night/60 px-3 py-2 font-mono text-[12px] text-ink placeholder:text-ink-muted"
               />
             </label>
           </div>
+        </div>
+
+        {/* What the filters leave, and a way in that doesn't need a choice:
+            the best answer to "which one should I do?" is often "this one". */}
+        <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11px] text-ink-muted">
+          <span>
+            {shown.length} shown
+            {hydrated && ` · ${shown.filter((q) => solved.has(q.id)).length} solved`}
+          </span>
+          {hydrated && shown.some((q) => !solved.has(q.id)) && (
+            <button
+              type="button"
+              onClick={() => {
+                const open = shown.filter((q) => !solved.has(q.id));
+                // In progress first: finishing beats starting.
+                const pool = open.filter((q) => started.has(q.id));
+                const from = pool.length ? pool : open;
+                const pick = from[Math.floor(Math.random() * from.length)];
+                if (pick) router.push(`/questions/${pick.id}`);
+              }}
+              className="ml-auto rounded-lg border border-turf/50 px-3 py-1.5 font-bold uppercase tracking-wider text-turf transition-colors hover:bg-turf/10"
+            >
+              Pick one for me →
+            </button>
+          )}
         </div>
 
         {/* ── The list ────────────────────────────────────── */}
@@ -623,6 +687,16 @@ export default function QuestionBank({
                           title="Solved"
                         >
                           ✓
+                        </span>
+                      )}
+                      {hydrated && !done && started.has(q.id) && (
+                        <span className="rounded border border-ice/40 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-ice">
+                          In progress
+                        </span>
+                      )}
+                      {hydrated && saved.has(q.id) && (
+                        <span className="font-mono text-[11px] text-gold" title="Saved">
+                          ★
                         </span>
                       )}
                     </span>
@@ -660,6 +734,7 @@ export default function QuestionBank({
               <>
                 Nothing matches that.{" "}
                 {unsolvedOnly && "You have cleared everything in this filter."}
+                {savedOnly && !unsolvedOnly && "Star a question on its page (☆ Save) and it shows up here."}
               </>
             )}
           </p>
