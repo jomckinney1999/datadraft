@@ -21,6 +21,7 @@ import { SportSwitcher } from "@/components/sport-switcher";
 import BrandLogo from "@/components/brand-mark";
 import { NavDrawerSections, NavDropdown } from "@/components/nav-menu";
 import SiteSearch from "@/components/site-search";
+import LookToggle from "@/components/look-toggle";
 import { NAV } from "@/lib/nav";
 
 const SECTIONS = NAV.filter((s) => s.href !== "/dashboard");
@@ -76,6 +77,7 @@ export default function SiteNav() {
             <div className="flex items-center gap-1.5">
               <SportSwitcher className="mr-1" />
               <SiteSearch compact />
+              <LookToggle compact />
               <button
                 type="button"
                 onClick={() => setOpen(true)}
@@ -132,6 +134,7 @@ export default function SiteNav() {
               </Link>
               <div className="ml-1 flex items-center gap-1.5 border-l border-panel-border/70 pl-3">
                 <SiteSearch compact />
+                <LookToggle compact />
                 <Link
                   href="/account"
                   className="whitespace-nowrap rounded-xl border border-turf/50 bg-turf/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-turf transition-colors duration-150 hover:border-turf hover:bg-turf/20"
@@ -212,6 +215,10 @@ export default function SiteNav() {
 
             <div className="space-y-2 border-t border-panel-border p-3">
               <SiteSearch className="w-full" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">Look</span>
+                <LookToggle />
+              </div>
               <Link
                 href="/account"
                 onClick={() => setOpen(false)}

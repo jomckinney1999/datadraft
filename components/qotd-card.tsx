@@ -120,7 +120,7 @@ export default function QotdCard({
 
   return (
     <section className="qotd-hero overflow-hidden rounded-3xl">
-      {art}
+      <div data-deco>{art}</div>
       <div className="qotd-sheen" aria-hidden />
 
       <div className="relative grid items-center gap-8 p-6 sm:grid-cols-5 sm:p-9">

@@ -377,6 +377,7 @@ export default function Coach({
       role="img"
       aria-label={`Coach Blitz, ${LABEL[mood]}`}
       data-coach-eyes={tracks ? (flip ? "left" : "right") : undefined}
+      data-coach=""
     >
       <g transform={flip ? "matrix(-1 0 0 1 120 0)" : undefined}>
         {/* ground shadow stays put while the body moves */}

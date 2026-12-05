@@ -29,7 +29,7 @@ export function FaceCluster({
   const overlap = Math.round(size * 0.28);
 
   return (
-    <div className={`flex flex-col items-center gap-3 ${className}`}>
+    <div data-deco className={`flex flex-col items-center gap-3 ${className}`}>
       <div className="flex items-end">
         {players.map((p, i) => (
           <span

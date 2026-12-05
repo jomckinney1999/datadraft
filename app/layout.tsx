@@ -72,13 +72,15 @@ export const viewport: Viewport = {
 /**
  * The chosen sport (components/sport-picker.tsx), on <html> before first
  * paint, so every page's per-sport content and the picker are right in the
- * server's HTML. Read from the same key as lib/sport.ts (SPORT_KEY).
+ * server's HTML. Read from the same key as lib/sport.ts (SPORT_KEY). The
+ * minimal look (lib/look.ts, LOOK_KEY) rides along for the same reason.
  */
 const SPORT_SCRIPT = `
 (function(){try{
 var s=localStorage.getItem("sqlsports.sport.v1");
 var d=document.documentElement;d.setAttribute("data-sport-ready","");
 if(s==="nfl"||s==="mlb"||s==="nba")d.setAttribute("data-sport",s);
+if(localStorage.getItem("sqlsports.look.v1")==="minimal")d.setAttribute("data-look","minimal");
 }catch(e){}})();
 `;
 
