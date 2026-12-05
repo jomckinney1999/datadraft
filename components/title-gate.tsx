@@ -28,6 +28,7 @@ import TitleGateClient from "@/components/title-gate-client";
 const GATE_SCRIPT = `
 (function(){try{
 if(sessionStorage.getItem("sqlsports.gate.v1"))return;
+if(localStorage.getItem("sqlsports.look.v1")==="minimal")return;
 if(/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent))return;
 var d=document.documentElement;
 d.setAttribute("data-gate","on");

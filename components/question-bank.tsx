@@ -20,6 +20,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import LookToggle from "@/components/look-toggle";
 import type { Question, QuestionArt as QuestionArtId } from "@/lib/questions";
 // The list arrives as props from the server (app/questions/page.tsx): the
 // bank itself carries every answer key, setup prelude, hint and explanation,
@@ -267,6 +268,10 @@ export default function QuestionBank({
             store and app for the schemas interviews hand you. One problem at a
             time, nothing to lose for a wrong answer.
           </p>
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">Look</span>
+            <LookToggle />
+          </div>
           <div className="mx-auto mt-5 max-w-2xl">
             <SportPicker
               month={month}
@@ -420,7 +425,7 @@ export default function QuestionBank({
                     on ? "border-turf/70" : "border-panel-border hover:border-turf/40"
                   }`}
                 >
-                  <span className="h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60">
+                  <span data-deco className="h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60">
                     {hasPrepArt(p.id) && <PrepArt id={p.id} className="h-full w-full" />}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -443,7 +448,7 @@ export default function QuestionBank({
             href="/questions/mock"
             className="lift surface group mt-3 flex items-center gap-4 overflow-hidden rounded-2xl border border-panel-border bg-panel p-3 pr-5 transition-colors hover:border-turf/50"
           >
-            <span className="h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-panel-border bg-night/60">
+            <span data-deco className="h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-panel-border bg-night/60">
               <PrepArt id="technical" className="h-full w-full" />
             </span>
             <span className="min-w-0 flex-1">
@@ -595,7 +600,7 @@ export default function QuestionBank({
         </div>
 
         {/* ── The list ────────────────────────────────────── */}
-        <ul className="mt-3 space-y-2">
+        <ul data-bank-list className="mt-3 space-y-2">
           {shown.map((q) => {
             const done = hydrated && solved.has(q.id);
             return (
@@ -604,7 +609,7 @@ export default function QuestionBank({
                   href={`/questions/${q.id}`}
                   className="lift surface flex items-center gap-4 rounded-xl border border-panel-border bg-panel px-4 py-3 transition-colors hover:border-turf/40"
                 >
-                  <span className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60 sm:h-14 sm:w-[76px]">
+                  <span data-deco className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60 sm:h-14 sm:w-[76px]">
                     <QuestionArt art={q.art} className="h-full w-full" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -628,7 +633,7 @@ export default function QuestionBank({
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2 sm:gap-3">
-                    <span className="hidden font-mono text-[10px] uppercase tracking-widest text-ink-muted lg:inline">
+                    <span data-deco className="hidden font-mono text-[10px] uppercase tracking-widest text-ink-muted lg:inline">
                       +{DIFFICULTY_XP[q.difficulty]} XP
                     </span>
                     {datasetOf(q.tables) !== "league" && (

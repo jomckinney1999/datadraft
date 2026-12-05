@@ -30,6 +30,7 @@ export default function DifficultyChip({
 }) {
   return (
     <span
+      data-diff={difficulty}
       className={`inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest ${STYLE[difficulty]} ${className}`}
     >
       {LABEL[difficulty]}

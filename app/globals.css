@@ -4723,3 +4723,134 @@ html[data-sport="nba"] [data-qotd-sport="nba"] {
     display: none;
   }
 }
+
+/* ── Minimal look (lib/look.ts) ─────────────────────────────────
+   The LeetCode-shaped option: the same pages with the arcade taken out.
+   html[data-look="minimal"] is set before first paint. Unlayered on
+   purpose, so it beats the components layer and the utilities alike: in
+   this look, flat always wins. What's decoration is tagged at its source
+   (data-deco, data-coach), so a new drawing only needs the tag. */
+/* :root[data-theme="dark"] holds the tokens, so this needs to out-rank it. */
+html:root[data-look="minimal"] {
+  --glow-strength: 0;
+  --atmo-turf: 0;
+  --atmo-gold: 0;
+  --atmo-ice: 0;
+  --grain-opacity: 0;
+  --surface-grad: 0;
+  --surface-specular: 0;
+  --shadow-surface: 0 0 #0000;
+}
+html[data-look="minimal"] .bg-stadium::before,
+html[data-look="minimal"] .bg-stadium::after,
+html[data-look="minimal"] [data-deco],
+html[data-look="minimal"] [data-coach],
+html[data-look="minimal"] .sports-backdrop,
+html[data-look="minimal"] .field-layer,
+html[data-look="minimal"] .hl-tiles,
+html[data-look="minimal"] .qotd-sheen,
+html[data-look="minimal"] .cutscene-bubble > [aria-hidden] {
+  display: none !important;
+}
+
+/* No glows anywhere: text halos, shadow rings, the sticker's thickness.
+   Focus rings are kept (a focused control still shows), and the task card
+   keeps its accent bar. */
+html[data-look="minimal"] * {
+  text-shadow: none !important;
+}
+html[data-look="minimal"] *:not(:focus-visible):not(.task-card) {
+  box-shadow: none !important;
+}
+html[data-look="minimal"] [class*="drop-shadow"] {
+  filter: none !important;
+}
+
+/* System type for headings, like the sites people practise on. */
+html[data-look="minimal"] .font-display {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Panels are flat: one fill, one border, no light. */
+html[data-look="minimal"] .surface,
+html[data-look="minimal"] .qotd-hero,
+html[data-look="minimal"] .task-card,
+html[data-look="minimal"] .pop-tile,
+html[data-look="minimal"] .glow-card,
+html[data-look="minimal"] .pass-card {
+  background: rgb(var(--c-panel)) !important;
+  box-shadow: none !important;
+}
+html[data-look="minimal"] .qotd-hero {
+  border: 1px solid rgb(var(--c-panel-border));
+}
+html[data-look="minimal"] .task-card {
+  border-color: rgb(var(--c-panel-border));
+  box-shadow: inset 3px 0 0 0 rgb(var(--task)) !important;
+}
+html[data-look="minimal"] .glass {
+  background-color: rgb(var(--c-night));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-look="minimal"] [class*="wash-"]::before,
+html[data-look="minimal"] .sport-rule::after {
+  display: none;
+}
+
+/* Nothing moves: no lifts, glows, reveals or springs. */
+html[data-look="minimal"] .lift:hover,
+html[data-look="minimal"] .pop-tile:hover,
+html[data-look="minimal"] .glow-card:hover {
+  transform: none !important;
+}
+html[data-look="minimal"] .reveal {
+  opacity: 1 !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Coach's line is just the problem text. */
+html[data-look="minimal"] .cutscene-bubble {
+  border: 0;
+  background: transparent;
+  color: rgb(var(--c-ink-soft));
+  padding: 0;
+  box-shadow: none;
+}
+
+/* Difficulty is coloured text, not a pill. */
+html[data-look="minimal"] [data-diff] {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: capitalize;
+}
+
+/* The question list is a table: one row per problem, striped, no cards. */
+html[data-look="minimal"] [data-bank-list] {
+  border: 1px solid rgb(var(--c-panel-border));
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+html[data-look="minimal"] [data-bank-list] > li + li {
+  margin-top: 0;
+}
+html[data-look="minimal"] [data-bank-list] > li > a {
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+html[data-look="minimal"] [data-bank-list] > li:nth-child(even) > a {
+  background: rgb(var(--c-panel)) !important;
+}
+html[data-look="minimal"] [data-bank-list] > li > a:hover {
+  background: rgb(var(--c-panel-hover)) !important;
+}

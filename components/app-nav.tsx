@@ -36,6 +36,7 @@ import LearnStatusChips from "@/components/learn-status-chips";
 import CharacterChip from "@/components/character-chip";
 import { NavDrawerSections, NavDropdown } from "@/components/nav-menu";
 import SiteSearch from "@/components/site-search";
+import LookToggle from "@/components/look-toggle";
 import SfxMuteButton from "@/components/sfx-mute-button";
 import BroadcastCut from "@/components/broadcast-cut";
 import SecretPlay from "@/components/secret-play";
@@ -173,6 +174,7 @@ export default function AppNav({
           <span className="hidden sm:inline-flex">
             <SfxMuteButton />
           </span>
+          <LookToggle compact className="hidden sm:flex" />
           <div className="hidden shrink-0 md:block lg:hidden">
             <CharacterChip progress={progress} />
           </div>
@@ -220,6 +222,10 @@ export default function AppNav({
             )}
             <div className="mt-2 space-y-2 border-t border-panel-border/70 pt-3">
               <SiteSearch className="w-full" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">Look</span>
+                <LookToggle />
+              </div>
               <LearnStatusChips progress={progress} />
             </div>
           </div>
