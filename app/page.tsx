@@ -5,7 +5,8 @@ import SupportWidget from "@/components/support-widget";
 import QotdPanel from "@/components/qotd-panel";
 import SportPicker, { SportOnly } from "@/components/sport-picker";
 import SportsBackdrop from "@/components/sports-backdrop";
-import { SPORT_IDS, sportInfo } from "@/lib/sport";
+import { SPORT_IDS, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
+import { SPORT_FACTS } from "@/lib/sport-facts.generated";
 import QuestionArt from "@/components/question-art";
 import SuccessStories from "@/components/success-stories";
 import FieldBackdrop from "@/components/field-backdrop";
@@ -151,11 +152,17 @@ export default async function Home() {
 
   // Each number is also a door: hover lights it, a click goes to the thing
   // it counts. Tones rotate so no two neighbours glow the same colour.
+  // Seasons and stat lines count all three sports. A "season" is one sport's
+  // year, so 2024 NFL and 2024 MLB are two; stat lines are player-games.
+  const sportCount = (s: Sport) => QUESTIONS.filter((q) => sportOfTables(q.tables) === s).length;
+  const seasonCount = FACTS.seasons.length + SPORT_FACTS.mlb.seasons.length + SPORT_FACTS.nba.seasons.length;
+  const statLines = FACTS.rows + SPORT_FACTS.mlb.statLines + SPORT_FACTS.nba.statLines;
+
   const PROOF: { value: number; label: string; note: string; href: string; tone: "turf" | "ice" | "gold" }[] = [
     {
       value: QUESTIONS.length,
       label: "Questions",
-      note: `${sqlCount} SQL · ${questionsIn("python").length} Python · ${questionsIn("r").length} R · ${questionsIn("excel").length} Excel — graded on what your code produces.`,
+      note: `${sqlCount} SQL · ${questionsIn("python").length} Python · ${questionsIn("r").length} R · ${questionsIn("excel").length} Excel, across ${sportCount("nfl")} football, ${sportCount("mlb")} baseball and ${sportCount("nba")} basketball. Graded on what your code produces.`,
       href: "/questions",
       tone: "gold",
     },
@@ -181,16 +188,16 @@ export default async function Home() {
       tone: "gold",
     },
     {
-      value: FACTS.seasons.length,
+      value: seasonCount,
       label: "Real seasons",
-      note: `${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, pinned so the answers hold still.`,
+      note: `NFL ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, MLB ${SPORT_FACTS.mlb.seasons[0]}–${SPORT_FACTS.mlb.seasons.at(-1)}, NBA ${SPORT_FACTS.nba.seasons[0]} to ${SPORT_FACTS.nba.seasons.at(-1)}. Pinned so the answers hold still.`,
       href: "/data",
       tone: "turf",
     },
     {
-      value: FACTS.rows,
+      value: statLines,
       label: "Stat lines",
-      note: "One per game a player actually played.",
+      note: "One per game a player actually played, in all three sports.",
       href: "/data",
       tone: "ice",
     },

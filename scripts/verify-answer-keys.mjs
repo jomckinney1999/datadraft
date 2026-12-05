@@ -375,6 +375,54 @@ stage("Question bank (same seeded lesson DB)");
 }
 
 const questions = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
+const questionPlayers = await loadProjectTs(path.join(root, "lib/question-players.ts"), root);
+const sportStars = await loadProjectTs(path.join(root, "lib/sport-headshots.generated.ts"), root);
+{
+  // The baseball and basketball casts are picked from the pinned question
+  // data, so each one must still be in it under the same id and name, and
+  // every headshot must be a URL components/headshot.tsx knows how to resize
+  // (an unknown shape would pass through at full size).
+  const fs = await import("node:fs");
+  const ids = (file, table) => {
+    const j = JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+    const t = j.tables.find((x) => x.table === table);
+    const iId = t.columns.indexOf("player_id");
+    const iName = t.columns.indexOf("player");
+    return new Set(t.rows.map((r) => `${r[iId]}|${r[iName]}`));
+  };
+  const mlbIds = new Set([...ids("public/practice/mlb-2025.json", "mlb_batting"), ...ids("public/practice/mlb-2025.json", "mlb_pitching")]);
+  const nbaIds = ids("public/practice/nba-2026.json", "nba_box_scores");
+  const shot = fs.readFileSync(path.join(root, "components/headshot.tsx"), "utf8");
+  for (const [sport, cast, known, re] of [
+    ["MLB", sportStars.MLB_STARS, mlbIds, /^https:\/\/img\.mlbstatic\.com\/mlb-photos\/image\/upload\/[^/]+\/w_\d+,/],
+    ["NBA", sportStars.NBA_STARS, nbaIds, /^https:\/\/a\.espncdn\.com\/i\/headshots\/nba\/players\/full\/\d+\.png$/],
+  ]) {
+    if (cast.length < 12) problems.push(`${sport} cast has ${cast.length} players`);
+    for (const p of cast) {
+      if (!known.has(`${p.id}|${p.name}`)) problems.push(`${sport} cast: ${p.name} (${p.id}) isn't in the question data under that id`);
+      if (!re.test(p.url)) problems.push(`${sport} cast: ${p.name}'s headshot isn't a URL headshot.tsx resizes`);
+    }
+  }
+  if (!shot.includes("mlbstatic") || !shot.includes("espncdn")) problems.push("headshot.tsx no longer resizes MLB/NBA headshots");
+
+  // The landing page's numbers for baseball and basketball, re-derived.
+  const { SPORT_FACTS } = await loadProjectTs(path.join(root, "lib/sport-facts.generated.ts"), root);
+  for (const [sport, file, lines] of [
+    ["mlb", "public/practice/mlb-2025.json", ["mlb_batting", "mlb_pitching"]],
+    ["nba", "public/practice/nba-2026.json", ["nba_box_scores"]],
+  ]) {
+    const j = JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+    const n = (t) => j.tables.find((x) => x.table === t).rows.length;
+    const g = j.tables[0];
+    const seasons = [...new Set(g.rows.map((r) => String(r[g.columns.indexOf("season")])))].sort();
+    const f = SPORT_FACTS[sport];
+    const want = { seasons: seasons.join(), games: n(`${sport}_games`), statLines: lines.reduce((a, t) => a + n(t), 0), players: n(`${sport}_players`) };
+    const have = { seasons: f.seasons.join(), games: f.games, statLines: f.statLines, players: f.players };
+    for (const k of Object.keys(want)) {
+      if (want[k] !== have[k]) problems.push(`sport facts: ${sport}.${k} is ${have[k]}, the data says ${want[k]} (rerun scripts/build-sport-facts.mjs)`);
+    }
+  }
+}
 let questionChecked = 0;
 let questionPy = 0;
 let questionXl = 0;
@@ -389,10 +437,22 @@ for (const q of questions.QUESTIONS) {
 
   // The faces on the card come from `players`. A name that is not one of the
   // twenty lesson players would render as an initial in a circle, silently.
+  // Baseball and basketball name players from their own casts
+  // (lib/sport-headshots.generated.ts), and every one of their questions
+  // must come out with faces.
+  const qSport = q.tables.some((t) => t.startsWith("mlb_")) ? "mlb" : q.tables.some((t) => t.startsWith("nba_")) ? "nba" : "nfl";
+  const sportCast = qSport === "mlb" ? sportStars.MLB_STARS : qSport === "nba" ? sportStars.NBA_STARS : null;
   for (const name of q.players ?? []) {
-    if (!data.PLAYERS.includes(name)) {
-      problems.push(`${label} names player "${name}", who is not in the lesson data`);
+    if (sportCast ? !sportCast.some((p) => p.name === name) : !data.PLAYERS.includes(name)) {
+      problems.push(`${label} names player "${name}", who is not in the ${sportCast ? `${qSport.toUpperCase()} cast` : "lesson data"}`);
     }
+  }
+  if (sportCast) {
+    const faces = questionPlayers.featuredPlayers(q, 3);
+    const again = questionPlayers.featuredPlayers(q, 3);
+    if (faces.length < 3) problems.push(`${label} shows ${faces.length} faces; a ${qSport.toUpperCase()} question should show 3`);
+    if (faces.map((f) => f.name).join() !== again.map((f) => f.name).join()) problems.push(`${label} faces differ between two calls`);
+    if (faces.some((f) => f.sport !== qSport)) problems.push(`${label} shows a face from another sport`);
   }
 
   if (!q.returns || !q.returns.trim()) {
