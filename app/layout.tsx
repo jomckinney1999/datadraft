@@ -69,19 +69,6 @@ export const viewport: Viewport = {
   themeColor: "#131F24",
 };
 
-// Paint the saved (or system) theme before first paint so there's no flash.
-// Keep in sync with components/theme-toggle.tsx.
-const THEME_SCRIPT = `
-(function(){try{
-var k="sqlsports-theme";
-var t=localStorage.getItem(k);
-if(t!=="light"&&t!=="dark"){
-  t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
-}
-document.documentElement.setAttribute("data-theme",t);
-}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();
-`;
-
 /**
  * The chosen sport (components/sport-picker.tsx), on <html> before first
  * paint, so every page's per-sport content and the picker are right in the
@@ -107,7 +94,6 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${inter.variable} ${ibmPlexMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SPORT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased bg-stadium">

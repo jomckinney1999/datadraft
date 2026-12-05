@@ -8,7 +8,6 @@ import {
   SEASON_SPAN,
   SOURCES,
 } from "@/lib/data-source";
-import ThemeToggle from "@/components/theme-toggle";
 import AppNav from "@/components/app-nav";
 import {
   APP_DOWNLOADS,
@@ -48,7 +47,6 @@ export default function DataPage() {
               you exactly where to get it.
             </p>
           </div>
-          <ThemeToggle />
         </header>
 
         {/* ── the source ── */}
