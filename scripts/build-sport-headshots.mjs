@@ -70,7 +70,7 @@ const missing = [...want].filter((id) => !mlbam.has(id));
 if (missing.length) throw new Error(`no MLBAM id for ${missing.join(", ")}`);
 
 const mlbShot = (id) =>
-  `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_426,q_auto:best/v1/people/${mlbam.get(id)}/headshot/67/current`;
+  `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${mlbam.get(id)}/headshot/67/current`;
 
 const MLB = [
   ...hitters.map((p) => ({ name: p.name, id: p.id, team: p.team, role: "hitter", stat: `${p.total} total bases`, url: mlbShot(p.id) })),

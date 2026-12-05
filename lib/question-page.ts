@@ -6,7 +6,8 @@
  */
 
 import { createElement } from "react";
-import { QUESTIONS, isDailyQuestion, leagueDay, questionsIn, schemaFor, type Question } from "@/lib/questions";
+import { QUESTIONS, isDailyQuestion, leagueDay, questionOfTheDay, questionsIn, schemaFor, type Question } from "@/lib/questions";
+import { SPORT_IDS, type Sport } from "@/lib/sport";
 import { questionIsFree } from "@/lib/pass-gates";
 import QuestionArt from "@/components/question-art";
 
@@ -26,10 +27,17 @@ export function workspaceProps(question: Question) {
   const index = pool.findIndex((q) => q.id === question.id);
   const next = pool[(index + 1) % pool.length];
   const prev = pool[(index - 1 + pool.length) % pool.length];
+  const isQotd = isDailyQuestion(day, question);
   return {
     question,
     tables: schemaFor(question),
-    isQotd: isDailyQuestion(day, question),
+    isQotd,
+    // On today's SQL daily, each sport's daily, so switching sport on this
+    // page moves to that sport's daily rather than changing nothing.
+    sportDailies:
+      isQotd && question.lang === "sql"
+        ? (Object.fromEntries(SPORT_IDS.map((sp) => [sp, questionOfTheDay(day, "sql", sp).id])) as Record<Sport, string>)
+        : null,
     day,
     prevDay: previousDay(day),
     nextId: next.id === question.id ? null : next.id,

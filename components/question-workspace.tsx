@@ -29,6 +29,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   clearDraft,
   isSaved,
@@ -74,7 +75,7 @@ import AppNav from "@/components/app-nav";
 import { FaceCluster } from "@/components/face-cluster";
 import { featuredPlayers } from "@/lib/question-players";
 import { chartCredit, dataCredit, usesApp, usesMlb, usesNba, usesPlays, usesShop } from "@/lib/practice-schemas";
-import { sportInfo, sportOfTables } from "@/lib/sport";
+import { isSport, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
 import Coach, { celebrationFor } from "@/components/coach";
 import ExcelGrid from "@/components/excel-grid";
 import DifficultyChip from "@/components/difficulty-chip";
@@ -204,6 +205,7 @@ export default function QuestionWorkspace({
   question,
   tables,
   isQotd,
+  sportDailies = null,
   day,
   prevDay,
   nextId,
@@ -221,6 +223,8 @@ export default function QuestionWorkspace({
   /** The question's tables and columns, worked out on the server. */
   tables: { table: string; columns: string[] }[];
   isQotd: boolean;
+  /** Today's SQL daily per sport, when this question is one of them. */
+  sportDailies?: Record<Sport, string> | null;
   /** A friend's daily result, from a /questions/<id>/vs/<n>-<tries> link. */
   challenge?: DailyResult | null;
   /** Solvable without the Season Pass (lib/pass-gates.ts). */
@@ -248,6 +252,18 @@ export default function QuestionWorkspace({
   const [draftRestored, setDraftRestored] = useState(false);
   /** On the learner's saved-for-later list. */
   const [saved, setSaved] = useState(false);
+  // On today's daily, switching sport (the header's switcher) opens that
+  // sport's daily. Not on a friend's challenge link: they came for this one.
+  const router = useRouter();
+  useEffect(() => {
+    if (!sportDailies || challenge) return;
+    const on = (e: Event) => {
+      const next = (e as CustomEvent<Sport>).detail;
+      if (isSport(next) && sportDailies[next] !== question.id) router.push(`/questions/${sportDailies[next]}`);
+    };
+    window.addEventListener("datadraft:sport", on);
+    return () => window.removeEventListener("datadraft:sport", on);
+  }, [sportDailies, challenge, question.id, router]);
   /** The answer that was last graded right, from any visit. */
   const [mySolution, setMySolution] = useState<string | null>(null);
   const restoredRef = useRef(false);
