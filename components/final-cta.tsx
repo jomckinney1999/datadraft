@@ -1,10 +1,10 @@
 /**
- * The last thing on the page: one more field, Coach Blitz, and the two
- * buttons from the top of the page again.
+ * The last thing on the page: one more field, Coach Blitz, and the
+ * button from the top of the page again.
  *
  * By this point the reader has scrolled through everything. This is not
  * the place for another argument — it is the place to make the next click
- * as easy as possible, which is why the buttons are the same two as the
+ * as easy as possible, which is why the button is the same one as the
  * hero and the copy is Coach's own line from the path board.
  *
  * The weekly-challenge waitlist rides underneath as the quiet second ask.
@@ -47,9 +47,6 @@ export default function FinalCta({ doors }: { doors: { sport: Sport; id: string 
               </StickerLink>
             </SportOnly>
           ))}
-          <StickerLink href="/projects/my-league-scorecard#your-league" tone="turf" icon="football" arrow transition={{ kind: "chart", label: "Your league" }}>
-            Chart your league
-          </StickerLink>
         </div>
 
         <div className="reveal mx-auto mt-14 max-w-md rounded-2xl border border-panel-border bg-panel/70 p-5 backdrop-blur">

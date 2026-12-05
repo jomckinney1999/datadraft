@@ -275,9 +275,6 @@ export default async function Home() {
                   </StickerLink>
                 </SportOnly>
               ))}
-              <StickerLink href="/projects/my-league-scorecard#your-league" tone="turf" icon="football" arrow transition={{ kind: "chart", label: "Your league" }}>
-                Chart your league
-              </StickerLink>
             </div>
             <p className="reveal mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
               Easy · free · no signup · 90 seconds
