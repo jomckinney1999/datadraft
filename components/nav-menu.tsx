@@ -18,6 +18,7 @@
  */
 
 import Link from "next/link";
+import { PAYWALL_LIVE } from "@/lib/season-pass";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import type { NavChip, NavSection } from "@/lib/nav";
@@ -68,11 +69,23 @@ function Chip({ chip, current, onNavigate }: { chip: NavChip; current: boolean; 
 
 function Badge({ text }: { text: string }) {
   const tone = badgeTone(text);
+  // "Pass" alone read as "you can't have this". While the paywall is off,
+  // say what's true: it's a Season Pass feature, and it's free right now.
+  const pass = text.toLowerCase() === "pass";
+  const shown = pass && !PAYWALL_LIVE ? "Pass · free now" : text;
+  const title = pass
+    ? PAYWALL_LIVE
+      ? "Part of the Season Pass"
+      : "A Season Pass feature, free for everyone during early access"
+    : text.toLowerCase() === "daily"
+      ? "New every day"
+      : undefined;
   return (
     <span
+      title={title}
       className={`rounded-full border px-1.5 py-px font-mono text-[9px] font-bold uppercase tracking-widest ${BADGE_STYLE[tone]}`}
     >
-      {text}
+      {shown}
     </span>
   );
 }
@@ -279,6 +292,9 @@ export function NavDrawerSections({
                           {i.label}
                           {i.badge && <Badge text={i.badge} />}
                         </span>
+                        {/* What it is, before the tap: names like "Arcade"
+                            or "Analyst Screen" mean nothing on their own. */}
+                        <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">{i.blurb}</span>
                       </span>
                     </Link>
                   </li>

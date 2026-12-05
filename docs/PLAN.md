@@ -258,6 +258,10 @@ The content playbook (linked from Notion HQ) runs the brand anonymously, with Co
 
 **Posting waits on the anonymity fixes** in Notion: a brand inbox on our own domain, the business name instead of a home address in the legal drafts, and the code under a brand organization. Building the tools doesn't wait on them.
 
+## Instructor-led video courses (planned 2026-12-05, not built)
+
+The owner asked for "a course like Analyst Builder where an instructor will teach all these tools through sports". This reopens the retired video decision on purpose. The plan (the format, eight courses in order, who teaches, hosting, free and paid, and a pilot judged on whether watching makes people come back) is in [`docs/INSTRUCTOR-COURSES.md`](INSTRUCTOR-COURSES.md). The first decision is who teaches, because the owner on camera conflicts with the faceless-channel plan.
+
 ## Open questions / things to revisit
 
 - Exact price points within each range (e.g. is Career Track $1.5K flat, or tiered by cohort vs. 1:1 support level?)
