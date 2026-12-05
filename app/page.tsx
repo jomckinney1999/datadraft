@@ -4,6 +4,7 @@ import SiteFooter from "@/components/site-footer";
 import SupportWidget from "@/components/support-widget";
 import QotdPanel from "@/components/qotd-panel";
 import SportPicker, { SportOnly } from "@/components/sport-picker";
+import SportsBackdrop from "@/components/sports-backdrop";
 import { SPORT_IDS, sportInfo } from "@/lib/sport";
 import QuestionArt from "@/components/question-art";
 import SuccessStories from "@/components/success-stories";
@@ -202,7 +203,11 @@ export default async function Home() {
       <Reveal />
       <SiteNav />
 
-      <main>
+      {/* isolate: the background props (SportsBackdrop) sit at -z-10 inside
+          this stacking context, so they paint behind every section and
+          never over text. */}
+      <main className="relative isolate">
+        <SportsBackdrop />
         {/* ── Hero ───────────────────────────────────────── */}
         {/* Exactly one screen tall. The nav floats over the hero and only
             becomes a full bar after scroll, so we don't reserve a sticky

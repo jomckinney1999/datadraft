@@ -4444,3 +4444,52 @@ html[data-sport="nba"] [data-qotd-sport="nba"] {
     transform: none;
   }
 }
+
+/* ── The landing page's background props ───────────────────────
+   components/sports-backdrop.tsx: cartoon sports gear down both edges of
+   the home page, behind every section (the layer is -z-10 inside an
+   `isolate` <main>). The hard sticker shadow is a second copy of each prop
+   painted night. Desktop bobs slowly; phones get fewer, smaller, fainter
+   props that hold still, because a phone has no gutter and they sit
+   behind text there. */
+.doodle {
+  --doodle-gutter: calc((100% - 72rem) / 2);
+  position: absolute;
+  width: var(--doodle-size);
+  height: var(--doodle-size);
+  opacity: 0.8;
+  transform: rotate(var(--doodle-rot, 0deg));
+}
+.doodle[data-side="left"] {
+  left: max(var(--doodle-off), calc((var(--doodle-gutter) - var(--doodle-size)) / 2));
+}
+.doodle[data-side="right"] {
+  right: max(var(--doodle-off), calc((var(--doodle-gutter) - var(--doodle-size)) / 2));
+}
+.doodle-shadow * {
+  fill: rgb(var(--c-night)) !important;
+  stroke: rgb(var(--c-night)) !important;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .doodle {
+    animation: doodle-bob var(--doodle-dur, 8s) ease-in-out var(--doodle-delay, 0s) infinite;
+  }
+}
+@keyframes doodle-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--doodle-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(calc(var(--doodle-rot, 0deg) + 4deg));
+  }
+}
+@media (max-width: 767px) {
+  .doodle {
+    opacity: 0.22;
+    scale: 0.62;
+  }
+  .doodle:not([data-phone]) {
+    display: none;
+  }
+}
