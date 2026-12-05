@@ -17,6 +17,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { SportSwitcher } from "@/components/sport-switcher";
 import BrandLogo from "@/components/brand-mark";
 import { NavDrawerSections, NavDropdown } from "@/components/nav-menu";
 import SiteSearch from "@/components/site-search";
@@ -73,6 +74,7 @@ export default function SiteNav() {
               </span>
             </Link>
             <div className="flex items-center gap-1.5">
+              <SportSwitcher className="mr-1" />
               <SiteSearch compact />
               <button
                 type="button"
@@ -113,6 +115,7 @@ export default function SiteNav() {
             <Link href="/" aria-label="DataDraft home" className="flex shrink-0 items-center">
               <BrandLogo compact={scrolled} />
             </Link>
+            <SportSwitcher className="mr-auto" />
 
             <nav className="hidden items-center gap-4 lg:flex">
               {SECTIONS.map((section) => (

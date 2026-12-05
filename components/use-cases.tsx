@@ -32,8 +32,10 @@ type UseCase = {
   pitch: string;
   bestFor: string;
   primary: { href: string; label: string; transition?: { kind: TransitionKind; label: string } };
-  more: { href: string; label: string }[];
+  more: { href: string; label: string; nflOnly?: boolean }[];
   tone: Tone;
+  /** Football's fantasy tools: hidden on the baseball and basketball sites. */
+  nflOnly?: boolean;
   art: ReactNode;
 };
 
@@ -89,13 +91,14 @@ export default function UseCases({
       primary: course,
       more: [
         { href: "/learn", label: "All courses" },
-        { href: "/field", label: "Practice Field" },
+        { href: "/field", label: "Practice Field", nflOnly: true },
       ],
       tone: "turf",
       art: arts.course,
     },
     {
       id: "fantasy",
+      nflOnly: true,
       title: "Fantasy football insights",
       pitch: "Load your Sleeper league and see who's actually good, who got lucky, and who left points on the bench.",
       bestFor: "Best if you came for your league. No code needed to start.",
@@ -137,12 +140,13 @@ export default function UseCases({
         <h2 id="use-cases-title" className="font-display text-xl font-bold text-ink">
           Four ways to use DataDraft
         </h2>
-        <p className="text-sm text-ink-muted">Use one or mix them. Your progress counts across all four.</p>
+        <p className="text-sm text-ink-muted">Use one or mix them. Your progress counts across all of them.</p>
       </div>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {cases.map((c) => (
           <li
             key={c.id}
+            data-nfl-only={c.nflOnly || undefined}
             className={`surface flex gap-4 rounded-2xl border border-panel-border bg-panel p-4 transition-colors ${BORDER[c.tone]}`}
           >
             <span className="hidden h-24 w-28 shrink-0 overflow-hidden rounded-xl border border-panel-border bg-night/50 sm:block">
@@ -172,7 +176,7 @@ export default function UseCases({
               <p className="mt-2 text-xs text-ink-muted">
                 Or{" "}
                 {c.more.map((m, i) => (
-                  <span key={m.href}>
+                  <span key={m.href} data-nfl-only={m.nflOnly || undefined}>
                     {i > 0 && " · "}
                     <Link href={m.href} className="font-semibold text-ink-soft hover:text-ink hover:underline">
                       {m.label}
