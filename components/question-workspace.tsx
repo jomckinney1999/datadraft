@@ -210,6 +210,7 @@ export default function QuestionWorkspace({
   prevId,
   position,
   total,
+  number,
   challenge = null,
   free = true,
   art,
@@ -232,6 +233,8 @@ export default function QuestionWorkspace({
   /** 1-based index within this language's pool, for "3 of 29". */
   position: number;
   total: number;
+  /** Its place in the whole bank, shown before the title in the minimal look. */
+  number?: number;
 }) {
   const isSql = question.lang === "sql";
   const isExcel = question.lang === "excel";
@@ -534,7 +537,7 @@ export default function QuestionWorkspace({
   return (
     <>
       <AppNav back="/questions" backLabel="all questions" />
-      <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6">
+      <main data-min-page className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6">
         {challenge && (
           <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3">
             <span className="font-mono text-base tracking-[0.12em]" aria-hidden>
@@ -584,10 +587,10 @@ export default function QuestionWorkspace({
               <div className="p-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <DifficultyChip difficulty={question.difficulty} />
-                  <span className="rounded-full border border-ice/40 bg-ice/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ice">
+                  <span data-min-plain className="rounded-full border border-ice/40 bg-ice/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ice">
                     {LANG_LABEL[question.lang]}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
+                  <span data-deco className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
                     +{DIFFICULTY_XP[question.difficulty]} XP
                   </span>
                   <button
@@ -605,6 +608,7 @@ export default function QuestionWorkspace({
                   </button>
                 </div>
                 <h1 className="mt-2 font-display text-2xl font-bold text-ink">
+                  {number ? <span data-min-only>{number}. </span> : null}
                   {question.title}
                 </h1>
                 {/* The task first, said plainly and set big; the answer's
@@ -630,6 +634,7 @@ export default function QuestionWorkspace({
                   {question.tags.map((t) => (
                     <span
                       key={t}
+                      data-min-tag
                       className="rounded-md border border-panel-border px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink-muted"
                     >
                       {t}

@@ -6,7 +6,7 @@
  */
 
 import { createElement } from "react";
-import { isDailyQuestion, leagueDay, questionsIn, schemaFor, type Question } from "@/lib/questions";
+import { QUESTIONS, isDailyQuestion, leagueDay, questionsIn, schemaFor, type Question } from "@/lib/questions";
 import { questionIsFree } from "@/lib/pass-gates";
 import QuestionArt from "@/components/question-art";
 
@@ -36,6 +36,9 @@ export function workspaceProps(question: Question) {
     prevId: prev.id === question.id ? null : prev.id,
     position: index + 1,
     total: pool.length,
+    // Its number in the bank, as /questions lists it (the minimal look shows
+    // "1. Week 3 Hammer", LeetCode-style).
+    number: QUESTIONS.findIndex((q) => q.id === question.id) + 1,
     // Free without the Season Pass: the daily, a week after it, the starter
     // set (lib/pass-gates.ts). Only matters once the paywall is on.
     free: questionIsFree(question, day),
