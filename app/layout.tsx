@@ -69,17 +69,16 @@ export const viewport: Viewport = {
   themeColor: "#131F24",
 };
 
-// Paint the saved (or system) theme before first paint so there's no flash.
-// Keep in sync with components/theme-toggle.tsx.
-const THEME_SCRIPT = `
+/**
+ * The chosen sport (components/sport-picker.tsx), on <html> before first
+ * paint, so every page's per-sport content and the picker are right in the
+ * server's HTML. Read from the same key as lib/sport.ts (SPORT_KEY).
+ */
+const SPORT_SCRIPT = `
 (function(){try{
-var k="sqlsports-theme";
-var t=localStorage.getItem(k);
-if(t!=="light"&&t!=="dark"){
-  t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
-}
-document.documentElement.setAttribute("data-theme",t);
-}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();
+var s=localStorage.getItem("sqlsports.sport.v1");
+if(s==="nfl"||s==="mlb"||s==="nba")document.documentElement.setAttribute("data-sport",s);
+}catch(e){}})();
 `;
 
 export default function RootLayout({
@@ -95,7 +94,7 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${inter.variable} ${ibmPlexMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SPORT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased bg-stadium">
         {children}

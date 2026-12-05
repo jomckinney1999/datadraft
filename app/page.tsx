@@ -3,6 +3,9 @@ import SiteNav from "@/components/site-nav";
 import SiteFooter from "@/components/site-footer";
 import SupportWidget from "@/components/support-widget";
 import QotdPanel from "@/components/qotd-panel";
+import SportPicker, { SportOnly } from "@/components/sport-picker";
+import SportsBackdrop from "@/components/sports-backdrop";
+import { SPORT_IDS, sportInfo } from "@/lib/sport";
 import QuestionArt from "@/components/question-art";
 import SuccessStories from "@/components/success-stories";
 import FieldBackdrop from "@/components/field-backdrop";
@@ -129,7 +132,11 @@ export default async function Home() {
   // ~30 MB of WebR on first run, and a front door does not get to spend that
   // before anyone has asked for anything. And always an easy one: the daily
   // runs easy to hard, and a first visit shouldn't open on a hard one.
-  const { question: qotd, isDaily: qotdIsDaily } = frontDoorQuestion(day);
+  // Step 1 is choosing a sport (2026-12-05), so each sport has its own easy
+  // question, and CSS on html[data-sport] shows the chosen one (no flash, no
+  // swap after hydration). Football is what shows before anyone chooses.
+  const doors = SPORT_IDS.map((sport) => ({ sport, ...frontDoorQuestion(day, sport) }));
+  const month = Number(day.slice(5, 7));
   // Never throws: null when nflverse is unreachable, and the strip hides.
   const live = await getLiveWeek();
 
@@ -196,7 +203,11 @@ export default async function Home() {
       <Reveal />
       <SiteNav />
 
-      <main>
+      {/* isolate: the background props (SportsBackdrop) sit at -z-10 inside
+          this stacking context, so they paint behind every section and
+          never over text. */}
+      <main className="relative isolate">
+        <SportsBackdrop />
         {/* ── Hero ───────────────────────────────────────── */}
         {/* Exactly one screen tall. The nav floats over the hero and only
             becomes a full bar after scroll, so we don't reserve a sticky
@@ -244,20 +255,26 @@ export default async function Home() {
             </h1>
 
             <p className="reveal mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
-              Practice <span className="text-ink">SQL</span>,{" "}
+              Learn to code on the games you already follow:{" "}
+              <span className="text-ink">SQL</span>,{" "}
               <span className="text-ink">Python</span> and{" "}
-              <span className="text-ink">Excel</span> on real NFL stats, the
-              same ones you follow every Sunday. Chart who got lucky in your
-              own league, then take the skills to work on Monday.
+              <span className="text-ink">Excel</span> on real NFL, MLB and
+              NBA stats. Pick your sport, solve today&apos;s question, then
+              take the skills to work on Monday.
             </p>
 
-            <div className="reveal mt-8 flex flex-wrap items-center justify-center gap-4">
-              <StickerLink href={`/questions/${qotd.id}`} tone="gold" icon="question" transition={{ kind: "snap", label: "Today's question" }}>
-                Solve today&apos;s question
-              </StickerLink>
-              <StickerLink href="/projects/my-league-scorecard#your-league" tone="turf" icon="football" arrow transition={{ kind: "chart", label: "Your league" }}>
-                Chart your league
-              </StickerLink>
+            <div className="reveal mt-7">
+              <SportPicker month={month} />
+            </div>
+
+            <div className="reveal mt-7 flex flex-wrap items-center justify-center gap-4">
+              {doors.map((d) => (
+                <SportOnly key={d.sport} sport={d.sport}>
+                  <StickerLink href={`/questions/${d.question.id}`} tone="gold" icon="question" transition={{ kind: "snap", label: "Today's question" }}>
+                    Solve today&apos;s question
+                  </StickerLink>
+                </SportOnly>
+              ))}
             </div>
             <p className="reveal mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
               Easy · free · no signup · 90 seconds
@@ -331,7 +348,13 @@ export default async function Home() {
         >
           <div className="sequence relative mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
             <div className="reveal mb-6 text-center">
-              <p className="label-broadcast text-gold">{qotdIsDaily ? "today's question" : "today's warm-up"}</p>
+              {doors.map((d) => (
+                <SportOnly key={d.sport} sport={d.sport}>
+                  <p className="label-broadcast text-gold">
+                    {sportInfo(d.sport).league} · {d.isDaily ? "today's question" : "today's warm-up"}
+                  </p>
+                </SportOnly>
+              ))}
               <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">
                 A new question every morning. Like waivers, but for your
                 career.
@@ -347,12 +370,16 @@ export default async function Home() {
               </p>
             </div>
             <div className="reveal">
-              <QotdPanel
-                question={qotd}
-                tables={schemaFor(qotd)}
-                isDaily={qotdIsDaily}
-                art={<QuestionArt art={qotd.art} className="qotd-hero-art" />}
-              />
+              {doors.map((d) => (
+                <SportOnly key={d.sport} sport={d.sport}>
+                  <QotdPanel
+                    question={d.question}
+                    tables={schemaFor(d.question)}
+                    isDaily={d.isDaily}
+                    art={<QuestionArt art={d.question.art} className="qotd-hero-art" />}
+                  />
+                </SportOnly>
+              ))}
             </div>
             <p className="reveal mt-5 text-center text-sm text-ink-soft">
               Not ready to write SQL?{" "}
@@ -543,7 +570,7 @@ export default async function Home() {
 
         <Faq />
 
-        <FinalCta qotdId={qotd.id} />
+        <FinalCta doors={doors.map((d) => ({ sport: d.sport, id: d.question.id }))} />
       </main>
 
       <SiteFooter />

@@ -20,7 +20,6 @@ import {
 } from "@/lib/curriculum";
 import { loadProgress, saveProgress, type Progress } from "@/lib/progress";
 import { MODULE_STORAGE_KEY } from "@/lib/use-module";
-import ThemeToggle from "@/components/theme-toggle";
 import HomeLink from "@/components/home-link";
 import TestingTools from "@/components/testing-tools";
 
@@ -136,7 +135,6 @@ export default function DemoPage() {
             player reads, so you are testing the actual product.
           </p>
         </div>
-        <ThemeToggle />
       </header>
 
       <div className="mt-6">

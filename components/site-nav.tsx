@@ -20,7 +20,6 @@ import Link from "next/link";
 import BrandLogo from "@/components/brand-mark";
 import { NavDrawerSections, NavDropdown } from "@/components/nav-menu";
 import SiteSearch from "@/components/site-search";
-import ThemeToggle from "@/components/theme-toggle";
 import { NAV } from "@/lib/nav";
 
 const SECTIONS = NAV.filter((s) => s.href !== "/dashboard");
@@ -75,7 +74,6 @@ export default function SiteNav() {
             </Link>
             <div className="flex items-center gap-1.5">
               <SiteSearch compact />
-              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => setOpen(true)}
@@ -131,7 +129,6 @@ export default function SiteNav() {
               </Link>
               <div className="ml-1 flex items-center gap-1.5 border-l border-panel-border/70 pl-3">
                 <SiteSearch compact />
-                <ThemeToggle />
                 <Link
                   href="/account"
                   className="whitespace-nowrap rounded-xl border border-turf/50 bg-turf/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-turf transition-colors duration-150 hover:border-turf hover:bg-turf/20"
@@ -143,7 +140,6 @@ export default function SiteNav() {
 
             <div className="flex items-center gap-1 lg:hidden">
               <SiteSearch compact />
-              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => setOpen(true)}
@@ -213,10 +209,6 @@ export default function SiteNav() {
 
             <div className="space-y-2 border-t border-panel-border p-3">
               <SiteSearch className="w-full" />
-              <div className="flex items-center gap-2">
-                <ThemeToggle />
-                <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">Theme</span>
-              </div>
               <Link
                 href="/account"
                 onClick={() => setOpen(false)}

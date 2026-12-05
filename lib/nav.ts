@@ -68,6 +68,7 @@ export const NAV: NavSection[] = [
           { href: "/sql-interview-questions", label: "Interview patterns", blurb: "The nine SQL patterns screens test, plus pandas and Excel guides" },
           { href: "/questions/prep", label: "Analyst path", blurb: "Four steps to interview-ready, with your progress ticked", badge: "Pass" },
           { href: "/questions/screen", label: "Analyst Screen", blurb: "A timed online assessment: SQL plus stats, wrangling and A/B", badge: "Pass" },
+          { href: "/questions/teasers", label: "SQL Teasers", blurb: "Quick multiple choice brain teasers, no typing", badge: "Free" },
           { href: "/questions/mock", label: "Mock SQL screens", blurb: "A timed phone or technical screen, then a report", badge: "Pass" },
         ],
       },

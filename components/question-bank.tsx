@@ -41,6 +41,8 @@ import PassTag from "@/components/pass-tag";
 import PrepArt, { hasPrepArt } from "@/components/prep-art";
 import { FACTS } from "@/lib/lesson-facts.generated";
 import { DATASETS, datasetOf, type DatasetId } from "@/lib/practice-schemas";
+import SportPicker from "@/components/sport-picker";
+import { isSport, readSport, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
 
 type LangFilter = "all" | QuestionLang;
 
@@ -101,7 +103,7 @@ function FlameIcon({ lit }: { lit: boolean }) {
 }
 
 /** What the list shows for one question: no key, prelude or hints. */
-export type BankItem = Pick<Question, "id" | "title" | "lang" | "difficulty" | "tags" | "tables" | "prompt"> & {
+export type BankItem = Pick<Question, "id" | "title" | "lang" | "difficulty" | "tags" | "tables" | "prompt" | "ask"> & {
   art: QuestionArtId;
 };
 
@@ -112,6 +114,9 @@ export default function QuestionBank({
   day,
   list,
   dailies,
+  sportDailies,
+  month,
+  initialSport = null,
   patterns,
   initialPattern = null,
   initialData = null,
@@ -121,6 +126,12 @@ export default function QuestionBank({
   list: BankItem[];
   /** Today's question in each language, for the card. */
   dailies: Record<QuestionLang, Question>;
+  /** Today's SQL question in each sport: the SQL slot shows the chosen sport's. */
+  sportDailies: Record<Sport, Question>;
+  /** This month in league time, for the picker's "In season". */
+  month: number;
+  /** ?sport=mlb: opens the list on that sport. */
+  initialSport?: string | null;
   patterns: BankPattern[];
   /** Deep link from hiring prep: `/questions?pattern=joins#interview`. */
   initialPattern?: string | null;
@@ -141,6 +152,12 @@ export default function QuestionBank({
   /** Which database (SQL only, apart from the league). */
   const [data, setData] = useState<"all" | DatasetId>(seedData ?? "all");
   const [diff, setDiff] = useState<DiffFilter>("all");
+  /**
+   * Which sport the list shows. It follows the sport chosen in the picker
+   * (remembered per browser), and "All sports" shows everything without
+   * changing that choice. Before anyone chooses, it's all of them.
+   */
+  const [sport, setSport] = useState<Sport | "all">(isSport(initialSport) ? initialSport : "all");
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
   const [query, setQuery] = useState("");
   /** An interview pattern to narrow the list to (SQL only). */
@@ -153,6 +170,10 @@ export default function QuestionBank({
   useEffect(() => {
     setProgress(loadProgress());
     setHydrated(true);
+    if (!isSport(initialSport)) {
+      const chosen = readSport();
+      if (chosen) setSport(chosen);
+    }
     try {
       // A deep-linked pattern wins over the remembered language filter.
       if (seedPattern) {
@@ -208,6 +229,7 @@ export default function QuestionBank({
   const shown = list.filter((q) => {
     if (patternIds && !patternIds.has(q.id)) return false;
     if (lang !== "all" && q.lang !== lang) return false;
+    if (sport !== "all" && sportOfTables(q.tables) !== sport) return false;
     if (diff !== "all" && q.difficulty !== diff) return false;
     if (data !== "all" && datasetOf(q.tables) !== data) return false;
     if (unsolvedOnly && solved.has(q.id)) return false;
@@ -216,7 +238,8 @@ export default function QuestionBank({
     return (
       q.title.toLowerCase().includes(needle) ||
       q.tags.some((t) => t.toLowerCase().includes(needle)) ||
-      q.prompt.toLowerCase().includes(needle)
+      q.prompt.toLowerCase().includes(needle) ||
+      q.ask.toLowerCase().includes(needle)
     );
   });
 
@@ -229,12 +252,20 @@ export default function QuestionBank({
             Questions
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-            SQL, Python, R and Excel on real NFL scoring, {FACTS.seasons[0]}{" "}
-            through week {FACTS.latest.week} of {FACTS.latest.season}, and
-            real 2025 play-by-play, plus an invented store and app for the
-            schemas interviews hand you. One problem at a time, nothing to lose
-            for a wrong answer.
+            Learn to code on the sports you follow: SQL on real NFL, MLB and
+            NBA data, plus Python, R and Excel on the NFL, and an invented
+            store and app for the schemas interviews hand you. One problem at a
+            time, nothing to lose for a wrong answer.
           </p>
+          <div className="mx-auto mt-5 max-w-2xl">
+            <SportPicker
+              month={month}
+              label="Pick your sport"
+              allowAll
+              value={sport}
+              onChange={(next) => setSport(next)}
+            />
+          </div>
         </header>
 
         {/* ── Question of the Day ─────────────────────────── */}
@@ -248,13 +279,30 @@ export default function QuestionBank({
           />
           {LANGS.map((l) => (
             <div key={l} data-qotd-lang={l}>
-              <QotdCard
-                question={dailies[l]}
-                done={qotdDone}
-                streak={progress.qotdStreak}
-                hydrated={hydrated}
-                art={<QuestionArt art={dailies[l].art} className="qotd-hero-art" />}
-              />
+              {/* SQL has a daily per sport, and the one on show is the
+                  chosen sport's (CSS on html[data-sport], set before first
+                  paint). Python, R and Excel are football for now. */}
+              {l === "sql" ? (
+                (Object.keys(sportDailies) as Sport[]).map((sp) => (
+                  <div key={sp} data-qotd-sport={sp}>
+                    <QotdCard
+                      question={sportDailies[sp]}
+                      done={qotdDone}
+                      streak={progress.qotdStreak}
+                      hydrated={hydrated}
+                      art={<QuestionArt art={sportDailies[sp].art} className="qotd-hero-art" />}
+                    />
+                  </div>
+                ))
+              ) : (
+                <QotdCard
+                  question={dailies[l]}
+                  done={qotdDone}
+                  streak={progress.qotdStreak}
+                  hydrated={hydrated}
+                  art={<QuestionArt art={dailies[l].art} className="qotd-hero-art" />}
+                />
+              )}
             </div>
           ))}
           <p className="mt-3 text-center font-mono text-[10px] leading-relaxed text-ink-muted">
@@ -267,6 +315,20 @@ export default function QuestionBank({
           <div className="mt-4">
             <DuelCard day={day} compact art={<QuestionArt art="scale" className="h-full w-full" />} />
           </div>
+          {/* The other no-typing way in: SQL multiple choice. A slim line,
+              not a third card, so the bank stays near the top. */}
+          <Link
+            href="/questions/teasers"
+            className="lift surface mt-2 flex items-center justify-between gap-3 rounded-xl border border-panel-border bg-panel px-4 py-3 transition-colors hover:border-turf/40"
+          >
+            <span className="min-w-0">
+              <span className="font-display text-[15px] font-bold text-ink">SQL Teasers</span>
+              <span className="ml-2 text-[13px] text-ink-soft">Short on time? Five multiple choice brain teasers, no typing.</span>
+            </span>
+            <span aria-hidden className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-turf">
+              Play →
+            </span>
+          </Link>
         </div>
 
         {/* ── Progress per language ───────────────────────── */}
@@ -549,8 +611,10 @@ export default function QuestionBank({
                         </span>
                       )}
                     </span>
-                    <span className="mt-0.5 block truncate text-[13px] text-ink-muted">
-                      {q.tags.join(" · ")}
+                    {/* What it asks, not just what it's called: a list of
+                        titles made people open five to find one. */}
+                    <span className="mt-0.5 block line-clamp-2 text-[13px] leading-snug text-ink-soft sm:line-clamp-1">
+                      {q.ask}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -575,8 +639,14 @@ export default function QuestionBank({
 
         {shown.length === 0 && (
           <p className="mt-6 text-center text-sm text-ink-muted">
-            Nothing matches that.{" "}
-            {unsolvedOnly && "You have cleared everything in this filter."}
+            {sport !== "all" && sport !== "nfl" && lang !== "all" && lang !== "sql" ? (
+              `${sportInfo(sport).label} is SQL for now. Python, R and Excel are on the NFL.`
+            ) : (
+              <>
+                Nothing matches that.{" "}
+                {unsolvedOnly && "You have cleared everything in this filter."}
+              </>
+            )}
           </p>
         )}
 

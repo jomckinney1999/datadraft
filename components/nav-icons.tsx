@@ -114,6 +114,21 @@ const ICONS: Record<string, { tone: Tone; Scene: () => ReactNode }> = {
       </>
     ),
   },
+  // Three answer tiles, the middle one picked and ticked: multiple choice.
+  "/questions/teasers": {
+    tone: "gold",
+    Scene: () => (
+      <>
+        <rect x="9" y="8" width="22" height="7" rx="2.5" fill={c("panel")} stroke={N} strokeWidth="1.3" />
+        <rect x="9" y="17" width="22" height="7" rx="2.5" fill={c("turf")} stroke={N} strokeWidth="1.3" />
+        <rect x="9" y="26" width="22" height="7" rx="2.5" fill={c("panel")} stroke={N} strokeWidth="1.3" />
+        <path d="M12.5 20.5 l1.8 1.8 l3.2 -3.4" fill="none" stroke={N} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M20 11.5 H27 M20 20.5 H27 M20 29.5 H27" stroke={c("ink-muted")} strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="13" cy="11.5" r="1.5" fill={c("gold")} />
+        <circle cx="13" cy="29.5" r="1.5" fill={c("gold")} />
+      </>
+    ),
+  },
   // A clipboard of names, two ticked: name everyone on the list.
   "/questions/roll-call": {
     tone: "ice",

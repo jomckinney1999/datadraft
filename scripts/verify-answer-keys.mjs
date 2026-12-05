@@ -85,6 +85,14 @@ db.run((await loadProjectTs(path.join(root, "lib/practice-datasets.ts"), root)).
   db,
   JSON.parse((await import("node:fs")).readFileSync(path.join(root, "public/practice/benchwarmer-2025.json"), "utf8")),
 );
+// Baseball and basketball, from the same files the browser fetches.
+{
+  const seeder = await loadProjectTs(path.join(root, "lib/app-dataset.ts"), root);
+  const fsx = await import("node:fs");
+  for (const file of ["public/practice/mlb-2025.json", "public/practice/nba-2026.json"]) {
+    seeder.seedTables(db, JSON.parse(fsx.readFileSync(path.join(root, file), "utf8")));
+  }
+}
 const practiceSchemas = await loadProjectTs(path.join(root, "lib/practice-schemas.ts"), root);
 
 stage("Lesson keys");
@@ -236,13 +244,36 @@ stage("Question bank (same seeded lesson DB)");
     if (!q) problems.push(`season pass: starter question "${id}" doesn't exist`);
     else if (q.lang !== "sql" || q.difficulty !== "easy") problems.push(`season pass: starter question "${id}" isn't easy SQL`);
   }
+  // "Easy" means the basics: SELECT, WHERE, ORDER BY, LIMIT, DISTINCT,
+  // GROUP BY with COUNT/SUM/AVG/MIN/MAX, and at most one JOIN. On 2026-12-01
+  // the home page's "easy" warm-up was building "J.Goff" with SUBSTR, INSTR
+  // and ||, which a beginner has never met. strftime is allowed only when the
+  // question spells the call out.
+  {
+    const NOT_EASY = [
+      [/\|\|/, "|| (string concatenation)"], [/\bOVER\b/i, "a window function"], [/^\s*WITH\b/i, "a CTE"],
+      [/\bUNION\b/i, "UNION"], [/\bEXISTS\b/i, "EXISTS"], [/\(\s*SELECT\b/i, "a subquery"],
+      [/\bprintf\b/i, "printf"], [/\bSUBSTR\b/i, "SUBSTR"], [/\bINSTR\b/i, "INSTR"], [/\bGROUP_CONCAT\b/i, "GROUP_CONCAT"],
+      [/\bREPLACE\b/i, "REPLACE"], [/\b[LR]?TRIM\b/i, "TRIM"], [/\bjulianday\b/i, "julianday"], [/\bCAST\b/i, "CAST"],
+      [/\bCASE\b/i, "CASE"], [/\bHAVING\b/i, "HAVING"],
+    ];
+    for (const q of bank.QUESTIONS.filter((x) => x.lang === "sql" && x.difficulty === "easy")) {
+      const uses = NOT_EASY.filter(([re]) => re.test(q.expected)).map(([, what]) => what);
+      if ((q.expected.match(/\bJOIN\b/gi) ?? []).length > 1) uses.push("more than one JOIN");
+      if (/\bstrftime\b/i.test(q.expected) && !/strftime/.test(`${q.ask} ${q.prompt} ${q.returns}`)) {
+        uses.push("strftime the question doesn't spell out");
+      }
+      if (uses.length) problems.push(`question ${q.id} is marked easy but its key uses ${uses.join(", ")}: make it medium`);
+    }
+  }
   // The home page only ever shows an easy SQL question (frontDoorQuestion),
   // and it has to be free on its day, or the front door would open on a
   // paywall once the gate is on.
   const startMs = Date.parse(`${bank.leagueDay()}T00:00:00Z`);
-  for (let i = 0; i < 180; i++) {
-    const day = new Date(startMs + i * 86400000).toISOString().slice(0, 10);
-    const { question: q } = bank.frontDoorQuestion(day);
+  for (let i = 0; i < 180 * 3; i++) {
+    const sport = ["nfl", "mlb", "nba"][Math.floor(i / 180)];
+    const day = new Date(startMs + (i % 180) * 86400000).toISOString().slice(0, 10);
+    const { question: q } = bank.frontDoorQuestion(day, sport);
     if (q.lang !== "sql" || q.difficulty !== "easy") {
       problems.push(`home page: ${day} would show "${q.id}", which isn't easy SQL`);
       break;
@@ -368,6 +399,15 @@ for (const q of questions.QUESTIONS) {
     problems.push(`${label} has no \`returns\` line — grading compares output, so the learner must be told exactly what to produce`);
   }
 
+  // The ask is the headline of the question card: one sentence that says
+  // what to find. A long one stops being a headline and turns back into the
+  // prompt it was written to clarify.
+  if (!q.ask || !q.ask.trim()) {
+    problems.push(`${label} has no \`ask\` — the card's task line, one plain sentence of what to find`);
+  } else if (q.ask.length > 160) {
+    problems.push(`${label} \`ask\` is ${q.ask.length} characters; keep it under 160 so it reads as one line of task`);
+  }
+
   // Python and R are graded on printed output against a shared prelude, so
   // the prelude is part of the answer key and a missing one silently grades
   // every learner wrong.
@@ -470,29 +510,82 @@ ${q.expected}`);
   }
 }
 
-// Every question must get its own day before any repeats, within its own
-// language. The rotation walks a stride co-prime with that language's pool
-// size to guarantee it; if someone adds a question and the stride silently
-// stops being co-prime, this catches it.
-for (const lang of ["sql", "python", "r", "excel"]) {
-  const pool = questions.questionsIn(lang);
-  if (pool.length === 0) {
-    problems.push(`no questions at all in ${lang} — the nav offers a filter with nothing behind it`);
-    continue;
+// No question repeats until every question in its language has had a day,
+// and nothing comes back inside two weeks: the language dailies and the home
+// page's warm-up alike. The old stride walk only held while a pool stayed the
+// same size, and by 2026-12-01 the SQL daily had already repeated three times.
+// This checks the property, not the algorithm: it replays every day from
+// launch (the old picks before DAILY_CUTOVER count as history) and enforces
+// it from the cutover through two years from today.
+{
+  const LAUNCH = questions.DAILY_LAUNCH;
+  const CUTOVER = questions.DAILY_CUTOVER;
+  const GAP = questions.DAILY_MIN_GAP;
+  const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const end = addDays(questions.leagueDay(), 730);
+  // The day each sport's first questions join (football's is launch).
+  const sportStart = new Map();
+  for (const x of questions.QUESTIONS) {
+    const sp = questions.sportOf(x);
+    if (sp === "nfl") continue;
+    const d = x.added ?? LAUNCH;
+    if (!sportStart.has(sp) || d < sportStart.get(sp)) sportStart.set(sp, d);
   }
-  const seen = new Set();
-  // Count from the day the whole pool is in the rotation: a question with an
-  // `added` date only joins on that day, so before it the pool is smaller.
-  const latest = pool.map((q) => q.added).filter(Boolean).sort().pop();
-  const startMs = Date.parse(`${latest && latest > "2026-01-01" ? latest : "2026-01-01"}T00:00:00Z`);
-  for (let i = 0; i < pool.length; i++) {
-    const day = new Date(startMs + i * 86400000).toISOString().slice(0, 10);
-    seen.add(questions.questionOfTheDay(day, lang).id);
-  }
-  if (seen.size !== pool.length) {
-    problems.push(
-      `QOTD rotation repeats in ${lang}: ${pool.length} questions but only ${seen.size} distinct in the first ${pool.length} days`,
-    );
+  const ROTATIONS = [
+    ...["sql", "python", "r", "excel"].map((lang) => ({ label: lang, lang, sport: "nfl", front: false })),
+    { label: "sql · baseball", lang: "sql", sport: "mlb", front: false },
+    { label: "sql · basketball", lang: "sql", sport: "nba", front: false },
+    ...["nfl", "mlb", "nba"].map((sport) => ({ label: `front door · ${sport}`, lang: "sql", sport, front: true })),
+  ];
+  for (const rot of ROTATIONS) {
+    const lang = rot.label;
+    const isFront = rot.front;
+    const all = isFront ? [] : questions.questionsIn(rot.lang).filter((q) => questions.sportOf(q) === rot.sport);
+    if (!isFront && all.length === 0) {
+      problems.push(`no questions at all in ${lang} — the nav offers a filter with nothing behind it`);
+      continue;
+    }
+    const last = new Map();
+    let bad = 0;
+    for (let day = LAUNCH; day <= end && bad < 3; day = addDays(day, 1)) {
+      // Before a sport's first questions join there's no rotation to check.
+      if (day < (sportStart.get(rot.sport) ?? LAUNCH)) continue;
+      const q = isFront ? questions.frontDoorQuestion(day, rot.sport).question : questions.questionOfTheDay(day, rot.lang, rot.sport);
+      if (questions.sportOf(q) !== rot.sport && day >= (sportStart.get(rot.sport) ?? LAUNCH)) {
+        problems.push(`${lang} rotation: ${day} dealt "${q.id}", which isn't ${rot.sport}`);
+        bad++;
+      }
+      const enforce = day >= CUTOVER;
+      if (enforce && last.has(q.id)) {
+        const gap = (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${last.get(q.id)}T00:00:00Z`)) / 86400000;
+        // A pool smaller than two weeks has to come round sooner; the
+        // no-repeat rule below still holds, so the floor is its size.
+        const poolNow = isFront
+          ? questions.QUESTIONS.filter((x) => x.lang === "sql" && x.difficulty === "easy" && questions.sportOf(x) === rot.sport && (!x.added || x.added <= day)).length
+          : all.filter((x) => !x.added || x.added <= day).length;
+        const floor = Math.min(GAP, poolNow - 1);
+        if (gap <= floor) {
+          problems.push(`${lang} rotation: "${q.id}" on ${day} again after ${gap} days (it was on ${last.get(q.id)})`);
+          bad++;
+        }
+      }
+      if (enforce && !isFront && last.has(q.id)) {
+        // A repeat is only allowed once every other question in the pool has
+        // had a day since this one last did.
+        const since = last.get(q.id);
+        const waiting = all.filter((x) => (!x.added || x.added <= day) && x.id !== q.id && !(last.get(x.id) > since));
+        if (waiting.length > 0) {
+          problems.push(`${lang} rotation: "${q.id}" repeats on ${day} while ${waiting.length} questions (e.g. "${waiting[0].id}") haven't had a day since it last did`);
+          bad++;
+        }
+      }
+      last.set(q.id, day);
+    }
+    // Every question gets a day at all.
+    if (!isFront) {
+      const never = all.filter((x) => !last.has(x.id));
+      if (never.length) problems.push(`${lang} rotation: ${never.length} questions never get a day (e.g. "${never[0].id}")`);
+    }
   }
 }
 
@@ -574,6 +667,62 @@ let factsChecked = 0;
     run("SELECT player, trend FROM waiver_wire ORDER BY trend DESC LIMIT 1").values[0],
     [L.topRiser.player, L.topRiser.trend],
   );
+}
+
+stage("SQL Teasers");
+// ── SQL Teasers ───────────────────────────────────────────────
+// Every "what does this return?" teaser is run here, on SQLite like the
+// browser's, and its marked choice must be the answer and the only one.
+// The rest (errors, clause order, dialects) are checked by reading.
+{
+  const teasers = await loadProjectTs(path.join(root, "lib/teasers.ts"), root);
+  const seen = new Set();
+  const topics = new Set(teasers.TEASER_TOPICS.map((t) => t.id));
+  let ran = 0;
+  for (const t of teasers.TEASERS) {
+    const label = `teaser ${t.id}`;
+    if (seen.has(t.id)) problems.push(`${label}: duplicate id`);
+    seen.add(t.id);
+    if (!topics.has(t.topic)) problems.push(`${label}: unknown topic ${t.topic}`);
+    if (t.choices.length < 2 || t.choices.length > 4) problems.push(`${label}: needs 2–4 choices`);
+    if (!(t.answer >= 0 && t.answer < t.choices.length)) problems.push(`${label}: answer is out of range`);
+    if (new Set(t.choices).size !== t.choices.length) problems.push(`${label}: two choices are the same`);
+    if (!t.explain?.trim()) problems.push(`${label}: no explain`);
+    if (t.run && !t.code) problems.push(`${label}: run is set but there's no code`);
+    if (!t.run || !t.code) continue;
+    ran++;
+    let res;
+    try {
+      res = db.exec(t.code);
+    } catch (e) {
+      problems.push(`${label}: the query FAILED: ${e.message}`);
+      continue;
+    }
+    const last = res[res.length - 1];
+    if (t.run === "rows") {
+      const n = last ? last.values.length : 0;
+      const want = parseInt(t.choices[t.answer], 10);
+      if (n !== want) problems.push(`${label}: returns ${n} rows, but the answer says ${t.choices[t.answer]}`);
+      const also = t.choices.filter((c, i) => i !== t.answer && parseInt(c, 10) === n);
+      if (also.length) problems.push(`${label}: another choice also says ${n} rows`);
+    } else {
+      if (!last || last.values.length !== 1 || last.columns.length !== 1) {
+        problems.push(`${label}: a value teaser must return exactly one cell`);
+        continue;
+      }
+      const got = teasers.cellText(last.values[0][0]);
+      const marked = teasers.choiceText(t.choices[t.answer]);
+      if (got !== marked) problems.push(`${label}: returns ${got}, but the marked choice is ${t.choices[t.answer]}`);
+      const also = t.choices.filter((c, i) => i !== t.answer && teasers.choiceText(c) === got);
+      if (also.length) problems.push(`${label}: another choice (${also[0]}) is also right`);
+    }
+  }
+  for (const topic of topics) {
+    if (teasers.teasersIn(topic).length < teasers.TEASER_SET_SIZE) {
+      problems.push(`teasers: topic ${topic} has fewer than a set (${teasers.TEASER_SET_SIZE})`);
+    }
+  }
+  console.log(`SQL Teasers: ${teasers.TEASERS.length} teasers, ${ran} run against SQLite`);
 }
 
 stage("Stat Duel");
