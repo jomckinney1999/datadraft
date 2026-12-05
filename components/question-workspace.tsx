@@ -521,7 +521,7 @@ export default function QuestionWorkspace({
           {/* ── The problem ───────────────────────────────── */}
           <section className="order-1 lg:col-span-5 lg:col-start-1 lg:row-start-1">
             <div className="surface overflow-hidden rounded-2xl border border-panel-border bg-panel">
-              <div className="relative h-36 overflow-hidden border-b border-panel-border">
+              <div data-deco className="relative h-36 overflow-hidden border-b border-panel-border">
                 {art}
                 <div className="absolute inset-y-0 right-4 flex items-center">
                   <FaceCluster players={players} size={72} names={false} />

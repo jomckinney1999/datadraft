@@ -16,6 +16,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useState, type ReactNode } from "react";
 import type { Moment } from "@/lib/big-moments";
+import { isMinimal } from "@/lib/look";
 
 const load = () => import("./big-moment-stage");
 const Stage = dynamic(load, { ssr: false });
@@ -33,7 +34,11 @@ export function useBigMoments(): {
   playing: boolean;
 } {
   const [queue, setQueue] = useState<Moment[]>([]);
-  const play = useCallback((...moments: Moment[]) => setQueue((q) => [...q, ...moments]), []);
+  // The minimal look has no stingers: a solve is a tick, not a scene.
+  const play = useCallback((...moments: Moment[]) => {
+    if (isMinimal()) return;
+    setQueue((q) => [...q, ...moments]);
+  }, []);
   const done = useCallback(() => setQueue((q) => q.slice(1)), []);
   const current = queue[0];
   return {

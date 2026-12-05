@@ -20,6 +20,15 @@ Fantasy-football palette, defined once in `tailwind.config.ts` + `app/globals.cs
 - **`node scripts/verify-contrast.mjs` measures the shipped (dark) tokens, 29 pairings** (including night type on each Hall of Fame nameplate). Run it after any palette edit. It reads the real values out of `globals.css` rather than a copy.
 - **`--c-bronze` / `-hi` / `-dim` are a metal, not a fourth accent.** They exist for the Hall of Fame's drawn trophies and nameplates, where a medal made of dimmed gold read as gold on the bronze shelf. Keep them off buttons, chips and text accents.
 
+### The minimal look (decided 2026-12-05)
+
+The owner asked for "a stylistic option that's minimalistic too so people really can see the leetcode style they know and love". The arcade (art, Coach, faces, glows, stingers, transitions) stays the default; **Minimal** is a switch, not a second site. `lib/look.ts` holds it (`sqlsports.look.v1`, per browser); `components/look-toggle.tsx` is the round button beside sound in both headers, a labelled Arcade | Minimal control in the phone drawers and under the `/questions` title.
+
+- **It's CSS on `html[data-look="minimal"]`**, set by `SPORT_SCRIPT` in `app/layout.tsx` before first paint, so it never flashes. The rules are the "Minimal look" block at the end of `globals.css`, unlayered on purpose so flat always wins. The token block is `html:root[data-look="minimal"]`, because `:root[data-theme="dark"]` holds the tokens and a plain `html[data-look]` lost to it (the glows stayed on).
+- **Tag decoration at its source:** `data-deco` hides it (question and pattern art, the workspace's art header, faces, Coach's column in `SceneLine`, the XP label), and every Coach SVG carries `data-coach`. A new drawing only needs the tag. The field, the doodles, the headline tile, the stadium atmosphere and section washes are hidden by class.
+- **What it turns into:** system type for headings, flat panels with no shadows or text glows (focus outlines stay), difficulty as coloured text, Coach's line as plain text, and the question list as one striped table (`data-bank-list`).
+- **Behaviour, not just style:** no title gate on the home page, no route curtain (`isMinimal()` in `transition-link.tsx`), and no stingers (`useBigMoments().play` is a no-op). Streaks, XP and the daily still count; they're just quiet.
+
 ### Depth, light and material
 
 The old palette was flat by construction: panels sat a few RGB points above the page, borders were 1px solid, and nothing cast or caught light. These give the same sharp broadcast-terminal identity somewhere to sit.

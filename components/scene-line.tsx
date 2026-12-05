@@ -24,7 +24,7 @@ export function SceneLine({
 }) {
   return (
     <div className={`flex items-start gap-2 ${className}`}>
-      <div className="flex shrink-0 flex-col items-center pt-1">
+      <div data-deco className="flex shrink-0 flex-col items-center pt-1">
         <Coach mood={mood} size={52} />
         <span className="mt-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-turf">{name.split(" ")[0]}</span>
       </div>
