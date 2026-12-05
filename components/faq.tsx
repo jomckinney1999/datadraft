@@ -12,6 +12,7 @@
  */
 
 import { FACTS } from "@/lib/lesson-facts.generated";
+import { SPORT_FACTS } from "@/lib/sport-facts.generated";
 
 // Ordered by what the person we're built for asks first: the fantasy
 // league's numbers person who wants a data job (docs/PLAN.md, Target user).
@@ -44,7 +45,7 @@ const ITEMS = [
   },
   {
     q: "Is the data real?",
-    a: `Yes. The lesson and question data is weekly NFL scoring from nflverse, ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, pinned so the answers never move under you, and free to download under CC BY 4.0. The fantasy league comes from Sleeper: the waiver wire is Sleeper's real wire from week ${FACTS.league.wireWeek} of ${FACTS.league.season}, and the rosters are a draft run on Sleeper's real ${FACTS.league.season} ADP. The draft order is real; the five managers are ours, and every place the league appears says so.`,
+    a: `Yes. The lesson and question data is weekly NFL scoring from nflverse, ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, pinned so the answers never move under you, and free to download under CC BY 4.0. The fantasy league comes from Sleeper: the waiver wire is Sleeper's real wire from week ${FACTS.league.wireWeek} of ${FACTS.league.season}, and the rosters are a draft run on Sleeper's real ${FACTS.league.season} ADP. The draft order is real; the five managers are ours, and every place the league appears says so. Baseball is every MLB regular-season game from ${SPORT_FACTS.mlb.seasons[0]} to ${SPORT_FACTS.mlb.seasons.at(-1)} from Retrosheet, and basketball every NBA game from ${SPORT_FACTS.nba.seasons[0]} to ${SPORT_FACTS.nba.seasons.at(-1)} via ESPN and sportsdataverse; both are on the data page with their sources and downloads.`,
   },
   {
     q: "What is a “drive”?",

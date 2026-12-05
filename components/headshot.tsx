@@ -18,6 +18,11 @@
  * than by a guess at where a head sits in a landscape frame. Anything that
  * is not that URL shape passes through untouched.
  *
+ * Baseball and basketball faces (lib/sport-headshots.generated.ts) come from
+ * their leagues' own CDNs, which resize too: MLB's is Cloudinary as well
+ * (a `w_` in the path; its photos are portrait, so the crop keeps the top),
+ * and ESPN's has a `combiner` that scales a 1040×760 master to the size asked.
+ *
  * Lifted out of the dashboard so every page renders it the same way.
  */
 
@@ -30,10 +35,20 @@ const NFL_CDN = /^(https:\/\/static\.www\.nfl\.com\/image\/upload\/)([^/]+)\/(.+
  * transforms cover every call site — each distinct transform is a separate
  * object in the CDN's cache, and a cache miss is a 4 MB render on their end.
  */
+const MLB_CDN = /^https:\/\/img\.mlbstatic\.com\/mlb-photos\/image\/upload\//;
+const ESPN_NBA = /^https:\/\/a\.espncdn\.com(\/i\/headshots\/nba\/players\/full\/\d+\.png)$/;
+
 export function headshotSrc(url: string, renderedPx: number): string {
+  const px = Math.min(480, Math.ceil((renderedPx * 2) / 48) * 48);
+  if (MLB_CDN.test(url)) return url.replace(/\/w_\d+,/, `/w_${px},`);
+  const espn = ESPN_NBA.exec(url);
+  if (espn) {
+    // Landscape master: ask for the width that makes its height `px`.
+    const w = Math.round((px * 1040) / 760);
+    return `https://a.espncdn.com/combiner/i?img=${espn[1]}&w=${w}&h=${px}`;
+  }
   const m = NFL_CDN.exec(url);
   if (!m) return url;
-  const px = Math.min(480, Math.ceil((renderedPx * 2) / 48) * 48);
   const base = m[2].split(",").filter((t) => !/^(w|h|c|g)_/.test(t));
   const transforms = [...base, `w_${px}`, `h_${px}`, "c_thumb", "g_face"];
   return `${m[1]}${transforms.join(",")}/${m[3]}`;
@@ -70,7 +85,7 @@ export default function Headshot({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover"
+          className={`h-full w-full object-cover ${MLB_CDN.test(src!) ? "object-top" : ""}`}
           onError={() => setFailed(true)}
         />
       ) : (
