@@ -22,6 +22,7 @@ import { loadProgress, saveProgress, type Progress } from "@/lib/progress";
 import { MODULE_STORAGE_KEY } from "@/lib/use-module";
 import HomeLink from "@/components/home-link";
 import TestingTools from "@/components/testing-tools";
+import TestPlayers from "@/components/test-players";
 
 const TYPE_LABEL: Record<Exercise["type"], string> = {
   mc: "MC",
@@ -136,6 +137,8 @@ export default function DemoPage() {
           </p>
         </div>
       </header>
+
+      <TestPlayers />
 
       <div className="mt-6">
         <TestingTools />
