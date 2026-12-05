@@ -4445,6 +4445,145 @@ html[data-sport="nba"] [data-qotd-sport="nba"] {
   }
 }
 
+/* ── Switching sport: the moment ───────────────────────────────
+   components/sport-picker.tsx's SportFx. The tile squashes and springs
+   (two keyframe names, alternated by data-fx, so a second switch replays),
+   the sport's ball leaps up over the tile (football spirals, baseball
+   spins, basketball bounces), eight sparks and a ring go off at the top of
+   the leap, and a sticker calls it. Everything stays within the tile's
+   width so a phone never scrolls sideways. */
+.sport-tile[data-fx] {
+  z-index: 2;
+}
+.sport-tile[data-fx="a"] { animation: sport-squash-a 520ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.sport-tile[data-fx="b"] { animation: sport-squash-b 520ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes sport-squash-a {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.06, 0.9); }
+  60% { transform: scale(0.97, 1.05); }
+  100% { transform: scale(1); }
+}
+@keyframes sport-squash-b {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.06, 0.9); }
+  60% { transform: scale(0.97, 1.05); }
+  100% { transform: scale(1); }
+}
+.sport-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sport-fx-ball {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem;
+  filter: drop-shadow(0 4px 0 rgb(var(--c-night)));
+  opacity: 0;
+  animation: sport-ball-leap 1100ms cubic-bezier(0.25, 0.8, 0.4, 1) forwards;
+}
+.sport-fx-ball svg {
+  height: 100%;
+  width: 100%;
+}
+[data-fx-sport="nfl"] .sport-fx-ball svg { animation: sport-spiral 1100ms ease-out forwards; }
+[data-fx-sport="mlb"] .sport-fx-ball svg { animation: sport-spin 1100ms ease-out forwards; }
+[data-fx-sport="nba"] .sport-fx-ball svg { animation: sport-bounce 1100ms ease-out forwards; }
+@keyframes sport-ball-leap {
+  0% { transform: translateY(1.75rem) scale(0.6); opacity: 0; }
+  12% { opacity: 1; }
+  45% { transform: translateY(-3.4rem) scale(1.35); opacity: 1; }
+  80% { transform: translateY(-2.9rem) scale(1.2); opacity: 1; }
+  100% { transform: translateY(-3.1rem) scale(1.1); opacity: 0; }
+}
+@keyframes sport-spiral {
+  0% { transform: rotate(-30deg) scaleY(1); }
+  30% { transform: rotate(-30deg) scaleY(0.55); }
+  45% { transform: rotate(-30deg) scaleY(1); }
+  60% { transform: rotate(-30deg) scaleY(0.55); }
+  75%, 100% { transform: rotate(-30deg) scaleY(1); }
+}
+@keyframes sport-spin {
+  to { transform: rotate(540deg); }
+}
+@keyframes sport-bounce {
+  0%, 40% { transform: scale(1); }
+  55% { transform: translateY(0.9rem) scale(1.18, 0.78); }
+  70% { transform: translateY(-0.2rem) scale(0.94, 1.08); }
+  85%, 100% { transform: scale(1); }
+}
+.sport-fx-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  border: 3px solid rgb(var(--c-gold));
+  opacity: 0;
+  animation: sport-ring 600ms ease-out forwards;
+}
+@keyframes sport-ring {
+  0% { transform: scale(0.9); opacity: 0.9; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+.sport-fx-spark {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  border-radius: 999px;
+  border: 2px solid rgb(var(--c-night));
+  background: rgb(var(--c-gold));
+  opacity: 0;
+  animation: sport-spark 560ms ease-out 420ms forwards;
+}
+.sport-fx-spark:nth-child(3n) { background: rgb(var(--c-turf)); }
+.sport-fx-spark:nth-child(3n + 1) { background: rgb(var(--c-ice)); }
+@keyframes sport-spark {
+  0% { transform: translateY(-3.4rem) rotate(var(--a)) translateX(0.6rem) scale(1); opacity: 1; }
+  100% { transform: translateY(-3.4rem) rotate(var(--a)) translateX(2.6rem) scale(0.2); opacity: 0; }
+}
+.sport-fx-call {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  white-space: nowrap;
+  border: 2px solid rgb(var(--c-night));
+  border-radius: 0.6rem;
+  padding: 0.15rem 0.55rem;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgb(var(--c-night));
+  background: rgb(var(--c-gold));
+  box-shadow: 0 3px 0 rgb(var(--c-night));
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-4deg) scale(0);
+  animation: sport-call 1300ms cubic-bezier(0.3, 1.6, 0.5, 1) 180ms forwards;
+}
+[data-fx-sport="mlb"] .sport-fx-call { background: rgb(var(--c-ice)); }
+[data-fx-sport="nba"] .sport-fx-call { background: rgb(var(--c-turf)); }
+@keyframes sport-call {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(0); }
+  22% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1.12); }
+  32%, 78% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -80%) rotate(-4deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport-tile[data-fx] { animation: none; }
+  .sport-fx-ball,
+  .sport-fx-ring,
+  .sport-fx-spark { display: none; }
+  .sport-fx-call { animation-name: sport-call-still; animation-timing-function: ease; }
+  @keyframes sport-call-still {
+    0%, 70% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg); }
+    100% { opacity: 0; transform: translate(-50%, -50%) rotate(-4deg); }
+  }
+}
+
 /* ── The landing page's background props ───────────────────────
    components/sports-backdrop.tsx: cartoon sports gear down both edges of
    the home page, behind every section (the layer is -z-10 inside an
