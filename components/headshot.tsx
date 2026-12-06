@@ -19,8 +19,9 @@
  * is not that URL shape passes through untouched.
  *
  * Baseball and basketball faces (lib/sport-headshots.generated.ts) come from
- * their leagues' own CDNs, which resize too: MLB's is Cloudinary as well
- * (a `w_` in the path; its photos are portrait, so the crop keeps the top),
+ * their leagues' own CDNs: MLB's is Cloudinary as well but only serves the
+ * widths mlb.com uses, so its URL goes out as built (w_213; its photos are
+ * portrait, so the crop keeps the top),
  * and ESPN's has a `combiner` that scales a 1040×760 master to the size asked.
  *
  * Lifted out of the dashboard so every page renders it the same way.
@@ -40,7 +41,10 @@ const ESPN_NBA = /^https:\/\/a\.espncdn\.com(\/i\/headshots\/nba\/players\/full\
 
 export function headshotSrc(url: string, renderedPx: number): string {
   const px = Math.min(480, Math.ceil((renderedPx * 2) / 48) * 48);
-  if (MLB_CDN.test(url)) return url.replace(/\/w_\d+,/, `/w_${px},`);
+  // MLB's CDN only serves the widths its own site asks for (an arbitrary
+  // w_96 fails, and every baseball face fell back to an initial), so its URL
+  // goes out as built: w_213, the size mlb.com itself requests, ~15 KB.
+  if (MLB_CDN.test(url)) return url;
   const espn = ESPN_NBA.exec(url);
   if (espn) {
     // Landscape master: ask for the width that makes its height `px`.
@@ -66,9 +70,12 @@ export default function Headshot({
   size?: number;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  // 0: the resized URL; 1: the URL as listed, if resizing broke it; 2: the initial.
+  const [attempt, setAttempt] = useState(0);
   const initial = name.trim().charAt(0).toUpperCase() || "?";
-  const show = Boolean(src) && !failed;
+  const resized = src ? headshotSrc(src, size) : null;
+  const url = attempt === 0 ? resized : attempt === 1 && resized !== src ? src : null;
+  const show = Boolean(url);
 
   return (
     <span
@@ -78,7 +85,8 @@ export default function Headshot({
       {show ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={headshotSrc(src!, size)}
+          key={url!}
+          src={url!}
           alt=""
           width={size}
           height={size}
@@ -86,7 +94,7 @@ export default function Headshot({
           decoding="async"
           referrerPolicy="no-referrer"
           className={`h-full w-full object-cover ${MLB_CDN.test(src!) ? "object-top" : ""}`}
-          onError={() => setFailed(true)}
+          onError={() => setAttempt((a) => (a === 0 && resized !== src ? 1 : 2))}
         />
       ) : (
         <span

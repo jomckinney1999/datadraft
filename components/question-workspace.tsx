@@ -29,6 +29,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   clearDraft,
   isSaved,
@@ -74,7 +75,7 @@ import AppNav from "@/components/app-nav";
 import { FaceCluster } from "@/components/face-cluster";
 import { featuredPlayers } from "@/lib/question-players";
 import { chartCredit, dataCredit, usesApp, usesMlb, usesNba, usesPlays, usesShop } from "@/lib/practice-schemas";
-import { sportInfo, sportOfTables } from "@/lib/sport";
+import { isSport, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
 import Coach, { celebrationFor } from "@/components/coach";
 import ExcelGrid from "@/components/excel-grid";
 import DifficultyChip from "@/components/difficulty-chip";
@@ -204,12 +205,14 @@ export default function QuestionWorkspace({
   question,
   tables,
   isQotd,
+  sportDailies = null,
   day,
   prevDay,
   nextId,
   prevId,
   position,
   total,
+  number,
   challenge = null,
   free = true,
   art,
@@ -220,6 +223,8 @@ export default function QuestionWorkspace({
   /** The question's tables and columns, worked out on the server. */
   tables: { table: string; columns: string[] }[];
   isQotd: boolean;
+  /** Today's SQL daily per sport, when this question is one of them. */
+  sportDailies?: Record<Sport, string> | null;
   /** A friend's daily result, from a /questions/<id>/vs/<n>-<tries> link. */
   challenge?: DailyResult | null;
   /** Solvable without the Season Pass (lib/pass-gates.ts). */
@@ -232,6 +237,8 @@ export default function QuestionWorkspace({
   /** 1-based index within this language's pool, for "3 of 29". */
   position: number;
   total: number;
+  /** Its place in the whole bank, shown before the title in the minimal look. */
+  number?: number;
 }) {
   const isSql = question.lang === "sql";
   const isExcel = question.lang === "excel";
@@ -245,6 +252,18 @@ export default function QuestionWorkspace({
   const [draftRestored, setDraftRestored] = useState(false);
   /** On the learner's saved-for-later list. */
   const [saved, setSaved] = useState(false);
+  // On today's daily, switching sport (the header's switcher) opens that
+  // sport's daily. Not on a friend's challenge link: they came for this one.
+  const router = useRouter();
+  useEffect(() => {
+    if (!sportDailies || challenge) return;
+    const on = (e: Event) => {
+      const next = (e as CustomEvent<Sport>).detail;
+      if (isSport(next) && sportDailies[next] !== question.id) router.push(`/questions/${sportDailies[next]}`);
+    };
+    window.addEventListener("datadraft:sport", on);
+    return () => window.removeEventListener("datadraft:sport", on);
+  }, [sportDailies, challenge, question.id, router]);
   /** The answer that was last graded right, from any visit. */
   const [mySolution, setMySolution] = useState<string | null>(null);
   const restoredRef = useRef(false);
@@ -534,7 +553,7 @@ export default function QuestionWorkspace({
   return (
     <>
       <AppNav back="/questions" backLabel="all questions" />
-      <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6">
+      <main data-min-page className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6">
         {challenge && (
           <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3">
             <span className="font-mono text-base tracking-[0.12em]" aria-hidden>
@@ -584,10 +603,10 @@ export default function QuestionWorkspace({
               <div className="p-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <DifficultyChip difficulty={question.difficulty} />
-                  <span className="rounded-full border border-ice/40 bg-ice/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ice">
+                  <span data-min-plain className="rounded-full border border-ice/40 bg-ice/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ice">
                     {LANG_LABEL[question.lang]}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
+                  <span data-deco className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
                     +{DIFFICULTY_XP[question.difficulty]} XP
                   </span>
                   <button
@@ -605,6 +624,7 @@ export default function QuestionWorkspace({
                   </button>
                 </div>
                 <h1 className="mt-2 font-display text-2xl font-bold text-ink">
+                  {number ? <span data-min-only>{number}. </span> : null}
                   {question.title}
                 </h1>
                 {/* The task first, said plainly and set big; the answer's
@@ -630,6 +650,7 @@ export default function QuestionWorkspace({
                   {question.tags.map((t) => (
                     <span
                       key={t}
+                      data-min-tag
                       className="rounded-md border border-panel-border px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-ink-muted"
                     >
                       {t}

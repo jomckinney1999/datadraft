@@ -394,7 +394,7 @@ const sportStars = await loadProjectTs(path.join(root, "lib/sport-headshots.gene
   const nbaIds = ids("public/practice/nba-2026.json", "nba_box_scores");
   const shot = fs.readFileSync(path.join(root, "components/headshot.tsx"), "utf8");
   for (const [sport, cast, known, re] of [
-    ["MLB", sportStars.MLB_STARS, mlbIds, /^https:\/\/img\.mlbstatic\.com\/mlb-photos\/image\/upload\/[^/]+\/w_\d+,/],
+    ["MLB", sportStars.MLB_STARS, mlbIds, /^https:\/\/img\.mlbstatic\.com\/mlb-photos\/image\/upload\/[^/]+\/w_213,q_auto:best\/v1\/people\/\d+\/headshot\/67\/current$/],
     ["NBA", sportStars.NBA_STARS, nbaIds, /^https:\/\/a\.espncdn\.com\/i\/headshots\/nba\/players\/full\/\d+\.png$/],
   ]) {
     if (cast.length < 12) problems.push(`${sport} cast has ${cast.length} players`);
