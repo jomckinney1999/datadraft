@@ -4931,3 +4931,69 @@ html[data-look="minimal"] nav[aria-label="Topics"]::-webkit-scrollbar {
 html[data-look="minimal"] nav[aria-label="Topics"] > button {
   flex: none;
 }
+
+/* ── Minimal look: the question page, LeetCode-plain (2026-12-05) ──
+   `data-min-page` is on the workspace's <main>. The title gets its bank
+   number, the task is body text instead of a lit card, the story follows as
+   plain text, and every small-caps mono label (Your code, Run, Submit, The
+   tables, Need a hint?) reads as ordinary sentence-case type. Code and the
+   table rows keep their monospace: only the uppercase labels change. */
+html[data-look="minimal"] [data-min-page] .uppercase,
+html[data-look="minimal"] [data-min-page] .btn-turf,
+html[data-look="minimal"] [data-min-page] .btn-gold,
+html[data-look="minimal"] [data-min-page] .label-broadcast {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Labels written in lowercase ("your code", "the tables") read as
+   sentences once the capitals come off. */
+html[data-look="minimal"] [data-min-page] p.uppercase::first-letter,
+html[data-look="minimal"] [data-min-page] p.label-broadcast::first-letter {
+  text-transform: uppercase;
+}
+html[data-look="minimal"] [data-min-page] h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+html[data-look="minimal"] [data-min-page] .task-card {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+  padding: 0;
+  margin-top: 0.75rem;
+}
+html[data-look="minimal"] [data-min-page] .task-card > div:first-child {
+  display: none;
+}
+html[data-look="minimal"] [data-min-page] .task-card > p {
+  margin-top: 0;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+html[data-look="minimal"] [data-min-page] .task-returns {
+  margin-top: 0.75rem;
+  border: 1px solid rgb(var(--c-panel-border));
+  border-radius: 0.5rem;
+  background: rgb(var(--c-night) / 0.4);
+}
+html[data-look="minimal"] [data-min-page] .task-returns > p:first-child {
+  color: rgb(var(--c-ink-muted));
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-look="minimal"] [data-min-page] .cutscene-bubble {
+  font-size: 14px;
+  color: rgb(var(--c-ink-soft));
+}
+html[data-look="minimal"] [data-min-page] [data-min-tag] {
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(var(--c-panel-hover));
+  padding: 0.2rem 0.6rem;
+  font-size: 12px;
+  color: rgb(var(--c-ink-soft));
+}
