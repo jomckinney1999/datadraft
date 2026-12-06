@@ -326,7 +326,30 @@ export type QuestionArt =
   | "road-warriors"
   | "standings"
   | "heat-check"
-  | "second-night";
+  | "second-night"
+  | "closer"
+  | "workhorse"
+  | "quality-start"
+  | "hit-for-the-cycle"
+  | "marathon"
+  | "pitch-clock"
+  | "shutout"
+  | "plate-discipline"
+  | "raw-power"
+  | "dog-days"
+  | "team-slugger"
+  | "rim-protector"
+  | "pickpocket"
+  | "dime-night"
+  | "shootout"
+  | "charity-stripe"
+  | "forty-burger"
+  | "true-shooting"
+  | "plus-minus"
+  | "ball-security"
+  | "sixth-man"
+  | "franchise-player"
+  | "hot-five";
 
 export type Question = {
   id: string;
