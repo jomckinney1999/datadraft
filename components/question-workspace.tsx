@@ -64,6 +64,7 @@ import type { Question } from "@/lib/questions";
 import { DIFFICULTY_XP, LANG_LABEL, LANG_WEIGHT } from "@/lib/question-meta";
 import { resultsMatch } from "@/lib/sql-grade";
 import { solveQuestion, loadProgress, setCallSign } from "@/lib/progress";
+import { loadSolveLog, logSolve, milestoneCrossed, solveStreak } from "@/lib/solve-log";
 import { SHORT_CREDIT } from "@/lib/data-source";
 import { playSfx } from "@/lib/sfx";
 import CodeEditor from "@/components/code-editor";
@@ -216,7 +217,13 @@ export default function QuestionWorkspace({
   challenge = null,
   free = true,
   art,
+  solveContext = null,
 }: {
+  /** The bank by difficulty and this question's topic, for the Accepted panel. */
+  solveContext?: {
+    bank: Record<"easy" | "medium" | "hard", string[]>;
+    topic: { id: string; name: string; ids: string[] } | null;
+  } | null;
   question: Question;
   /** The question's drawing, rendered on the server (lib/question-page.ts). */
   art: ReactNode;
@@ -278,6 +285,18 @@ export default function QuestionWorkspace({
   const [reward, setReward] = useState<{ xp: number; tickets: number } | null>(
     null,
   );
+  /** What this solve did to the totals, for the Accepted panel. */
+  const [accepted, setAccepted] = useState<{
+    first: boolean;
+    solved: number;
+    total: number;
+    diffSolved: number;
+    diffTotal: number;
+    topic: { id: string; name: string; done: number; total: number } | null;
+    streak: number;
+    streakUp: boolean;
+    milestone: number | null;
+  } | null>(null);
   // Graded submissions this visit, for the daily question's share line.
   const [tries, setTries] = useState(0);
   // The Season Pass gate (a no-op until the paywall is on): a Pass question
@@ -496,6 +515,9 @@ export default function QuestionWorkspace({
         setMySolution(code);
         clearDraft(question.id);
         const firstSolve = !alreadySolved;
+        const beforeSolved = new Set(loadProgress().solvedQuestions);
+        const streakBefore = solveStreak(loadSolveLog(), day);
+        const log = logSolve(question.id, day);
         solveQuestion(
           question.id,
           DIFFICULTY_XP[question.difficulty],
@@ -509,6 +531,26 @@ export default function QuestionWorkspace({
         });
         setAlreadySolved(true);
         const progress = loadProgress();
+        if (solveContext) {
+          const after = new Set(progress.solvedQuestions);
+          const all = [...solveContext.bank.easy, ...solveContext.bank.medium, ...solveContext.bank.hard];
+          const count = (ids: string[], set: Set<string>) => ids.filter((id) => set.has(id)).length;
+          const diffIds = solveContext.bank[question.difficulty];
+          const streakNow = solveStreak(log, day);
+          setAccepted({
+            first: firstSolve,
+            solved: count(all, after),
+            total: all.length,
+            diffSolved: count(diffIds, after),
+            diffTotal: diffIds.length,
+            topic: solveContext.topic
+              ? { id: solveContext.topic.id, name: solveContext.topic.name, done: count(solveContext.topic.ids, after), total: solveContext.topic.ids.length }
+              : null,
+            streak: streakNow.current,
+            streakUp: streakNow.current > streakBefore.current || (!streakBefore.today && streakNow.today),
+            milestone: firstSolve ? milestoneCrossed(count(all, beforeSolved), count(all, after)) : null,
+          });
+        }
         const promoted = consumeRankUp(progress);
         if (promoted) {
           setRankUp(promoted);
@@ -886,10 +928,46 @@ export default function QuestionWorkspace({
                       size={54}
                       className="hidden shrink-0 sm:block"
                     />
-                    <div className="min-w-0">
-                      <p className="font-display text-lg font-bold text-turf">
-                        Correct.
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-2.5 font-display text-lg font-bold text-turf">
+                        <span aria-hidden className="accepted-check">
+                          ✓
+                          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+                            <i key={a} style={{ ["--a" as string]: `${a}deg` }} />
+                          ))}
+                        </span>
+                        <span className="accepted-word">Accepted</span>
                       </p>
+                      {accepted && (
+                        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="What this solve counted towards">
+                          <AcceptedStat label="Solved" value={`${accepted.solved}`} of={accepted.total} bump={accepted.first} />
+                          <AcceptedStat
+                            label={question.difficulty[0].toUpperCase() + question.difficulty.slice(1)}
+                            value={`${accepted.diffSolved}`}
+                            of={accepted.diffTotal}
+                            bump={accepted.first}
+                          />
+                          {accepted.topic ? (
+                            <AcceptedStat
+                              label={accepted.topic.name}
+                              value={`${accepted.topic.done}`}
+                              of={accepted.topic.total}
+                              bump={accepted.first}
+                              href={`/questions?topic=${accepted.topic.id}`}
+                            />
+                          ) : (
+                            <span />
+                          )}
+                          <AcceptedStat label="Day streak" value={`🔥 ${accepted.streak}`} bump={accepted.streakUp} />
+                        </div>
+                      )}
+                      {accepted?.milestone && (
+                        <p className="mt-3 rounded-xl border border-gold/50 bg-gold/10 px-3 py-2 font-display text-sm font-bold text-gold">
+                          {accepted.milestone === 1
+                            ? "Your first one. Welcome to the bank."
+                            : `${accepted.milestone} questions solved. That's a milestone.`}
+                        </p>
+                      )}
                       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
                         {question.explain}
                       </p>
@@ -1118,5 +1196,26 @@ ${SITE_URL}/questions/${question.id}/vs/${encodeDailyResult(dailyNumber(day), tr
       </main>
       {moments.node}
     </>
+  );
+}
+
+/** One number on the Accepted panel, with the bank total under it. */
+function AcceptedStat({ label, value, of, bump, href }: { label: string; value: string; of?: number; bump: boolean; href?: string }) {
+  const body = (
+    <>
+      <span className="block truncate font-mono text-[10px] uppercase tracking-wider text-ink-muted">{label}</span>
+      <span className="mt-0.5 block font-display text-lg font-bold leading-tight text-ink">
+        <span className={bump ? "accepted-bump" : undefined}>{value}</span>
+        {of !== undefined && <span className="ml-0.5 text-[12px] font-normal text-ink-muted">/{of}</span>}
+      </span>
+    </>
+  );
+  const cls = "rounded-lg border border-turf/25 bg-night/40 px-2.5 py-2";
+  return href ? (
+    <Link href={href} className={`${cls} transition-colors hover:border-turf/60`} title={`More ${label} questions`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }
