@@ -198,6 +198,24 @@ export function personaSnapshot(id: PersonaId, x: PersonaInputs): Snapshot {
   };
   const pick = (f: (q: PersonaInputs["questions"][number]) => boolean, n: number) =>
     x.questions.filter(f).slice(0, n).map((q) => q.id);
+  /**
+   * The solve calendar (lib/solve-log.ts) to match: a run of `run` days in a
+   * row ending on `end`, then the rest scattered over the weeks before it,
+   * every few days. Deterministic, so a persona always looks the same.
+   */
+  const calendar = (ids: string[], end: string, run: number) => {
+    const log: Record<string, string[]> = {};
+    const day = (back: number) => {
+      const d = new Date(`${end}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() - back);
+      return d.toISOString().slice(0, 10);
+    };
+    ids.forEach((qid, i) => {
+      const back = i < run * 2 ? i % run : run + 1 + ((i * 3) % 120);
+      (log[day(back)] ??= []).push(qid);
+    });
+    extra["sqlsports.solvelog.v1"] = JSON.stringify(log);
+  };
   const seen = () => {
     extra["sqlsports.welcome.v1"] = x.today;
   };
@@ -211,6 +229,7 @@ export function personaSnapshot(id: PersonaId, x: PersonaInputs): Snapshot {
       const sf = x.lessons["sql-fundamentals"] ?? [];
       lessons(sf.slice(0, Math.ceil(sf.length / 3)));
       solve(pick((q) => q.lang === "sql" && q.sport === "nfl" && q.difficulty === "easy", 25));
+      calendar(p.solvedQuestions, x.leagueYesterday, 6);
       p.streak = 6;
       p.lastActiveDay = x.yesterday;
       p.daysActive = 11;
@@ -234,6 +253,7 @@ export function personaSnapshot(id: PersonaId, x: PersonaInputs): Snapshot {
       const medium = pick((q) => q.lang === "sql" && q.sport === "nfl" && q.difficulty === "medium", 35);
       const hard = pick((q) => q.lang === "sql" && q.sport === "nfl" && q.difficulty === "hard", 15);
       solve([...easy, ...medium, ...hard]);
+      calendar(p.solvedQuestions, x.leagueToday, 21);
       p.streak = 21;
       p.lastActiveDay = x.today;
       p.daysActive = 34;
@@ -255,6 +275,7 @@ export function personaSnapshot(id: PersonaId, x: PersonaInputs): Snapshot {
     case "baseball": {
       p.username = "Baseball Fan";
       solve(pick((q) => q.sport === "mlb", 5));
+      calendar(p.solvedQuestions, x.leagueToday, 2);
       p.streak = 2;
       p.lastActiveDay = x.today;
       p.daysActive = 2;

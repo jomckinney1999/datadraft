@@ -1026,6 +1026,28 @@ let doctorChecked = 0;
       if (count[t.id] < tp.MIN_PER_TOPIC) problems.push(`Topic "${t.name}" has ${count[t.id]} questions; it needs ${tp.MIN_PER_TOPIC}`);
     }
   }
+  // The solve calendar's streak: alive through yesterday, broken by a gap,
+  // best counted across the whole log.
+  {
+    const sl = await loadProjectTs(path.join(root, "lib/solve-log.ts"), root);
+    const log = { "2026-12-01": ["a"], "2026-12-02": ["b"], "2026-12-03": ["c"], "2026-12-05": ["d"], "2026-12-06": ["e", "f"] };
+    const cases = [
+      ["2026-12-06", 2, 3, true],
+      ["2026-12-07", 2, 3, false],
+      ["2026-12-08", 0, 3, false],
+    ];
+    for (const [today, current, best, done] of cases) {
+      const s = sl.solveStreak(log, today);
+      if (s.current !== current || s.best !== best || s.today !== done) {
+        problems.push(`Solve streak on ${today}: got ${JSON.stringify(s)}, want current ${current}, best ${best}, today ${done}`);
+      }
+    }
+    const weeks = sl.calendarWeeks(log, "2026-12-06", 26);
+    if (weeks.length !== 26 || weeks.some((w) => w.length !== 7) || weeks.at(-1)[0]?.day !== "2026-12-06") {
+      problems.push("Solve calendar: 26 Sunday-first weeks should end on the week holding today");
+    }
+    if (sl.milestoneCrossed(9, 10) !== 10 || sl.milestoneCrossed(10, 11) !== null) problems.push("Solve milestones: 10 should be crossed once");
+  }
   const doc = await loadProjectTs(path.join(root, "lib/query-doctor.ts"), root);
   const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
   const schemaOf = (q) => qs.schemaFor(q).map((t) => ({ name: t.table, columns: t.columns }));
