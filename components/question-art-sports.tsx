@@ -581,6 +581,393 @@ function SecondNight() {
   );
 }
 
+// ── Batch 2 (2026-12-06) ─────────────────────────────────────────
+
+/** Closer — a "CLOSED" sign hung on a nail, a baseball swinging on it. */
+function Closer() {
+  return (
+    <g>
+      <circle cx="100" cy="24" r="3" fill={c("ink-soft")} stroke={N} strokeWidth="1.4" />
+      <path d="M100 24 L62 58 M100 24 L138 58" stroke={N} strokeWidth="2" fill="none" />
+      <rect x="44" y="56" width="112" height="44" rx="6" fill={c("gold")} stroke={N} strokeWidth="2.2" />
+      <Label x={100} y={85} text="CLOSED" size={19} />
+      <Shadow y={134} rx={34} />
+      <Baseball x={100} y={118} r={12} />
+      <Sparkle x={168} y={40} r={5} />
+    </g>
+  );
+}
+
+/** Workhorse — a horseshoe with a baseball resting in it. */
+function Workhorse() {
+  return (
+    <g>
+      <Shadow y={134} rx={44} />
+      <path
+        d="M58 126 L58 72 Q58 28 100 28 Q142 28 142 72 L142 126 L120 126 L120 74 Q120 50 100 50 Q80 50 80 74 L80 126 Z"
+        fill={c("ink-soft")}
+        stroke={N}
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      {[[69, 104], [69, 82], [74, 58], [131, 104], [131, 82], [126, 58], [100, 39]].map(([x, y], i) => (
+        <rect key={i} x={x - 2.5} y={y - 3} width="5" height="6" rx="1" fill={N} />
+      ))}
+      <Baseball x={100} y={98} r={15} />
+      <path d="M22 70 H44 M18 84 H42" stroke={c("ice", 0.7)} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Quality Start — a prize rosette stamped QS, ribbons hanging. */
+function QualityStart() {
+  return (
+    <g>
+      <path d="M86 84 L74 132 L88 124 L96 136 L100 90 Z" fill={c("ice")} stroke={N} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M114 84 L126 132 L112 124 L104 136 L100 90 Z" fill={c("ice")} stroke={N} strokeWidth="2" strokeLinejoin="round" />
+      <path d={starPath(100, 62, 14, 40, 33, 0)} fill={c("gold")} stroke={N} strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="100" cy="62" r="26" fill={c("gold-dim")} stroke={N} strokeWidth="2" />
+      <Label x={100} y={70} text="QS" size={22} />
+      <Baseball x={160} y={110} r={11} />
+      <Sparkle x={40} y={40} r={5} />
+    </g>
+  );
+}
+
+/** Hit for the Cycle — a bicycle riding on two baseball wheels. */
+function HitForTheCycle() {
+  return (
+    <g>
+      <Shadow y={134} rx={70} />
+      <path d="M56 106 L86 70 L132 70 L144 106 M86 70 L100 106 L132 70 M100 106 L56 106" fill="none" stroke={c("turf")} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M56 106 L86 70 L132 70 L144 106 M86 70 L100 106 L132 70 M100 106 L56 106" fill="none" stroke={N} strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M80 62 H96" stroke={N} strokeWidth="5" strokeLinecap="round" />
+      <path d="M128 70 L124 52 L136 50" fill="none" stroke={N} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <Baseball x={56} y={106} r={22} />
+      <Baseball x={144} y={106} r={22} />
+      <path d="M14 96 H28 M10 110 H26" stroke={c("ice", 0.7)} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Marathon — a clock run long past its hours, a finish tape across it. */
+function Marathon() {
+  const ticks = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6);
+  return (
+    <g>
+      <Shadow y={136} rx={46} />
+      <circle cx="100" cy="72" r="48" fill={c("ink")} stroke={N} strokeWidth="2.4" />
+      {ticks.map((a, i) => (
+        <path key={i} d={`M${r1(100 + 40 * Math.sin(a))} ${r1(72 - 40 * Math.cos(a))} L${r1(100 + 46 * Math.sin(a))} ${r1(72 - 46 * Math.cos(a))}`} stroke={N} strokeWidth="2" />
+      ))}
+      <path d="M100 72 L100 34 M100 72 L134 82" stroke={N} strokeWidth="4" strokeLinecap="round" />
+      <circle cx="100" cy="72" r="4" fill={c("gold")} stroke={N} strokeWidth="1.5" />
+      <path d="M14 112 Q100 96 186 112" fill="none" stroke={c("gold")} strokeWidth="7" strokeLinecap="round" />
+      <path d="M14 112 Q100 96 186 112" fill="none" stroke={N} strokeWidth="1.2" strokeDasharray="8 6" />
+      <Baseball x={164} y={34} r={11} />
+    </g>
+  );
+}
+
+/** Pitch Clock — a stopwatch with a baseball for its face. */
+function PitchClock() {
+  return (
+    <g>
+      <Shadow y={136} rx={42} />
+      <rect x="92" y="14" width="16" height="12" rx="2" fill={c("ink-soft")} stroke={N} strokeWidth="2" />
+      <path d="M134 34 L144 24" stroke={N} strokeWidth="5" strokeLinecap="round" />
+      <circle cx="100" cy="78" r="50" fill={c("ice")} stroke={N} strokeWidth="2.4" />
+      <Baseball x={100} y={78} r={38} />
+      <path d="M100 78 L100 50" stroke={c("gold")} strokeWidth="5" strokeLinecap="round" />
+      <path d="M100 78 L100 50" stroke={N} strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="100" cy="78" r="4" fill={N} />
+    </g>
+  );
+}
+
+/** Shutout — a scoreboard zero locked shut with a padlock. */
+function Shutout() {
+  return (
+    <g>
+      <rect x="40" y="22" width="120" height="96" rx="8" fill={c("panel")} stroke={N} strokeWidth="2.2" />
+      <text x="100" y="98" textAnchor="middle" fontSize="80" fontWeight="900" fill={c("gold")} stroke={N} strokeWidth="2.5" fontFamily={SANS}>
+        0
+      </text>
+      <path d="M134 98 V86 Q134 72 148 72 Q162 72 162 86 V98" fill="none" stroke={N} strokeWidth="5" />
+      <path d="M134 98 V86 Q134 72 148 72 Q162 72 162 86 V98" fill="none" stroke={c("ink-soft")} strokeWidth="2.5" />
+      <rect x="126" y="96" width="44" height="34" rx="5" fill={c("ice")} stroke={N} strokeWidth="2.2" />
+      <circle cx="148" cy="110" r="4" fill={N} />
+      <path d="M148 112 V120" stroke={N} strokeWidth="3" strokeLinecap="round" />
+      <Baseball x={44} y={124} r={11} />
+    </g>
+  );
+}
+
+/** Plate Discipline — an eye watching a pitch sail outside the strike zone. */
+function PlateDiscipline() {
+  return (
+    <g>
+      <rect x="70" y="30" width="60" height="76" fill="none" stroke={c("ink", 0.85)} strokeWidth="2.5" strokeDasharray="6 5" />
+      <path d="M100 30 V106 M70 55 H130 M70 80 H130" stroke={c("ink", 0.35)} strokeWidth="1.2" />
+      <Baseball x={156} y={44} r={13} />
+      <path d="M142 54 L132 62" stroke={c("ice", 0.7)} strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M18 112 Q42 92 66 112 Q42 132 18 112 Z" fill={c("ink")} stroke={N} strokeWidth="2.2" />
+      <circle cx="42" cy="112" r="9" fill={c("ice")} stroke={N} strokeWidth="1.8" />
+      <circle cx="44" cy="110" r="4" fill={N} />
+      <path d="M78 128 H122 V136 L100 146 L78 136 Z" fill={c("ink")} stroke={N} strokeWidth="2" />
+    </g>
+  );
+}
+
+/** Raw Power — a lightning bolt striking a baseball. */
+function RawPower() {
+  return (
+    <g>
+      <Shadow y={136} rx={36} />
+      <path d={starPath(104, 98, 10, 36, 22, 0)} fill={c("gold", 0.35)} />
+      <path d="M92 10 L64 64 L90 64 L74 104 L124 44 L98 44 L118 10 Z" fill={c("gold")} stroke={N} strokeWidth="2.2" strokeLinejoin="round" />
+      <Baseball x={104} y={104} r={20} />
+      <Sparkle x={150} y={70} r={7} fill={c("ice")} />
+      <Sparkle x={52} y={118} r={5} />
+    </g>
+  );
+}
+
+/** Dog Days — a dog in sunglasses under a blazing summer sun. */
+function DogDays() {
+  return (
+    <g>
+      <circle cx="158" cy="36" r="18" fill={c("gold")} stroke={N} strokeWidth="2" />
+      {Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).map((a, i) => (
+        <path key={i} d={`M${r1(158 + 24 * Math.cos(a))} ${r1(36 + 24 * Math.sin(a))} L${r1(158 + 32 * Math.cos(a))} ${r1(36 + 32 * Math.sin(a))}`} stroke={c("gold")} strokeWidth="3" strokeLinecap="round" />
+      ))}
+      <Shadow x={84} y={136} rx={44} />
+      <path d="M50 62 Q36 66 38 100 Q50 104 58 86 Z" fill={c("gold-dim")} stroke={N} strokeWidth="2" />
+      <path d="M118 62 Q132 66 130 100 Q118 104 110 86 Z" fill={c("gold-dim")} stroke={N} strokeWidth="2" />
+      <ellipse cx="84" cy="88" rx="36" ry="40" fill={c("ink")} stroke={N} strokeWidth="2.2" />
+      <ellipse cx="84" cy="110" rx="18" ry="13" fill={c("ink-soft")} stroke={N} strokeWidth="1.8" />
+      <ellipse cx="84" cy="102" rx="7" ry="5" fill={N} />
+      <path d="M78 118 Q84 124 90 118" fill="none" stroke={N} strokeWidth="2" strokeLinecap="round" />
+      <path d="M86 122 Q88 132 82 132 Q78 130 82 122 Z" fill={c("ice")} stroke={N} strokeWidth="1.4" />
+      <rect x="56" y="74" width="24" height="14" rx="5" fill={N} />
+      <rect x="88" y="74" width="24" height="14" rx="5" fill={N} />
+      <path d="M80 80 H88" stroke={N} strokeWidth="3" />
+      <Baseball x={150} y={116} r={12} />
+    </g>
+  );
+}
+
+/** Team Slugger — one bat standing on top of a club pennant. */
+function TeamSlugger() {
+  return (
+    <g>
+      <Shadow y={136} rx={60} />
+      <path d="M28 40 L28 132" stroke={N} strokeWidth="4" strokeLinecap="round" />
+      <path d="M30 42 L172 70 L30 98 Z" fill={c("turf")} stroke={N} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M30 56 L120 70 L30 84" fill="none" stroke={c("ink", 0.6)} strokeWidth="2" />
+      <Bat x={92} y={128} deg={-72} len={84} />
+      <path d={starPath(146, 34, 5, 13, 6, -90)} fill={c("gold")} stroke={N} strokeWidth="1.8" strokeLinejoin="round" />
+      <Baseball x={160} y={116} r={11} />
+    </g>
+  );
+}
+
+/** Rim Protector — a shield standing guard in front of the hoop. */
+function RimProtector() {
+  return (
+    <g>
+      <Hoop x={100} y={50} s={1.1} />
+      <path d="M46 70 H96 V96 Q96 124 71 134 Q46 124 46 96 Z" fill={c("ice")} stroke={N} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M71 78 V126 M52 98 H90" stroke={c("ink", 0.7)} strokeWidth="2.5" />
+      <Basketball x={144} y={104} r={15} />
+      <path d="M128 92 L112 78" stroke={c("gold", 0.8)} strokeWidth="3" strokeLinecap="round" />
+      <path d="M120 98 L104 90" stroke={c("gold", 0.6)} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Pickpocket — a basketball being slipped out of a jeans back pocket. */
+function Pickpocket() {
+  return (
+    <g>
+      <rect x="20" y="20" width="160" height="116" rx="6" fill={c("ice", 0.55)} stroke={N} strokeWidth="2" />
+      <path d="M52 62 H148 V112 L100 134 L52 112 Z" fill={c("ice")} stroke={N} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M58 68 H142 V108 L100 127 L58 108 Z" fill="none" stroke={c("gold")} strokeWidth="1.8" strokeDasharray="4 3" />
+      <path d="M68 86 L100 98 L132 86" fill="none" stroke={c("gold")} strokeWidth="1.8" strokeDasharray="4 3" />
+      {[[56, 66], [144, 66]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="3" fill={c("gold-dim")} stroke={N} strokeWidth="1" />
+      ))}
+      <Basketball x={100} y={54} r={22} />
+      <path d="M148 46 Q164 30 156 14" fill="none" stroke={c("gold")} strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M150 20 L156 12 L162 21" fill="none" stroke={c("gold")} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/** Dime Night — a dime under the moon, a basketball spinning beside it. */
+function DimeNight() {
+  return (
+    <g>
+      <path d="M34 22 A16 16 0 1 0 50 42 A12 12 0 1 1 34 22 Z" fill={c("gold")} stroke={N} strokeWidth="1.8" />
+      <Sparkle x={70} y={24} r={4} />
+      <Sparkle x={168} y={30} r={5} />
+      <Shadow x={86} y={136} rx={40} />
+      <circle cx="86" cy="86" r="40" fill={c("ink-soft")} stroke={N} strokeWidth="2.4" />
+      <circle cx="86" cy="86" r="31" fill="none" stroke={N} strokeWidth="1.5" strokeDasharray="2 4" />
+      <Label x={86} y={96} text="10¢" size={26} />
+      <Basketball x={150} y={102} r={18} />
+    </g>
+  );
+}
+
+/** Shootout — two hoops facing off, a ball flying at each. */
+function Shootout() {
+  return (
+    <g>
+      <g transform="rotate(-90 34 70)">
+        <Hoop x={34} y={70} s={0.8} />
+      </g>
+      <g transform="rotate(90 166 70)">
+        <Hoop x={166} y={70} s={0.8} />
+      </g>
+      <path d="M100 100 Q76 40 56 66" fill="none" stroke={c("ice", 0.7)} strokeWidth="2.5" strokeDasharray="5 5" />
+      <path d="M100 100 Q124 40 144 66" fill="none" stroke={c("gold", 0.8)} strokeWidth="2.5" strokeDasharray="5 5" />
+      <Basketball x={62} y={58} r={12} />
+      <Basketball x={138} y={58} r={12} />
+      <Flame x={100} y={134} s={0.6} outer={c("gold")} inner={c("ink")} />
+    </g>
+  );
+}
+
+/** Charity Stripe — a ball wrapped like a gift, sitting on the line. */
+function CharityStripe() {
+  return (
+    <g>
+      <path d="M10 120 H190" stroke={c("ink")} strokeWidth="8" />
+      <path d="M10 120 H190" stroke={N} strokeWidth="1.2" />
+      <Basketball x={100} y={82} r={34} />
+      <path d="M100 48 V116 M66 82 H134" stroke={c("ice")} strokeWidth="7" />
+      <path d="M100 48 V116 M66 82 H134" stroke={N} strokeWidth="1" />
+      <path d="M100 48 Q82 28 78 42 Q76 52 100 48 Q118 28 122 42 Q124 52 100 48 Z" fill={c("ice")} stroke={N} strokeWidth="1.8" />
+      <path d={starPath(160, 40, 5, 10, 4, -90)} fill={c("gold")} stroke={N} strokeWidth="1.4" />
+    </g>
+  );
+}
+
+/** Forty Burger — a burger with a 40 flag stuck in its bun. */
+function FortyBurger() {
+  return (
+    <g>
+      <Shadow y={134} rx={54} />
+      <path d="M52 114 H148 Q148 128 132 128 H68 Q52 128 52 114 Z" fill={c("gold-dim")} stroke={N} strokeWidth="2" />
+      <rect x="48" y="98" width="104" height="16" rx="8" fill={N} stroke={c("ink-muted", 0.7)} strokeWidth="1.8" />
+      <path d="M50 96 H150 L146 102 H130 L124 110 L118 102 H90 L84 109 L78 102 H54 Z" fill={c("gold")} stroke={N} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M46 94 Q54 86 62 94 T78 94 T94 94 T110 94 T126 94 T142 94 T156 94 L152 99 H50 Z" fill={c("turf")} stroke={N} strokeWidth="1.6" />
+      <path d="M50 92 Q50 52 100 52 Q150 52 150 92 Z" fill={c("gold-dim")} stroke={N} strokeWidth="2.2" />
+      <path d="M100 52 V14" stroke={N} strokeWidth="2.5" />
+      <path d="M100 14 H134 L128 24 L134 34 H100 Z" fill={c("ice")} stroke={N} strokeWidth="2" strokeLinejoin="round" />
+      <Label x={115} y={29} text="40" size={12} />
+      <Basketball x={164} y={60} r={12} />
+    </g>
+  );
+}
+
+/** True Shooting — a basketball dead centre of a target. */
+function TrueShooting() {
+  return (
+    <g>
+      <Shadow y={136} rx={46} />
+      {[52, 40, 28].map((r, i) => (
+        <circle key={r} cx="100" cy="76" r={r} fill={c(["ink", "ice", "ink"][i])} stroke={N} strokeWidth="2.2" />
+      ))}
+      <Basketball x={100} y={76} r={17} />
+      <path d="M170 22 L120 60" stroke={N} strokeWidth="3" strokeLinecap="round" />
+      <path d="M170 22 L176 12 M170 22 L180 24" stroke={c("gold")} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Plus-Minus — a big plus and a smaller minus on a scale's two pans. */
+function PlusMinus() {
+  return (
+    <g>
+      <Shadow y={136} rx={50} />
+      <path d="M100 30 V124 M80 124 H120" stroke={N} strokeWidth="4" strokeLinecap="round" />
+      <path d="M40 56 L160 40" stroke={N} strokeWidth="4" strokeLinecap="round" />
+      <path d="M40 56 L28 84 M40 56 L56 84 M160 40 L144 68 M160 40 L176 68" stroke={N} strokeWidth="1.6" />
+      <path d="M24 84 H60 Q56 96 42 96 Q28 96 24 84 Z" fill={c("turf")} stroke={N} strokeWidth="2" />
+      <path d="M140 68 H180 Q176 80 160 80 Q144 80 140 68 Z" fill={c("ink-soft")} stroke={N} strokeWidth="2" />
+      <path d="M42 66 V82 M34 74 H50" stroke={c("gold")} strokeWidth="5" strokeLinecap="round" />
+      <path d="M152 60 H168" stroke={c("ice")} strokeWidth="5" strokeLinecap="round" />
+      <Basketball x={100} y={26} r={12} />
+    </g>
+  );
+}
+
+/** Ball Security — a basketball with a padlock through it. */
+function BallSecurity() {
+  return (
+    <g>
+      <Shadow y={136} rx={44} />
+      <Basketball x={86} y={74} r={42} />
+      <path d="M124 98 V82 Q124 66 140 66 Q156 66 156 82 V98" fill="none" stroke={N} strokeWidth="6" />
+      <path d="M124 98 V82 Q124 66 140 66 Q156 66 156 82 V98" fill="none" stroke={c("ink-soft")} strokeWidth="3" />
+      <rect x="116" y="96" width="48" height="36" rx="5" fill={c("turf")} stroke={N} strokeWidth="2.2" />
+      <circle cx="140" cy="110" r="4" fill={N} />
+      <path d="M140 112 V122" stroke={N} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Sixth Man — the bench, five seats empty and a lit ball waiting in the sixth. */
+function SixthMan() {
+  return (
+    <g>
+      <Shadow y={134} rx={80} />
+      <rect x="16" y="94" width="168" height="12" rx="3" fill={c("gold-dim")} stroke={N} strokeWidth="2" />
+      <path d="M26 106 V128 M174 106 V128 M100 106 V128" stroke={N} strokeWidth="4" strokeLinecap="round" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={22 + i * 26} y="82" width="20" height="10" rx="2" fill={c("ink-soft", 0.6)} stroke={N} strokeWidth="1.2" />
+      ))}
+      <circle cx="162" cy="76" r="26" fill={c("gold", 0.25)} />
+      <Basketball x={162} y={76} r={16} />
+      <rect x="138" y="22" width="48" height="24" rx="5" fill={c("ice")} stroke={N} strokeWidth="2" />
+      <Label x={162} y={39} text="6th" size={14} />
+    </g>
+  );
+}
+
+/** Franchise Player — the key to the city, its bow a basketball. */
+function FranchisePlayer() {
+  return (
+    <g>
+      <Shadow y={134} rx={60} />
+      <g transform="rotate(-20 100 76)">
+        <rect x="70" y="70" width="104" height="14" rx="4" fill={c("gold")} stroke={N} strokeWidth="2.2" />
+        <path d="M146 84 V100 H156 V84 M162 84 V96 H172 V84" fill={c("gold")} stroke={N} strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="54" cy="77" r="30" fill={c("gold")} stroke={N} strokeWidth="2.4" />
+        <Basketball x={54} y={77} r={20} />
+      </g>
+      <Sparkle x={150} y={28} r={7} />
+      <Sparkle x={30} y={124} r={5} fill={c("ice")} />
+    </g>
+  );
+}
+
+/** Hot Five — five flames in a row, the middle one tallest. */
+function HotFive() {
+  const flames: [number, number][] = [[28, 0.7], [64, 0.85], [100, 1.05], [136, 0.85], [172, 0.7]];
+  return (
+    <g>
+      <Shadow y={134} rx={84} />
+      {flames.map(([x, s]) => (
+        <Flame key={x} x={x} y={126} s={s} outer={c("gold")} inner={c("ink")} />
+      ))}
+      <Basketball x={100} y={30} r={14} />
+    </g>
+  );
+}
+
 // ── Registry ─────────────────────────────────────────────────────
 
 export const SPORT_SCENES = {
@@ -614,6 +1001,29 @@ export const SPORT_SCENES = {
   standings: Standings,
   "heat-check": HeatCheck,
   "second-night": SecondNight,
+  closer: Closer,
+  workhorse: Workhorse,
+  "quality-start": QualityStart,
+  "hit-for-the-cycle": HitForTheCycle,
+  marathon: Marathon,
+  "pitch-clock": PitchClock,
+  shutout: Shutout,
+  "plate-discipline": PlateDiscipline,
+  "raw-power": RawPower,
+  "dog-days": DogDays,
+  "team-slugger": TeamSlugger,
+  "rim-protector": RimProtector,
+  pickpocket: Pickpocket,
+  "dime-night": DimeNight,
+  shootout: Shootout,
+  "charity-stripe": CharityStripe,
+  "forty-burger": FortyBurger,
+  "true-shooting": TrueShooting,
+  "plus-minus": PlusMinus,
+  "ball-security": BallSecurity,
+  "sixth-man": SixthMan,
+  "franchise-player": FranchisePlayer,
+  "hot-five": HotFive,
 } as const;
 
 export type SportArt = keyof typeof SPORT_SCENES;
@@ -649,4 +1059,27 @@ export const SPORT_ART_TONE: Record<SportArt, Tone> = {
   standings: "gold",
   "heat-check": "gold",
   "second-night": "ice",
+  closer: "gold",
+  workhorse: "ice",
+  "quality-start": "gold",
+  "hit-for-the-cycle": "turf",
+  marathon: "ice",
+  "pitch-clock": "ice",
+  shutout: "gold",
+  "plate-discipline": "turf",
+  "raw-power": "gold",
+  "dog-days": "gold",
+  "team-slugger": "turf",
+  "rim-protector": "ice",
+  pickpocket: "turf",
+  "dime-night": "ice",
+  shootout: "gold",
+  "charity-stripe": "turf",
+  "forty-burger": "gold",
+  "true-shooting": "ice",
+  "plus-minus": "turf",
+  "ball-security": "turf",
+  "sixth-man": "ice",
+  "franchise-player": "gold",
+  "hot-five": "gold",
 };
