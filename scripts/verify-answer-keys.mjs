@@ -1011,6 +1011,21 @@ let doctorChecked = 0;
     const n = ip.questionsFor(p).length;
     if (n < ip.MIN_PER_PATTERN) problems.push(`Interview pattern "${p.name}" has ${n} SQL questions; it needs ${ip.MIN_PER_PATTERN}`);
   }
+  // Topics (the bank's LeetCode-style row) are worked out from tags and keys:
+  // every question lands in at least one, and every topic is worth a click.
+  {
+    const tp = await loadProjectTs(path.join(root, "lib/topics.ts"), root);
+    const qsT = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
+    const count = Object.fromEntries(tp.TOPICS.map((t) => [t.id, 0]));
+    for (const q of qsT.QUESTIONS) {
+      const ts = tp.topicsOf(q);
+      if (!ts.length) problems.push(`Question ${q.id} falls in no topic (lib/topics.ts): tag it, or widen a topic's rule`);
+      for (const id of ts) count[id]++;
+    }
+    for (const t of tp.TOPICS) {
+      if (count[t.id] < tp.MIN_PER_TOPIC) problems.push(`Topic "${t.name}" has ${count[t.id]} questions; it needs ${tp.MIN_PER_TOPIC}`);
+    }
+  }
   const doc = await loadProjectTs(path.join(root, "lib/query-doctor.ts"), root);
   const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
   const schemaOf = (q) => qs.schemaFor(q).map((t) => ({ name: t.table, columns: t.columns }));

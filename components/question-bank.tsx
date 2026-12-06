@@ -23,6 +23,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { draftIds, savedIds } from "@/lib/workbench";
 import LookToggle from "@/components/look-toggle";
+import { TOPICS, isTopic, type TopicId } from "@/lib/topics";
 import type { Question, QuestionArt as QuestionArtId } from "@/lib/questions";
 // The list arrives as props from the server (app/questions/page.tsx): the
 // bank itself carries every answer key, setup prelude, hint and explanation,
@@ -130,6 +131,8 @@ function MinDaily({ q, n, done }: { q: Pick<Question, "id" | "title" | "difficul
 /** What the list shows for one question: no key, prelude or hints. */
 export type BankItem = Pick<Question, "id" | "title" | "lang" | "difficulty" | "tags" | "tables" | "prompt" | "ask"> & {
   art: QuestionArtId;
+  /** LeetCode-style topics, worked out on the server (lib/topics.ts). */
+  topics: TopicId[];
 };
 
 /** An interview pattern and the questions in it, worked out on the server. */
@@ -146,6 +149,7 @@ export default function QuestionBank({
   initialPattern = null,
   initialData = null,
   initialLang = null,
+  initialTopic = null,
 }: {
   day: string;
   list: BankItem[];
@@ -164,6 +168,8 @@ export default function QuestionBank({
   initialData?: string | null;
   /** ?lang=python, from the pandas guide: opens on that language and remembers it. */
   initialLang?: string | null;
+  /** `/questions?topic=joins`: a topic across every language. */
+  initialTopic?: string | null;
 }) {
   const seedPattern =
     initialPattern && patterns.some((p) => p.id === initialPattern) ? initialPattern : null;
@@ -207,6 +213,17 @@ export default function QuestionBank({
   }, []);
   /** An interview pattern to narrow the list to (SQL only). */
   const [pattern, setPattern] = useState<string | null>(seedPattern);
+  /** A topic, across languages (LeetCode's Array / Hash Table row). */
+  const [topic, setTopic] = useState<TopicId | null>(isTopic(initialTopic) ? initialTopic : null);
+  const topicRow = useRef<HTMLDivElement>(null);
+  // On a phone the row scrolls sideways: keep the chosen topic in view
+  // (a deep link to Joins would otherwise open with it off the edge).
+  useEffect(() => {
+    const row = topicRow.current;
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+  }, [topic]);
   const patternIds = useMemo(() => {
     const p = patterns.find((x) => x.id === pattern);
     return p ? new Set(p.ids) : null;
@@ -286,7 +303,8 @@ export default function QuestionBank({
   /** A stable number per question, LeetCode-style: its place in the bank. */
   const numberOf = useMemo(() => new Map(list.map((q, i) => [q.id, i + 1])), [list]);
 
-  const shown = list.filter((q) => {
+  /** Every filter but the topic, so the topic row can count what each would leave. */
+  const passes = (q: BankItem) => {
     if (patternIds && !patternIds.has(q.id)) return false;
     if (lang !== "all" && q.lang !== lang) return false;
     if (sport !== "all" && sportOfTables(q.tables) !== sport) return false;
@@ -295,6 +313,8 @@ export default function QuestionBank({
     if (unsolvedOnly && solved.has(q.id)) return false;
     if (savedOnly && !saved.has(q.id)) return false;
     if (!query.trim()) return true;
+    // A search for a topic's name finds its questions.
+    if (TOPICS.some((t) => q.topics.includes(t.id) && t.name.toLowerCase().includes(query.trim().toLowerCase()))) return true;
     const needle = query.trim().toLowerCase();
     return (
       q.title.toLowerCase().includes(needle) ||
@@ -302,7 +322,10 @@ export default function QuestionBank({
       q.prompt.toLowerCase().includes(needle) ||
       q.ask.toLowerCase().includes(needle)
     );
-  });
+  };
+  const base = list.filter(passes);
+  const shown = topic ? base.filter((q) => q.topics.includes(topic)) : base;
+  const topicCount = (id: TopicId) => base.filter((q) => q.topics.includes(id)).length;
 
   return (
     <>
@@ -523,30 +546,54 @@ export default function QuestionBank({
           </Link>
         </section>
 
-        {/* ── Minimal: the patterns as a row of topic tabs ─── */}
-        <nav data-min-only aria-label="Topics" className="mt-6 flex flex-wrap gap-x-1 gap-y-1 text-[13px]">
-          <button
-            type="button"
-            onClick={() => setPattern(null)}
-            aria-pressed={pattern === null}
-            className={`rounded-full px-3 py-1 ${pattern === null ? "bg-panel-hover text-ink" : "text-ink-muted hover:text-ink"}`}
-          >
-            All topics
-          </button>
-          {patterns.map((p) => (
+        {/* ── Topics: what the question exercises, in any language ── */}
+        <nav aria-label="Topics" className="mt-6">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">Topics</h2>
+            {topic && (
+              <button
+                type="button"
+                onClick={() => setTopic(null)}
+                className="font-mono text-[11px] text-ink-muted underline underline-offset-2 hover:text-ink"
+              >
+                Clear topic
+              </button>
+            )}
+          </div>
+          <div ref={topicRow} className="relative -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             <button
-              key={p.id}
               type="button"
-              onClick={() => {
-                setPattern(pattern === p.id ? null : p.id);
-                if (pattern !== p.id) pickLang("sql");
-              }}
-              aria-pressed={pattern === p.id}
-              className={`rounded-full px-3 py-1 ${pattern === p.id ? "bg-panel-hover text-ink" : "text-ink-muted hover:text-ink"}`}
+              onClick={() => setTopic(null)}
+              aria-pressed={topic === null}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] transition-colors ${
+                topic === null ? "border-turf bg-turf/15 text-ink" : "border-panel-border text-ink-soft hover:border-turf/40 hover:text-ink"
+              }`}
             >
-              {p.name}
+              All topics <span className="ml-1 font-mono text-[11px] text-ink-muted">{base.length}</span>
             </button>
-          ))}
+            {TOPICS.map((t) => {
+              const n = topicCount(t.id);
+              const on = topic === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  title={t.blurb}
+                  onClick={() => setTopic(on ? null : t.id)}
+                  aria-pressed={on}
+                  disabled={n === 0 && !on}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] transition-colors disabled:opacity-40 ${
+                    on ? "border-turf bg-turf/15 text-ink" : "border-panel-border text-ink-soft hover:border-turf/40 hover:text-ink"
+                  }`}
+                >
+                  {t.name} <span className="ml-1 font-mono text-[11px] text-ink-muted">{n}</span>
+                </button>
+              );
+            })}
+          </div>
+          {topic && (
+            <p className="mt-1 text-[12px] text-ink-muted">{TOPICS.find((t) => t.id === topic)?.blurb}, in every language.</p>
+          )}
         </nav>
 
         {/* ── Filters ─────────────────────────────────────── */}
