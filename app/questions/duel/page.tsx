@@ -4,12 +4,15 @@ import StatDuel from "@/components/stat-duel";
 import { leagueDay, questionOfTheDay } from "@/lib/questions";
 import { dailyDuel } from "@/lib/stat-duel";
 import { parseDuelResult } from "@/lib/daily-share";
+import { sportDuel } from "@/lib/sport-duel";
+import { isSport, type Sport } from "@/lib/sport";
+import { SportOnly } from "@/components/sport-picker";
 
-type Props = { searchParams: { r?: string } };
+type Props = { searchParams: { r?: string; sport?: string } };
 
 const TITLE = "Stat Duel — DataDraft";
 const DESCRIPTION =
-  "Five head-to-head questions on real NFL numbers, every day. Pick who had more, then see the SQL that proves it.";
+  "Five head-to-head questions on real NFL, MLB and NBA numbers, every day. Pick who had more, then see the SQL that proves it.";
 
 /**
  * A shared link carries the sharer's result (`?r=1-GGRGG`), so its preview
@@ -40,13 +43,31 @@ export default function DuelPage({ searchParams }: Props) {
   // Resolved on the server, never in the browser, so every visitor and the
   // server agree on today's five.
   const day = leagueDay();
-  const duel = dailyDuel(day);
-  const qotd = questionOfTheDay(day, "sql");
+  const challenge = parseDuelResult(searchParams.r);
+  // A link that names a sport (a baseball or basketball challenge, or
+  // ?sport=mlb) opens that duel; a football challenge has none. A bare link
+  // renders all three and CSS shows the chosen sport's, before first paint.
+  const named: Sport | null = isSport(searchParams.sport) ? searchParams.sport : challenge ? "nfl" : null;
+  const duelFor = (sport: Sport) => (
+    <StatDuel
+      key={sport}
+      sport={sport}
+      duel={sport === "nfl" ? dailyDuel(day) : sportDuel(day, sport)}
+      qotdId={questionOfTheDay(day, "sql", sport).id}
+      challenge={named === sport ? challenge : null}
+    />
+  );
   return (
     <>
       <AppNav back="/questions" backLabel="all questions" />
       <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-24 pt-8 sm:px-6">
-        <StatDuel duel={duel} qotdId={qotd.id} challenge={parseDuelResult(searchParams.r)} />
+        {named
+          ? duelFor(named)
+          : (["nfl", "mlb", "nba"] as const).map((s) => (
+              <SportOnly key={s} sport={s}>
+                {duelFor(s)}
+              </SportOnly>
+            ))}
       </main>
     </>
   );

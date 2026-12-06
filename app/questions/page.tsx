@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import QuestionBank, { type BankItem, type BankPattern } from "@/components/question-bank";
 import { QUESTIONS, leagueDay, questionOfTheDay, type Question, type QuestionLang } from "@/lib/questions";
 import { PATTERNS, questionsFor } from "@/lib/interview-patterns";
+import { topicsOf } from "@/lib/topics";
 import { SPORT_IDS, type Sport } from "@/lib/sport";
 
 const LANGS: QuestionLang[] = ["sql", "python", "r", "excel"];
@@ -23,14 +24,15 @@ export const metadata: Metadata = {
 // without rendering this per request.
 export const revalidate = 3600;
 
-type Props = { searchParams: { pattern?: string; data?: string; lang?: string; sport?: string } };
+type Props = { searchParams: { pattern?: string; data?: string; lang?: string; sport?: string; topic?: string } };
 
 export default function QuestionsPage({ searchParams }: Props) {
   const day = leagueDay();
   // Worked out here and passed down, so the page's JavaScript carries a
   // list, not the bank (2026-10-06).
-  const list: BankItem[] = QUESTIONS.map(({ id, title, lang, difficulty, tags, tables, art, prompt, ask }) => ({
+  const list: BankItem[] = QUESTIONS.map(({ id, title, lang, difficulty, tags, tables, art, prompt, ask, expected }) => ({
     id, title, lang, difficulty, tags, tables, art, prompt, ask,
+    topics: topicsOf({ lang, tags, expected, title, ask }),
   }));
   const dailies = Object.fromEntries(LANGS.map((l) => [l, forCard(questionOfTheDay(day, l))])) as Record<QuestionLang, Question>;
   const sportDailies = Object.fromEntries(SPORT_IDS.map((sp) => [sp, forCard(questionOfTheDay(day, "sql", sp))])) as Record<Sport, Question>;
@@ -48,6 +50,7 @@ export default function QuestionsPage({ searchParams }: Props) {
       initialPattern={searchParams.pattern ?? null}
       initialData={searchParams.data ?? null}
       initialLang={searchParams.lang ?? null}
+      initialTopic={searchParams.topic ?? null}
     />
   );
 }

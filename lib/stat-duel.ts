@@ -64,15 +64,30 @@ export type DuelCategory =
   | "Big games"
   | "Team scoring"
   | "Team records"
-  | "Clutch";
+  | "Clutch"
+  // Baseball and basketball (lib/sport-duel.ts).
+  | "Home runs"
+  | "Hitting"
+  | "Run producers"
+  | "Speed"
+  | "Plate discipline"
+  | "Pitching"
+  | "Workhorse"
+  | "Bullpen"
+  | "Defense"
+  | "Scoring"
+  | "Rebounding"
+  | "Playmaking"
+  | "Threes"
+  | "Team defense";
 
 export type DuelRound = {
   n: number;
   prompt: string;
   category: DuelCategory;
   /** Where the SQL runs: the lesson database, or this season's box scores. */
-  source: "league" | "player_weeks";
-  /** For a box-score round: the JSON "Run it yourself" seeds player_weeks from. */
+  source: "league" | "player_weeks" | "mlb" | "nba";
+  /** For a box-score, baseball or basketball round: the JSON "Run it yourself" seeds from. */
   dataUrl?: string;
   /** Short label for the period: "2025 season", "2026, weeks 1–3". */
   scope: string;

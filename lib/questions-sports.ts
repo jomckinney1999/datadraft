@@ -19,6 +19,8 @@
 import type { Question } from "@/lib/questions";
 
 const ADDED = "2026-12-06";
+/** The second batch, shipped 2026-12-06, joins the dailies the next day. */
+const ADDED_2 = "2026-12-07";
 
 export const SPORT_QUESTIONS: Question[] = [
   // ── Baseball · easy ──────────────────────────────────────────
@@ -790,5 +792,579 @@ ORDER BY situation DESC;`,
       "LAG looks back one row within the team's own schedule, which is why the PARTITION BY matters: without it you'd measure rest from another team's game. Both sides of a game play the same night, so both counts come from the same team-games.",
     art: "second-night",
     added: ADDED,
+  },
+
+  // ── Batch 2 (2026-12-06): ten more a sport, so the dailies run longer ──
+
+  // Baseball · easy
+  {
+    id: "mlb-closer",
+    title: "Closer",
+    ask: "Find the three pitchers with the most saves in 2025.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["GROUP BY", "SUM", "ORDER BY", "LIMIT"],
+    prompt:
+      "Your fantasy league counts saves, and you need a closer before the waiver run. save is 1 in mlb_pitching on a game a pitcher closed out. Who closed the most games in 2025?",
+    returns: "player, saves — most first. Three rows.",
+    tables: ["mlb_pitching"],
+    expected: `SELECT player, SUM(save) AS saves
+FROM mlb_pitching
+GROUP BY player_id, player
+ORDER BY saves DESC
+LIMIT 3;`,
+    orderMatters: true,
+    hint: "save is a 0 or a 1 on each game, so SUM counts the games he saved.",
+    explain:
+      "Summing a 0/1 column is counting the rows where it's 1. It's the same trick as COUNT with a WHERE, but it keeps every pitcher in the group.",
+    art: "closer",
+    added: ADDED_2,
+  },
+  {
+    id: "mlb-workhorse",
+    title: "Workhorse",
+    ask: "Find the three pitchers who threw the most innings in 2025.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["GROUP BY", "SUM", "ROUND", "Integer division"],
+    prompt:
+      "A starter who eats innings saves his bullpen. mlb_pitching counts outs, not innings, and three outs make an inning. Who carried the biggest load in 2025?",
+    returns: "player, innings (outs ÷ 3, rounded to 1 decimal) — most first. Three rows.",
+    tables: ["mlb_pitching"],
+    expected: `SELECT player, ROUND(SUM(outs) / 3.0, 1) AS innings
+FROM mlb_pitching
+GROUP BY player_id, player
+ORDER BY innings DESC
+LIMIT 3;`,
+    orderMatters: true,
+    hint: "Add up outs per pitcher, then divide by 3.0, not 3.",
+    explain:
+      "Divide by 3 and SQLite does whole-number division, so 616 outs would come out as 205 innings, not 205.3. Box scores write it 205.1 (one out past 205), which is a baseball habit, not arithmetic.",
+    art: "workhorse",
+    added: ADDED_2,
+  },
+  {
+    id: "mlb-quality-start",
+    title: "Quality Start",
+    ask: "Find the six pitchers with the most quality starts in 2025 (a start of 6+ innings and 3 or fewer earned runs).",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "COUNT", "GROUP BY", "LIMIT"],
+    prompt:
+      "Plenty of fantasy leagues score quality starts instead of wins: the pitcher started, got at least 18 outs and allowed 3 earned runs or fewer. Who piled them up in 2025?",
+    returns: "player, quality_starts — most first, then player A–Z. Six rows.",
+    tables: ["mlb_pitching"],
+    expected: `SELECT player, COUNT(*) AS quality_starts
+FROM mlb_pitching
+WHERE started = 1 AND outs >= 18 AND er <= 3
+GROUP BY player_id, player
+ORDER BY quality_starts DESC, player
+LIMIT 6;`,
+    orderMatters: true,
+    hint: "Three conditions in the WHERE, then count what's left per pitcher.",
+    explain:
+      "Six innings is 18 outs, so the filter is on outs. Three pitchers tie at the top, which is why the tie-break on player is in the ORDER BY.",
+    art: "quality-start",
+    added: ADDED_2,
+  },
+  {
+    id: "mlb-hit-for-the-cycle",
+    title: "Hit for the Cycle",
+    ask: "List every 2025 game in which a batter hit a single, a double, a triple and a home run.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "ORDER BY"],
+    prompt:
+      "The cycle is one of baseball's rarest nights: a single, a double, a triple and a home run in one game. mlb_batting has doubles, triples and hr, but no singles column. A single is any hit that isn't one of the other three.",
+    returns: "player, game_date, opponent, h — by game_date.",
+    tables: ["mlb_batting"],
+    expected: `SELECT player, game_date, opponent, h
+FROM mlb_batting
+WHERE doubles >= 1 AND triples >= 1 AND hr >= 1
+  AND h - doubles - triples - hr >= 1
+ORDER BY game_date;`,
+    orderMatters: true,
+    hint: "Singles = h − doubles − triples − hr. You can do that arithmetic right in the WHERE.",
+    explain:
+      "A column you need often isn't stored, but you can build it from the ones that are. Write it out in the WHERE and the database works it out per row.",
+    art: "hit-for-the-cycle",
+    added: ADDED_2,
+  },
+  {
+    id: "mlb-marathon",
+    title: "Marathon",
+    ask: "Find the three longest 2025 games by time.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "ORDER BY", "LIMIT"],
+    prompt:
+      "Since the pitch clock, a four-hour game is rare. minutes in mlb_games is how long a game lasted. Which 2025 games ran longest, and how many innings did they need?",
+    returns: "game_date, away_team, home_team, innings, minutes — longest first. Three rows.",
+    tables: ["mlb_games"],
+    expected: `SELECT game_date, away_team, home_team, innings, minutes
+FROM mlb_games
+WHERE season = 2025
+ORDER BY minutes DESC
+LIMIT 3;`,
+    orderMatters: true,
+    hint: "Filter to 2025, sort by minutes from the top, keep three.",
+    explain: "All three went to extras. Showing innings beside minutes is what tells you why they ran long.",
+    art: "marathon",
+    added: ADDED_2,
+  },
+  {
+    id: "mlb-pitch-clock",
+    title: "Pitch Clock",
+    ask: "Find the average game length in minutes for each season.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["AVG", "ROUND", "GROUP BY"],
+    prompt:
+      "Your dad swears baseball games still drag on. mlb_games has every regular-season game of 2023 to 2025 with how many minutes it lasted. Settle it, season by season.",
+    returns: "season, avg_minutes (rounded to 1 decimal) — oldest season first.",
+    tables: ["mlb_games"],
+    expected: `SELECT season, ROUND(AVG(minutes), 1) AS avg_minutes
+FROM mlb_games
+GROUP BY season
+ORDER BY season;`,
+    orderMatters: true,
+    hint: "One row per season: GROUP BY season, then AVG(minutes).",
+    explain:
+      "All three seasons sit around two hours forty, because the pitch clock arrived in 2023. To see what it changed you'd need 2022, which isn't in this table: a trend needs a before.",
+    art: "pitch-clock",
+    added: ADDED_2,
+  },
+
+  // Baseball · medium
+  {
+    id: "mlb-shutout",
+    title: "Shutout",
+    ask: "Find the five teams that shut out their opponent most often in 2025.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["UNION ALL", "CTE", "GROUP BY"],
+    prompt:
+      "A shutout is a game where your team's pitchers allow zero runs. In mlb_games a team can be home or away, so the team that did the shutting out sits in a different column depending on which. Which staffs did it most in 2025?",
+    returns: "team, shutouts — most first, then team A–Z. Five rows.",
+    tables: ["mlb_games"],
+    expected: `WITH s AS (
+  SELECT home_team AS team FROM mlb_games WHERE season = 2025 AND away_runs = 0
+  UNION ALL
+  SELECT away_team FROM mlb_games WHERE season = 2025 AND home_runs = 0
+)
+SELECT team, COUNT(*) AS shutouts
+FROM s
+GROUP BY team
+ORDER BY shutouts DESC, team
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "When the away team scored 0, the home team threw the shutout, and the other way round. Stack the two lists, then count.",
+    explain:
+      "A games table has one row per game, but the question is per team. UNION ALL turns it into one row per team-game, and from there it's a plain GROUP BY. UNION without ALL would drop repeats.",
+    art: "shutout",
+    added: ADDED_2,
+  },
+  {
+    id: "mlb-plate-discipline",
+    title: "Plate Discipline",
+    ask: "Find every 2025 hitter with 400+ plate appearances who drew more walks than strikeouts.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["GROUP BY", "HAVING", "SUM"],
+    prompt:
+      "Strikeouts are everywhere now. A hitter who walks more often than he strikes out is close to extinct. Among everyone with at least 400 plate appearances (pa) in 2025, who managed it?",
+    returns: "player, walks, strikeouts — biggest gap (walks − strikeouts) first.",
+    tables: ["mlb_batting"],
+    expected: `SELECT player, SUM(bb) AS walks, SUM(so) AS strikeouts
+FROM mlb_batting
+GROUP BY player_id, player
+HAVING SUM(pa) >= 400 AND SUM(bb) > SUM(so)
+ORDER BY walks - strikeouts DESC;`,
+    orderMatters: true,
+    hint: "Both conditions are about season totals, so both go in HAVING.",
+    explain:
+      "HAVING can hold as many conditions as WHERE can. Anything about a sum belongs there, because the sum doesn't exist until the group does.",
+    art: "plate-discipline",
+    added: ADDED_2,
+  },
+  {
+    id: "mlb-raw-power",
+    title: "Raw Power",
+    ask: "Find the five 2025 hitters with the highest isolated power (extra bases per at-bat) among those with 400+ at-bats.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["GROUP BY", "HAVING", "ROUND", "Integer division"],
+    prompt:
+      "Isolated power counts only the extra bases: a double is worth 1, a triple 2, a home run 3, divided by at-bats (ab). It strips out singles to show who really drives the ball. Among hitters with at least 400 at-bats in 2025, who had the most?",
+    returns: "player, iso (rounded to 3 decimals) — highest first. Five rows.",
+    tables: ["mlb_batting"],
+    expected: `SELECT player,
+       ROUND(1.0 * (SUM(doubles) + 2 * SUM(triples) + 3 * SUM(hr)) / SUM(ab), 3) AS iso
+FROM mlb_batting
+GROUP BY player_id, player
+HAVING SUM(ab) >= 400
+ORDER BY iso DESC
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "Weight each kind of extra-base hit, add them up, then divide by at-bats. Multiply by 1.0 first.",
+    explain:
+      "Build the season totals first and divide once. Averaging each game's figure would let a 1-for-1 night count as much as a 4-for-5 one.",
+    art: "raw-power",
+    added: ADDED_2,
+  },
+  {
+    id: "mlb-dog-days",
+    title: "Dog Days",
+    ask: "Count the home runs hit in each calendar month of 2025.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["Dates", "strftime", "GROUP BY", "SUM"],
+    prompt:
+      "The dog days of summer are supposed to be when the ball flies. Every 2025 game is in mlb_batting with a game_date. Use strftime('%m', game_date) to get the month and see which one had the most home runs.",
+    returns: "month (as '03', '04' …), home_runs — in calendar order.",
+    tables: ["mlb_batting"],
+    expected: `SELECT strftime('%m', game_date) AS month, SUM(hr) AS home_runs
+FROM mlb_batting
+GROUP BY month
+ORDER BY month;`,
+    orderMatters: true,
+    hint: "Group by the month you pull out of game_date, then sum hr.",
+    explain:
+      "March only has a few days of games, so it looks tiny next to the rest. A month's total depends on how many games it held: for a fair comparison you'd divide by games.",
+    art: "dog-days",
+    added: ADDED_2,
+  },
+
+  // Baseball · hard
+  {
+    id: "mlb-team-slugger",
+    title: "Team Slugger",
+    ask: "For every team, find the player who hit the most home runs for that team in 2025, keeping ties.",
+    difficulty: "hard",
+    lang: "sql",
+    tags: ["RANK", "Window functions", "CTE"],
+    prompt:
+      "Your league wants one power bat from every club for a draft cheat sheet. Count only the homers a player hit for that team (a traded player is split between his teams), and if two players tie for a team's lead, keep both.",
+    returns: "team, player, hr — by team A–Z, then player A–Z.",
+    tables: ["mlb_batting"],
+    expected: `WITH t AS (
+  SELECT team, player_id, player, SUM(hr) AS hr
+  FROM mlb_batting
+  GROUP BY team, player_id, player
+),
+r AS (
+  SELECT *, RANK() OVER (PARTITION BY team ORDER BY hr DESC) AS rk
+  FROM t
+)
+SELECT team, player, hr
+FROM r
+WHERE rk = 1
+ORDER BY team, player;`,
+    orderMatters: true,
+    hint: "Total by team and player first. Then RANK within each team and keep rank 1.",
+    explain:
+      "RANK gives tied players the same number, so a team with three players on 17 keeps all three. ROW_NUMBER would quietly pick one of them, and which one could change from run to run.",
+    art: "team-slugger",
+    added: ADDED_2,
+  },
+
+  // Basketball · easy
+  {
+    id: "nba-rim-protector",
+    title: "Rim Protector",
+    ask: "Find the three players with the most blocks in 2025-26.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["GROUP BY", "SUM", "ORDER BY", "LIMIT"],
+    prompt:
+      "Your fantasy basketball league is short on blocks, and the trade deadline is tonight. nba_box_scores has one row per player per game. Who swatted the most shots in 2025-26?",
+    returns: "player, blocks — most first. Three rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, SUM(blocks) AS blocks
+FROM nba_box_scores
+GROUP BY player_id, player
+ORDER BY blocks DESC
+LIMIT 3;`,
+    orderMatters: true,
+    hint: "GROUP BY the player, SUM(blocks), sort from the top.",
+    explain: "It's the same leaderboard query as points or rebounds. Learn it once and every counting stat is a one-word change.",
+    art: "rim-protector",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-pickpocket",
+    title: "Pickpocket",
+    ask: "Find the three players with the most steals in 2025-26.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["GROUP BY", "SUM", "ORDER BY", "LIMIT"],
+    prompt:
+      "Steals win fantasy categories nobody else is paying attention to. Find the 2025-26 leaders in nba_box_scores.",
+    returns: "player, steals — most first. Three rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, SUM(steals) AS steals
+FROM nba_box_scores
+GROUP BY player_id, player
+ORDER BY steals DESC
+LIMIT 3;`,
+    orderMatters: true,
+    hint: "Add up steals per player and keep the top three.",
+    explain: "The top two are one steal apart over a whole season. Totals hide how close a race is, so look at the gaps before you call it.",
+    art: "pickpocket",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-dime-night",
+    title: "Dime Night",
+    ask: "Find the five biggest single-game assist totals of 2025-26.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["ORDER BY", "LIMIT"],
+    prompt:
+      "An assist is a dime, and twenty in one night is a feast. Each row of nba_box_scores is one player's game. Find the five biggest passing nights of 2025-26.",
+    returns: "player, game_date, opponent, assists — most first, then game_date, then player A–Z. Five rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, game_date, opponent, assists
+FROM nba_box_scores
+ORDER BY assists DESC, game_date, player
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "One row is already one game, so no GROUP BY: just sort and cut.",
+    explain:
+      "Three games tie on 19, and two of them are on the same night. Each tie-break in the ORDER BY settles one level of tie, which is why it needs both game_date and player.",
+    art: "dime-night",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-shootout",
+    title: "Shootout",
+    ask: "Find the five 2025-26 regular-season games with the most combined points.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "ORDER BY", "LIMIT"],
+    prompt:
+      "Nobody played defence and everyone in the arena loved it. nba_games has both teams' scores. Add them together and find the five highest-scoring regular-season games of 2025-26.",
+    returns: "game_date, away_team, home_team, total_points — highest first. Five rows.",
+    tables: ["nba_games"],
+    expected: `SELECT game_date, away_team, home_team, away_score + home_score AS total_points
+FROM nba_games
+WHERE season = '2025-26' AND game_type = 'regular'
+ORDER BY total_points DESC
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "You can add two columns in the SELECT and then sort by that new column.",
+    explain:
+      "One team is in three of the five. A sum of both scores rewards a team whose defence gives up as many points as its offence scores.",
+    art: "shootout",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-charity-stripe",
+    title: "Charity Stripe",
+    ask: "Find the five players who attempted the most free throws in 2025-26, with how many they made.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["GROUP BY", "SUM", "ORDER BY", "LIMIT"],
+    prompt:
+      "The free-throw line is the charity stripe, and the best scorers live on it. Using fta (attempts) and ftm (makes), who went to the line most in 2025-26?",
+    returns: "player, made, attempts — most attempts first. Five rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, SUM(ftm) AS made, SUM(fta) AS attempts
+FROM nba_box_scores
+GROUP BY player_id, player
+ORDER BY attempts DESC
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "Two sums in the same SELECT, sorted by attempts.",
+    explain: "You can sort by any column you return, not just the first. Here made is shown, but attempts decides the order.",
+    art: "charity-stripe",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-forty-burger",
+    title: "Forty Burger",
+    ask: "Count the 2025-26 games in which a player scored 40 or more, and how many of them his team won.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "COUNT", "SUM"],
+    prompt:
+      "Forty points in one night is a forty burger. Does dropping one mean your team wins? In nba_box_scores, won is 1 if the player's team won that game.",
+    returns: "games, wins — one row.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT COUNT(*) AS games, SUM(won) AS wins
+FROM nba_box_scores
+WHERE points >= 40;`,
+    orderMatters: true,
+    hint: "Filter to the 40-point games. COUNT them, and SUM won to count the wins.",
+    explain:
+      "An aggregate with no GROUP BY makes one row from the whole table. Summing a 0/1 column counts its 1s, so this answers how often a forty burger came with a win.",
+    art: "forty-burger",
+    added: ADDED_2,
+  },
+
+  // Basketball · medium
+  {
+    id: "nba-true-shooting",
+    title: "True Shooting",
+    ask: "Find the five most efficient scorers of 2025-26 by true shooting percentage, among players with 800+ field-goal attempts.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["GROUP BY", "HAVING", "ROUND", "Integer division"],
+    prompt:
+      "Field-goal percentage ignores threes and free throws. True shooting counts them all: points ÷ (2 × (fga + 0.44 × fta)). Among players with at least 800 field-goal attempts in 2025-26, who scored most efficiently?",
+    returns: "player, ts_pct (a percentage, rounded to 1 decimal) — best first. Five rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player,
+       ROUND(100.0 * SUM(points) / (2 * (SUM(fga) + 0.44 * SUM(fta))), 1) AS ts_pct
+FROM nba_box_scores
+GROUP BY player_id, player
+HAVING SUM(fga) >= 800
+ORDER BY ts_pct DESC
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "Season totals first, then the formula. 100.0 turns it into a percentage and keeps the division decimal.",
+    explain:
+      "The 0.44 is there because not every free throw is a full possession (and-ones, technicals). A formula from a stats site goes straight into SQL; just total the columns before you divide.",
+    art: "true-shooting",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-plus-minus",
+    title: "Plus-Minus",
+    ask: "Find the five 2025-26 players with the best average plus-minus among those with 50+ games.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["GROUP BY", "HAVING", "AVG", "ROUND"],
+    prompt:
+      "plus_minus is how many points a player's team outscored the other team by while he was on the floor. Over a season it's a rough read on who makes winning happen. Among players with at least 50 games, who had the best average?",
+    returns: "player, games, avg_plus_minus (rounded to 1 decimal) — best first. Five rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, COUNT(*) AS games, ROUND(AVG(plus_minus), 1) AS avg_plus_minus
+FROM nba_box_scores
+GROUP BY player_id, player
+HAVING COUNT(*) >= 50
+ORDER BY avg_plus_minus DESC
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "AVG per player, with the 50-game rule in HAVING.",
+    explain:
+      "Plus-minus credits whoever was on the floor, so a good player on a great team looks better than he is. Read it as a clue, not a verdict.",
+    art: "plus-minus",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-ball-security",
+    title: "Ball Security",
+    ask: "Find the five best assist-to-turnover ratios of 2025-26 among players with 400+ assists.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["GROUP BY", "HAVING", "ROUND", "Integer division"],
+    prompt:
+      "A point guard is judged on assists, but every pass he throws away is a wasted possession. Among players with at least 400 assists in 2025-26, who created the most for every turnover?",
+    returns: "player, assists, turnovers, ast_to (rounded to 2 decimals) — best first. Five rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, SUM(assists) AS assists, SUM(turnovers) AS turnovers,
+       ROUND(1.0 * SUM(assists) / SUM(turnovers), 2) AS ast_to
+FROM nba_box_scores
+GROUP BY player_id, player
+HAVING SUM(assists) >= 400
+ORDER BY ast_to DESC
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "Total both, divide, and multiply by 1.0 so it isn't whole-number division.",
+    explain:
+      "Without 1.0, SQLite divides whole numbers and 453 ÷ 108 comes out as 4, flat. A ratio needs a decimal somewhere in the division.",
+    art: "ball-security",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-sixth-man",
+    title: "Sixth Man",
+    ask: "Find the three highest-scoring bench players of 2025-26 by points per game off the bench, with 40+ bench games.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["WHERE", "GROUP BY", "HAVING", "AVG"],
+    prompt:
+      "The Sixth Man award goes to the best player who comes off the bench. starter is 0 on a game a player didn't start. Counting only those games, and only players with at least 40 of them, who scored the most per game in 2025-26?",
+    returns: "player, games, ppg (rounded to 1 decimal) — best first. Three rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, COUNT(*) AS games, ROUND(AVG(points), 1) AS ppg
+FROM nba_box_scores
+WHERE starter = 0
+GROUP BY player_id, player
+HAVING COUNT(*) >= 40
+ORDER BY ppg DESC
+LIMIT 3;`,
+    orderMatters: true,
+    hint: "WHERE keeps the bench games; HAVING keeps the players with enough of them.",
+    explain:
+      "WHERE filters rows before they're grouped, HAVING filters groups after. This question needs both: one about a game, one about a season.",
+    art: "sixth-man",
+    added: ADDED_2,
+  },
+
+  // Basketball · hard
+  {
+    id: "nba-franchise-player",
+    title: "Franchise Player",
+    ask: "For every team, find the player who scored the most points for that team in 2025-26.",
+    difficulty: "hard",
+    lang: "sql",
+    tags: ["RANK", "Window functions", "CTE"],
+    prompt:
+      "Every team has a face. Count only the points a player scored for that team (a traded player is split between his teams), rank the players within each team, and keep the top one. If two tie, keep both.",
+    returns: "team, player, points — by team A–Z, then player A–Z.",
+    tables: ["nba_box_scores"],
+    expected: `WITH t AS (
+  SELECT team, player_id, player, SUM(points) AS points
+  FROM nba_box_scores
+  GROUP BY team, player_id, player
+),
+r AS (
+  SELECT *, RANK() OVER (PARTITION BY team ORDER BY points DESC) AS rk
+  FROM t
+)
+SELECT team, player, points
+FROM r
+WHERE rk = 1
+ORDER BY team, player;`,
+    orderMatters: true,
+    hint: "Totals per team and player, then RANK() OVER (PARTITION BY team …), then keep rank 1.",
+    explain:
+      "Top-N per group is one of the most asked interview patterns. PARTITION BY restarts the ranking for every team, so each team gets its own number one.",
+    art: "franchise-player",
+    added: ADDED_2,
+  },
+  {
+    id: "nba-hot-five",
+    title: "Hot Five",
+    ask: "Find the three players with the best five-game scoring stretch of 2025-26 (highest average over five straight games played).",
+    difficulty: "hard",
+    lang: "sql",
+    tags: ["Window functions", "Rolling average", "CTE"],
+    prompt:
+      "Fantasy managers chase hot streaks. For each player, take the average points over every run of five straight games he played, then keep his best one. Ignore the first four games of a season, which don't have five games behind them yet.",
+    returns: "player, best_five (rounded to 1 decimal) — best first. Three rows.",
+    tables: ["nba_box_scores"],
+    expected: `WITH r AS (
+  SELECT player_id, player,
+         AVG(points) OVER (PARTITION BY player_id ORDER BY game_date
+                           ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS avg5,
+         COUNT(*) OVER (PARTITION BY player_id ORDER BY game_date
+                        ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS n
+  FROM nba_box_scores
+)
+SELECT player, ROUND(MAX(avg5), 1) AS best_five
+FROM r
+WHERE n = 5
+GROUP BY player_id, player
+ORDER BY best_five DESC
+LIMIT 3;`,
+    orderMatters: true,
+    hint: "AVG(points) OVER (PARTITION BY player_id ORDER BY game_date ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) is a five-game rolling average. Count the rows in the same frame to drop short windows.",
+    explain:
+      "ROWS counts games, not days, so a stretch with a week off between games still counts as five straight. Without the n = 5 check, a player's first game would be a 'five-game' average of one game.",
+    art: "hot-five",
+    added: ADDED_2,
   },
 ];

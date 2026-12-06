@@ -795,6 +795,7 @@ stage("Stat Duel");
 // browser fetches for "Run it yourself"; from DUEL_V2 a day never repeats a
 // category and always has box-score rounds when the season has a week in.
 let duelChecked = 0;
+let duelLaunchDay = "2026-10-02";
 {
   const duel = await loadProjectTs(path.join(root, "lib/stat-duel.ts"), root);
   const fsDuel = await import("node:fs");
@@ -809,6 +810,7 @@ let duelChecked = 0;
   for (const row of boxTable.rows) boxIns.run(row);
   boxIns.free();
   const runFor = (r) => (r.source === "player_weeks" ? boxDb.exec(r.sql)[0] : run(r.sql));
+  duelLaunchDay = duel.DUEL_LAUNCH;
   const start = Date.parse(`${duel.DUEL_LAUNCH}T00:00:00Z`);
   for (let d = 0; d < 180; d++) {
     const day = new Date(start + d * 86_400_000).toISOString().slice(0, 10);
@@ -848,6 +850,57 @@ let duelChecked = 0;
       }
       if (r.a.kind === "player" && r.a.position !== r.b.position) {
         problems.push(`${tag}: ${r.a.position} against ${r.b.position}`);
+      }
+    }
+  }
+}
+
+// The baseball and basketball duels (lib/sport-duel.ts) get the same checks,
+// their SQL run on the same mlb_/nba_ tables the questions use, plus a check
+// that the pools file is current: rerun scripts/build-sport-duel-data.mjs
+// after rebuilding either dataset.
+{
+  const sd = await loadProjectTs(path.join(root, "lib/sport-duel.ts"), root);
+  const fsSd = await import("node:fs");
+  const before = fsSd.readFileSync(path.join(root, "lib/sport-duel-data.generated.ts"), "utf8");
+  const { execFileSync } = await import("node:child_process");
+  execFileSync(process.execPath, [path.join(root, "scripts/build-sport-duel-data.mjs")], { stdio: "ignore" });
+  if (fsSd.readFileSync(path.join(root, "lib/sport-duel-data.generated.ts"), "utf8") !== before) {
+    problems.push("lib/sport-duel-data.generated.ts is stale: rerun node scripts/build-sport-duel-data.mjs");
+  }
+  const start = Date.parse(`${duelLaunchDay}T00:00:00Z`);
+  for (const sport of ["mlb", "nba"]) {
+    for (let d = 0; d < 180; d++) {
+      const day = new Date(start + d * 86_400_000).toISOString().slice(0, 10);
+      const today = sd.sportDuel(day, sport);
+      const tagDay = `Stat Duel (${sport}) ${day}`;
+      if (today.rounds.length !== 5) problems.push(`${tagDay}: only ${today.rounds.length} rounds`);
+      if (JSON.stringify(sd.sportDuel(day, sport)) !== JSON.stringify(today)) problems.push(`${tagDay} is not the same duel twice`);
+      const names = today.rounds.flatMap((r) => [r.a.name, r.b.name]);
+      if (new Set(names).size !== names.length) problems.push(`${tagDay}: a name appears in two rounds`);
+      const cats = today.rounds.map((r) => r.category);
+      if (new Set(cats).size !== cats.length) problems.push(`${tagDay}: a category twice (${cats.join(", ")})`);
+      for (const r of today.rounds) {
+        duelChecked++;
+        const tag = `${tagDay} round ${r.n}`;
+        let res;
+        try {
+          res = run(r.sql);
+        } catch (e) {
+          problems.push(`${tag} SQL failed: ${e.message}`);
+          continue;
+        }
+        const got = new Map((res?.values ?? []).map((row) => [row[0], row[1]]));
+        if (got.size !== 2) problems.push(`${tag}: the SQL returns ${got.size} rows, not 2`);
+        for (const side of [r.a, r.b]) {
+          if (!got.has(side.name)) problems.push(`${tag}: the SQL returns no row for ${side.name}`);
+          else if (Math.abs(Number(got.get(side.name)) - side.value) > 1e-9) {
+            problems.push(`${tag}: shows ${side.name} at ${side.value} but the SQL says ${got.get(side.name)}`);
+          }
+        }
+        if (r.a.value.toFixed(r.decimals) === r.b.value.toFixed(r.decimals)) problems.push(`${tag}: a tie`);
+        const winner = r.higherWins === (r.a.value > r.b.value) ? r.a.name : r.b.name;
+        if (res?.values?.[0]?.[0] !== winner) problems.push(`${tag}: the SQL ranks ${res?.values?.[0]?.[0]} first but the answer is ${winner}`);
       }
     }
   }
@@ -957,6 +1010,21 @@ let doctorChecked = 0;
   for (const p of ip.PATTERNS) {
     const n = ip.questionsFor(p).length;
     if (n < ip.MIN_PER_PATTERN) problems.push(`Interview pattern "${p.name}" has ${n} SQL questions; it needs ${ip.MIN_PER_PATTERN}`);
+  }
+  // Topics (the bank's LeetCode-style row) are worked out from tags and keys:
+  // every question lands in at least one, and every topic is worth a click.
+  {
+    const tp = await loadProjectTs(path.join(root, "lib/topics.ts"), root);
+    const qsT = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
+    const count = Object.fromEntries(tp.TOPICS.map((t) => [t.id, 0]));
+    for (const q of qsT.QUESTIONS) {
+      const ts = tp.topicsOf(q);
+      if (!ts.length) problems.push(`Question ${q.id} falls in no topic (lib/topics.ts): tag it, or widen a topic's rule`);
+      for (const id of ts) count[id]++;
+    }
+    for (const t of tp.TOPICS) {
+      if (count[t.id] < tp.MIN_PER_TOPIC) problems.push(`Topic "${t.name}" has ${count[t.id]} questions; it needs ${tp.MIN_PER_TOPIC}`);
+    }
   }
   const doc = await loadProjectTs(path.join(root, "lib/query-doctor.ts"), root);
   const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
