@@ -52,9 +52,18 @@ import { loadProgress } from "@/lib/progress";
 import { shareIdentity } from "@/lib/tenure";
 import { gameMoment } from "@/lib/big-moments";
 import { useBigMoments } from "@/components/big-moment";
+import type { Sport } from "@/lib/sport";
+import { MLB_CHART_CREDIT, NBA_CHART_CREDIT } from "@/lib/practice-schemas";
 
-const DAY_KEY = "sqlsports.duel.v1";
-const HISTORY_KEY = "sqlsports.duel.history.v1";
+/** Football keeps the keys it always had; baseball and basketball get their own. */
+const keysFor = (sport: Sport) =>
+  sport === "nfl"
+    ? { day: "sqlsports.duel.v1", history: "sqlsports.duel.history.v1" }
+    : { day: `sqlsports.duel.${sport}.v1`, history: `sqlsports.duel.${sport}.history.v1` };
+const BALL: Record<Sport, string> = { nfl: "🏈", mlb: "⚾", nba: "🏀" };
+const LEAGUE: Record<Sport, string> = { nfl: "NFL", mlb: "MLB", nba: "NBA" };
+/** A baseball or basketball round: no NFL crests on its teams, its own tables for Prove it. */
+const isOtherSport = (r: DuelRound) => r.source === "mlb" || r.source === "nba";
 
 /**
  * `rounds` fingerprints the matchups the picks answered. The lesson data
@@ -102,6 +111,20 @@ const CATEGORY: Record<DuelCategory, { icon: string; cls: string }> = {
   "Team scoring": { icon: "🏟️", cls: "border-ice/40 bg-ice/10 text-ice" },
   "Team records": { icon: "🏆", cls: "border-gold/40 bg-gold/10 text-gold" },
   Clutch: { icon: "⏱️", cls: "border-turf/40 bg-turf/10 text-turf" },
+  "Home runs": { icon: "🚀", cls: "border-gold/40 bg-gold/10 text-gold" },
+  Hitting: { icon: "⚾", cls: "border-ice/40 bg-ice/10 text-ice" },
+  "Run producers": { icon: "🏃", cls: "border-turf/40 bg-turf/10 text-turf" },
+  Speed: { icon: "💨", cls: "border-turf/40 bg-turf/10 text-turf" },
+  "Plate discipline": { icon: "👀", cls: "border-ice/40 bg-ice/10 text-ice" },
+  Pitching: { icon: "🔥", cls: "border-gold/40 bg-gold/10 text-gold" },
+  Workhorse: { icon: "💪", cls: "border-turf/40 bg-turf/10 text-turf" },
+  Bullpen: { icon: "🔒", cls: "border-ice/40 bg-ice/10 text-ice" },
+  Defense: { icon: "🛡️", cls: "border-ice/40 bg-ice/10 text-ice" },
+  Scoring: { icon: "🏀", cls: "border-gold/40 bg-gold/10 text-gold" },
+  Rebounding: { icon: "🙌", cls: "border-turf/40 bg-turf/10 text-turf" },
+  Playmaking: { icon: "🎯", cls: "border-ice/40 bg-ice/10 text-ice" },
+  Threes: { icon: "👌", cls: "border-gold/40 bg-gold/10 text-gold" },
+  "Team defense": { icon: "🧱", cls: "border-ice/40 bg-ice/10 text-ice" },
 };
 
 function CategoryTag({ category }: { category: DuelCategory }) {
@@ -168,13 +191,18 @@ export default function StatDuel({
   duel,
   qotdId,
   challenge,
+  sport = "nfl",
 }: {
   duel: Duel;
+  /** Which sport's duel this is: its own saved picks, history and share line. */
+  sport?: Sport;
   /** Today's SQL question — where a finished duel sends you next. */
   qotdId: string;
   /** A friend's result, from the link they shared. */
   challenge: DuelResult | null;
 }) {
+  const { day: DAY_KEY, history: HISTORY_KEY } = keysFor(sport);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [picks, setPicks] = useState<(0 | 1)[]>([]);
   const [current, setCurrent] = useState(0);
   const [hydrated, setHydrated] = useState(false);
@@ -231,6 +259,9 @@ export default function StatDuel({
   keyRef.current = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) return;
+    // The page can hold all three sports' duels, with CSS showing the chosen
+    // one; a hidden duel never answers a key.
+    if (!rootRef.current || rootRef.current.getClientRects().length === 0) return;
     // A focused button or link already acts on Enter; acting here too would
     // skip a round.
     if (e.key === "Enter" && t && (t.tagName === "BUTTON" || t.tagName === "A")) return;
@@ -255,12 +286,12 @@ export default function StatDuel({
   for (let i = Math.min(current, picks.length) - 1; i >= 0 && picks[i] === winnerOf(duel.rounds[i]); i--) streak++;
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div ref={rootRef} className="mx-auto w-full max-w-3xl">
       <header className="text-center">
         <p className="label-broadcast text-gold">stat duel #{duel.number} · {prettyDay(duel.day)}</p>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">Who had more?</h1>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
-          Five head-to-heads on real NFL numbers. No code needed — but every answer comes with the SQL that proves it.
+          Five head-to-heads on real {LEAGUE[sport]} numbers. No code needed — but every answer comes with the SQL that proves it.
           Same five for everyone today.
         </p>
       </header>
@@ -326,6 +357,7 @@ export default function StatDuel({
           history={history}
           challenge={challenge}
           qotdId={qotdId}
+          sport={sport}
           onReview={(i) => setCurrent(i)}
         />
       )}
@@ -469,7 +501,8 @@ function Card({
   const revealed = picked !== undefined;
   const isWinner = revealed && win === index;
   const isPick = picked === index;
-  const shot = side.kind === "player" ? side.headshot ?? PLAYER_HEADSHOTS[side.name]?.url ?? null : null;
+  const other = isOtherSport(round);
+  const shot = side.kind === "player" ? (other ? side.headshot ?? null : side.headshot ?? PLAYER_HEADSHOTS[side.name]?.url ?? null) : null;
   const shown = useCountUp(side.value, revealed && count);
 
   return (
@@ -498,6 +531,11 @@ function Card({
       )}
       {side.kind === "player" ? (
         <Headshot name={side.name} src={shot} size={72} className="border-2" />
+      ) : other ? (
+        // NFL crests stay on NFL data: an MLB "SF" isn't the 49ers.
+        <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-panel-border bg-panel-hover font-display text-lg font-bold text-ink">
+          {side.team}
+        </span>
       ) : (
         <TeamLogo abbr={side.team} size={64} showCode={false} />
       )}
@@ -557,6 +595,18 @@ function ProveIt({ round }: { round: DuelRound }) {
   async function goLive() {
     setBusy(true);
     try {
+      if (isOtherSport(round)) {
+        const [SQL, sports] = await Promise.all([
+          import("sql.js").then((m) => m.default({ locateFile: () => "/sql-wasm.wasm" })),
+          import("@/lib/sport-datasets"),
+        ]);
+        const db = new SQL.Database();
+        await (round.source === "mlb" ? sports.loadMlb(db) : sports.loadNba(db));
+        dbRef.current = db;
+        setLive(true);
+        exec(sql);
+        return;
+      }
       const [SQL, data, box] = await Promise.all([
         import("sql.js").then((m) => m.default({ locateFile: () => "/sql-wasm.wasm" })),
         import("@/lib/fantasy-data"),
@@ -592,6 +642,10 @@ function ProveIt({ round }: { round: DuelRound }) {
         <p className="font-mono text-[10px] text-ink-muted">
           {round.source === "player_weeks"
             ? "The query behind this round, on this season's real box scores"
+            : round.source === "mlb"
+              ? "The query behind this round, on every 2025 MLB box score"
+              : round.source === "nba"
+                ? "The query behind this round, on every 2025-26 NBA box score"
             : "The query behind this round, on the same real data the questions use"}
         </p>
       </div>
@@ -613,13 +667,14 @@ function ProveIt({ round }: { round: DuelRound }) {
                 grid={result}
                 title={round.prompt}
                 subtitle={`${round.scope} · today's DataDraft Stat Duel`}
-                credit={NFLVERSE_CREDIT}
+                preset={isOtherSport(round) ? { team: null, players: null, logos: false } : undefined}
+                credit={round.source === "mlb" ? MLB_CHART_CREDIT : round.source === "nba" ? NBA_CHART_CREDIT : NFLVERSE_CREDIT}
                 shareUrl={`${SITE_URL}/questions/duel`}
                 shareText="Settled it with one SQL query."
               />
             )}
             <span className="font-mono text-[10px] text-ink-muted">
-              Change it — try a third player, or another {round.source === "player_weeks" ? "week" : "season"}.
+              Change it — try a third player, or another {round.source === "player_weeks" ? "week" : isOtherSport(round) ? "stat" : "season"}.
             </span>
           </>
         )}
@@ -687,6 +742,7 @@ function Summary({
   history,
   challenge,
   qotdId,
+  sport,
   onReview,
 }: {
   duel: Duel;
@@ -695,15 +751,16 @@ function Summary({
   history: History;
   challenge: DuelResult | null;
   qotdId: string;
+  sport: Sport;
   onReview: (i: number) => void;
 }) {
   const [note, setNote] = useState<string | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const total = duel.rounds.length;
   const grid = duel.rounds.map((r, i) => picks[i] === winnerOf(r));
-  const link = `${SITE_URL}/questions/duel?r=${encodeDuelResult(duel.number, grid)}`;
+  const link = `${SITE_URL}/questions/duel?${sport === "nfl" ? "" : `sport=${sport}&`}r=${encodeDuelResult(duel.number, grid)}`;
   const text = withIdentity(
-    `DataDraft Stat Duel #${duel.number} 🏈 ${score}/${total}\n${squares(grid)}\nWho had more? Beat me:\n${link}`,
+    `DataDraft Stat Duel #${duel.number} ${BALL[sport]} ${score}/${total}\n${squares(grid)}\nWho had more? Beat me:\n${link}`,
     shareIdentity(loadProgress()),
   );
   const stats = statsOf(history, duel.day, total);

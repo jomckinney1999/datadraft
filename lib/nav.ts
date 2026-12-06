@@ -79,7 +79,7 @@ export const NAV: NavSection[] = [
       {
         title: "Play",
         items: [
-          { href: "/questions/duel", label: "Stat Duel", blurb: "Pick who had more: five real stat matchups a day", badge: "Daily", nflOnly: true },
+          { href: "/questions/duel", label: "Stat Duel", blurb: "Pick who had more: five real stat matchups a day", badge: "Daily" },
           { href: "/questions/roll-call", label: "Roll Call", blurb: "Name every player on today's list, then see the SQL behind it", badge: "Daily", nflOnly: true },
           { href: "/draft", label: "Draft Room", blurb: "Draft a fantasy team with SQL, then play the real season", nflOnly: true },
           { href: "/learn/rapid", label: "Rapid Fire", blurb: "Timed multiple choice: 12 seconds a question" },
