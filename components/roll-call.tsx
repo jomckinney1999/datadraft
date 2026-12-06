@@ -275,7 +275,7 @@ function Board({ puzzle, roster }: { puzzle: RollCallPuzzle; roster: [string, st
             <span className="text-ice">{game.found.length}</span>
             <span className="text-ink-muted"> / {total}</span>
           </span>
-          <span className="flex gap-1.5" aria-label={`${game.misses.length} of ${ROLL_CALL_STRIKES} strikes`}>
+          <span role="img" className="flex gap-1.5" aria-label={`${game.misses.length} of ${ROLL_CALL_STRIKES} strikes`}>
             {Array.from({ length: ROLL_CALL_STRIKES }, (_, i) => (
               <span
                 key={i}
