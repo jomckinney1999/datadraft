@@ -7,11 +7,29 @@
 
 import { createElement } from "react";
 import { QUESTIONS, isDailyQuestion, leagueDay, questionOfTheDay, questionsIn, schemaFor, type Question } from "@/lib/questions";
-import { SPORT_IDS, type Sport } from "@/lib/sport";
+import { SPORT_IDS, sportOfTables, type Sport } from "@/lib/sport";
+import { TOPICS, topicsOf } from "@/lib/topics";
 import { questionIsFree } from "@/lib/pass-gates";
 import QuestionArt from "@/components/question-art";
 
 /** The day before `day`, for the streak check. */
+/**
+ * What the Accepted panel counts against, LeetCode-style: the ids of this
+ * question's sport's bank by difficulty, and its most specific topic (the
+ * smallest one it's in, so "Streaks & gaps" beats "Aggregation").
+ */
+function solveContext(question: Question) {
+  const sport = sportOfTables(question.tables);
+  const bank = QUESTIONS.filter((q) => sportOfTables(q.tables) === sport);
+  const byDiff = { easy: [] as string[], medium: [] as string[], hard: [] as string[] };
+  for (const q of bank) byDiff[q.difficulty].push(q.id);
+  const sizes = new Map<string, string[]>();
+  for (const q of bank) for (const t of topicsOf(q)) sizes.set(t, [...(sizes.get(t) ?? []), q.id]);
+  const mine = topicsOf(question).sort((a, b) => (sizes.get(a)?.length ?? 0) - (sizes.get(b)?.length ?? 0))[0];
+  const topic = mine ? { name: TOPICS.find((t) => t.id === mine)!.name, id: mine, ids: sizes.get(mine) ?? [] } : null;
+  return { bank: byDiff, topic };
+}
+
 function previousDay(day: string): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
@@ -53,6 +71,7 @@ export function workspaceProps(question: Question) {
     // The question's drawing, rendered here on the server and handed to the
     // workspace, so the page doesn't ship every drawing in the bank (~40 kB
     // gzipped) to show one (2026-10-06).
+    solveContext: solveContext(question),
     art: createElement(QuestionArt, { art: question.art, align: "left", className: "absolute inset-0 h-full w-full" }),
   };
 }

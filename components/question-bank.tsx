@@ -24,6 +24,8 @@ import { useRouter } from "next/navigation";
 import { draftIds, savedIds } from "@/lib/workbench";
 import LookToggle from "@/components/look-toggle";
 import { TOPICS, isTopic, type TopicId } from "@/lib/topics";
+import { loadSolveLog, type SolveLog } from "@/lib/solve-log";
+import SolveStats from "@/components/solve-stats";
 import type { Question, QuestionArt as QuestionArtId } from "@/lib/questions";
 // The list arrives as props from the server (app/questions/page.tsx): the
 // bank itself carries every answer key, setup prelude, hint and explanation,
@@ -176,6 +178,7 @@ export default function QuestionBank({
   const seedData = DATASETS.find((d) => d.id === initialData)?.id ?? null;
   const seedLang = initialLang && LANG_VALUES.includes(initialLang) ? (initialLang as QuestionLang) : null;
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
+  const [solveLog, setSolveLog] = useState<SolveLog>({});
   const [hydrated, setHydrated] = useState(false);
   const [lang, setLang] = useState<LangFilter>(
     seedPattern || (seedData && seedData !== "league") ? "sql" : seedLang ?? "all",
@@ -241,6 +244,7 @@ export default function QuestionBank({
 
   useEffect(() => {
     setProgress(loadProgress());
+    setSolveLog(loadSolveLog());
     setSaved(new Set(savedIds()));
     setStarted(draftIds());
     setHydrated(true);
@@ -427,6 +431,20 @@ export default function QuestionBank({
             </span>
           </Link>
         </div>
+
+        {/* ── Your progress: ring, streak, calendar (LeetCode's profile card) ── */}
+        {hydrated ? (
+          <SolveStats
+            items={sport === "all" ? list : list.filter((q) => sportOfTables(q.tables) === sport)}
+            solved={solved}
+            log={solveLog}
+            day={day}
+            qotdStreak={progress.qotdStreak}
+            qotdDone={qotdDone}
+          />
+        ) : (
+          <div aria-hidden className="mt-4 h-[300px] rounded-2xl border border-panel-border bg-panel/50 md:h-[178px]" />
+        )}
 
         {/* ── Progress per language ───────────────────────── */}
         {hydrated && (
