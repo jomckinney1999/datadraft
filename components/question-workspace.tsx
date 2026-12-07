@@ -854,7 +854,13 @@ export default function QuestionWorkspace({
           </section>
 
           {/* ── The workspace ─────────────────────────────── */}
-          <section className="order-2 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+          {/* On wide screens the editor is a pane that stays beside the
+              problem while the left column (tables, hints, solution)
+              scrolls, as on any interview platform; it scrolls on its own
+              when results and Query Doctor make it taller than the screen
+              (2026-12-07: it used to scroll away with the page, leaving the
+              right half empty under a short card). */}
+          <section className="order-2 lg:sticky lg:top-[4.5rem] lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100svh-5.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-2xl">
             <div className="surface rounded-2xl border border-panel-border bg-panel p-4 sm:p-5">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <p className="label-broadcast text-ice">

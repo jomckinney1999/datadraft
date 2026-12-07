@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import {
   EMPTY_PROGRESS,
   loadProgress,
@@ -62,6 +62,11 @@ export default function AccountPage() {
     const err = params.get("error");
     if (err) setError(ERRORS[err] ?? "Something went wrong signing you in.");
 
+    if (!supabaseConfigured()) {
+      setProgress(loadProgress());
+      setState("signed-out");
+      return;
+    }
     const supabase = createClient();
     const {
       data: { user },
@@ -124,6 +129,10 @@ export default function AccountPage() {
   async function sendLink(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!supabaseConfigured()) {
+      setError("Sign-in isn't switched on here yet. Your progress is saved in this browser in the meantime.");
+      return;
+    }
     setState("sending");
     const supabase = createClient();
     const { error: signInError } = await supabase.auth.signInWithOtp({
