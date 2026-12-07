@@ -1,5 +1,7 @@
 # DataDraft — Session Handoff
 
+> **Historical (August 2026).** The live handoff between AIs is `docs/AI_HANDOFF.md`.
+
 *Written 2026-08-09 after the Aug MVP build-out. Give this file to Claude Code to continue the work with full context. It complements — doesn't replace — `CLAUDE.md` (always in effect) and `docs/PLAN.md` (positioning source of truth).*
 
 ## What this project is

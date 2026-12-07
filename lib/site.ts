@@ -7,3 +7,19 @@
 export const SITE_URL = "https://data-draft.vercel.app";
 export const REPO = "jomckinney1999/datadraft";
 export const REPO_URL = `https://github.com/${REPO}`;
+
+/** Where beta feedback, bug reports and support questions go (the owner's call, 2026-12-07). */
+export const SUPPORT_EMAIL = "datadraftofficial@gmail.com";
+
+/**
+ * A mailto link with the page filled in, so a report says where it happened.
+ * `ref` is an error digest when there is one. Nothing else about the visitor
+ * goes in: the email client shows the message before anything is sent.
+ */
+export function feedbackHref(path?: string, ref?: string): string {
+  const subject = ref ? "DataDraft beta: something broke" : "DataDraft beta feedback";
+  const lines = [path ? `Page: ${path}` : "", ref ? `Ref: ${ref}` : "", "", "What happened (or what you'd change):", ""];
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+    lines.filter((l, i) => l || i > 1).join("\n"),
+  )}`;
+}

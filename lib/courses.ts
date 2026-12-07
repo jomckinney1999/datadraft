@@ -199,7 +199,7 @@ export const COURSES: Course[] = [
     title: "R & the Tidyverse",
     mark: "R",
     blurb:
-      "dplyr and ggplot2, executing live in your browser. A huge share of public sports analytics is published in R — reading it is a real edge.",
+      "dplyr runs live in your browser; ggplot2 is taught, not drawn here. A huge share of public sports analytics is published in R — reading it is a real edge.",
     hours: 9,
     lessons: 46,
     projects: 1,
