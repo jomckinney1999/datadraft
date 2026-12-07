@@ -6,6 +6,8 @@
  *   • At the top of the page the full menu stays hidden — only the wordmark
  *     and a Menu control sit over the hero, so the first screen is one
  *     composition (headline + CTAs), not a nav dashboard.
+ *   • Sign in (Account once signed in) sits beside Menu, so a returning
+ *     member never has to open the panel to find it.
  *   • Menu opens a panel with every section, search, theme and Start free.
  *   • After a short scroll, a floating glass bar slides in with the same
  *     links in a row, and its wordmark folds down into the DD mark
@@ -22,6 +24,7 @@ import BrandLogo from "@/components/brand-mark";
 import { NavDrawerSections, NavDropdown } from "@/components/nav-menu";
 import SiteSearch from "@/components/site-search";
 import LookToggle from "@/components/look-toggle";
+import AccountLink from "@/components/account-link";
 import { NAV } from "@/lib/nav";
 
 const SECTIONS = NAV.filter((s) => s.href !== "/dashboard");
@@ -78,6 +81,7 @@ export default function SiteNav() {
               <SportSwitcher className="mr-1" />
               <SiteSearch compact />
               <LookToggle compact />
+              <AccountLink className="flex h-9 items-center rounded-xl border border-turf/50 bg-night/50 px-3 font-mono text-[11px] uppercase tracking-wider text-turf backdrop-blur-md transition-colors hover:border-turf hover:bg-turf/15" />
               <button
                 type="button"
                 onClick={() => setOpen(true)}
@@ -129,9 +133,7 @@ export default function SiteNav() {
                   anchor="right"
                 />
               ))}
-              <Link href="/account" className={LINK}>
-                Account
-              </Link>
+              <AccountLink className={LINK} />
               <div className="ml-1 flex items-center gap-1.5 border-l border-panel-border/70 pl-3">
                 <SiteSearch compact />
                 <LookToggle compact />
@@ -146,6 +148,7 @@ export default function SiteNav() {
 
             <div className="flex items-center gap-1 lg:hidden">
               <SiteSearch compact />
+              <AccountLink className="whitespace-nowrap px-2 font-mono text-[11px] uppercase tracking-wider text-turf hover:text-pop" />
               <button
                 type="button"
                 onClick={() => setOpen(true)}
@@ -204,13 +207,10 @@ export default function SiteNav() {
 
             <div className="flex-1 overflow-y-auto px-3 py-3">
               <NavDrawerSections sections={SECTIONS} current={null} onNavigate={() => setOpen(false)} />
-              <Link
-                href="/account"
+              <AccountLink
                 onClick={() => setOpen(false)}
                 className="mt-1 block rounded-xl px-3 py-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted transition-colors hover:bg-panel-hover hover:text-ink"
-              >
-                Account
-              </Link>
+              />
             </div>
 
             <div className="space-y-2 border-t border-panel-border p-3">

@@ -266,7 +266,64 @@ type WebRShell = {
   init: () => Promise<void>;
   installPackages: (pkgs: string[]) => Promise<void>;
   evalRString: (code: string) => Promise<string>;
+  interrupt: () => void;
+  close: () => void;
 };
+
+// R has a clock too (2026-12-07). WebR already runs R in its own worker, so
+// `repeat {}` never froze the tab, but it never ended either, and every run
+// after it queued behind it for good. Past R_TIME_LIMIT_MS the run is
+// interrupted; if R doesn't stop within R_GRACE_MS (an interrupt needs R to
+// reach a point where it checks), WebR is closed and the next run boots a
+// fresh one. Booting (the download, dplyr) is never on the clock.
+export const R_TIME_LIMIT_MS = 10_000;
+const R_GRACE_MS = 1_500;
+
+export const R_TIMEOUT_ERROR =
+  `Your code ran for more than ${R_TIME_LIMIT_MS / 1000} seconds and was stopped. ` +
+  "Look for a loop that never ends: a repeat with no break, or a while whose condition never turns FALSE.";
+
+// One R run at a time, so a clock starts when its run does.
+let rQueue: Promise<unknown> = Promise.resolve();
+
+async function runRTimed(code: string): Promise<string> {
+  const webR = await getR();
+  const run = webR.evalRString(code);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const wait = (ms: number) =>
+    new Promise<"timeout">((resolve) => {
+      timer = setTimeout(() => resolve("timeout"), ms);
+    });
+  try {
+    const first = await Promise.race([run, wait(R_TIME_LIMIT_MS)]);
+    if (first !== "timeout") return first;
+    clearTimeout(timer);
+    try {
+      webR.interrupt();
+    } catch {
+      /* no interrupt channel: closing below still stops it */
+    }
+    const second = await Promise.race([run.then(() => "done" as const, () => "done" as const), wait(R_GRACE_MS)]);
+    if (second === "timeout") {
+      try {
+        webR.close();
+      } catch {
+        /* already gone */
+      }
+      rPromise = null;
+      status.r = "idle";
+    }
+    throw new Error(R_TIMEOUT_ERROR);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function runR(code: string): Promise<string> {
+  const run = rQueue.then(() => runRTimed(code));
+  rQueue = run.catch(() => undefined);
+  return run;
+}
 
 let rPromise: Promise<WebRShell> | null = null;
 
@@ -316,10 +373,9 @@ export async function runCode(lang: Lang, code: string, opts: { core?: boolean }
 
     if (lang === "python") return await runPython(code, Boolean(opts.core));
 
-    const webR = await getR();
     // Capture printed output the same way the console would show it.
     const wrapped = `paste(capture.output({\n${code}\n}), collapse = "\\n")`;
-    const out = await webR.evalRString(wrapped);
+    const out = await runR(wrapped);
     return { stdout: String(out).trim(), error: null };
   } catch (err) {
     return { stdout: "", error: cleanError(err) };
