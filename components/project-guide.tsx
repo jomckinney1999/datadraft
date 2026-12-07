@@ -11,6 +11,7 @@ import AppNav from "@/components/app-nav";
 import ProjectArt from "@/components/project-art";
 import LeagueLab from "@/components/league-lab";
 import type { Project } from "@/lib/projects";
+import { projectSkills, skillName } from "@/lib/skills";
 import { REPO_URL } from "@/lib/site";
 
 function StartLink({
@@ -101,6 +102,7 @@ export default function ProjectGuide({ project }: { project: Project }) {
               </span>
             ))}
           </div>
+          <SkillLine labels={project.skills} />
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <StartLink project={project} className="btn-gold inline-flex" />
             {/* The notebook is also served from this site, so a learner is
@@ -253,5 +255,19 @@ export default function ProjectGuide({ project }: { project: Project }) {
         </div>
       </main>
     </>
+  );
+}
+
+function SkillLine({ labels }: { labels: string[] }) {
+  const record = projectSkills(labels);
+  if (!record.requires.length && !record.teaches.length) return null;
+  const uses = record.requires.map(skillName).join(", ");
+  const adds = record.teaches.map(skillName).join(", ");
+  return (
+    <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+      {uses && <>Uses {uses}.</>}
+      {uses && adds && " "}
+      {adds && <>Adds {adds}.</>}
+    </p>
   );
 }
