@@ -157,9 +157,10 @@ export default function AccountPage() {
   }
 
   async function signOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    window.location.href = "/account";
+    // Saves to the account first, then clears this browser's copy only if
+    // that save landed (lib/sign-out.ts).
+    const { signOutHere } = await import("@/lib/sign-out");
+    await signOutHere();
   }
 
   async function deleteAccount() {
