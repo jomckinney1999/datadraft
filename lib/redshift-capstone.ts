@@ -202,6 +202,42 @@ export type RedshiftLabStatus = {
   reason: string;
 };
 
+/**
+ * File to staging model to fact. Shown on the capstone page. The dbt
+ * project in dbt/nfl_capstone is this same graph, run on DuckDB.
+ */
+export const CAPSTONE_LINEAGE = [
+  { file: "week_results.csv", model: "stg_week_results", fact: "fct_player_week" },
+  { file: "games.csv", model: "stg_games", fact: "fct_player_week" },
+] as const;
+
+/**
+ * One row per player-week, with the one game that team played. SQLite, so
+ * the page can run it. The dbt model is the same join.
+ */
+export const CAPSTONE_FACT_SQL = `SELECT
+  w.player || '-' || w.season || '-' || w.week AS player_week_key,
+  w.player,
+  w.team,
+  w.position,
+  w.season,
+  w.week,
+  w.fantasy_pts,
+  g.game_id,
+  CASE WHEN g.home_team = w.team THEN g.away_team ELSE g.home_team END AS opponent
+FROM week_results w
+LEFT JOIN games g
+  ON g.season = w.season
+ AND g.week = w.week
+ AND (g.home_team = w.team OR g.away_team = w.team)`;
+
+/** Grain check: a fanned-out join makes fact_rows bigger than distinct_keys. */
+export const CAPSTONE_FACT_CHECK = `SELECT COUNT(*) AS fact_rows,
+       COUNT(DISTINCT player_week_key) AS distinct_keys
+FROM (
+${CAPSTONE_FACT_SQL}
+)`;
+
 /** The cluster is off. Nothing in this function opens a connection. */
 export function redshiftLabStatus(): RedshiftLabStatus {
   return {

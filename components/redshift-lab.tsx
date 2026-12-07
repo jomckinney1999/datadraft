@@ -9,6 +9,9 @@
 import { useState } from "react";
 import CodeEditor from "@/components/code-editor";
 import {
+  CAPSTONE_FACT_CHECK,
+  CAPSTONE_FACT_SQL,
+  CAPSTONE_LINEAGE,
   REDSHIFT_CHECKS,
   REDSHIFT_DDL,
   REDSHIFT_FILES,
@@ -29,6 +32,7 @@ export default function RedshiftLab() {
   const [sql, setSql] = useState(REDSHIFT_CHECKS[0].sql);
   const [grid, setGrid] = useState<QueryExecResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [ran, setRan] = useState<"fact" | "files" | null>(null);
 
   async function ensureDb(): Promise<Database> {
     if (db) return db;
@@ -52,7 +56,7 @@ export default function RedshiftLab() {
       setDb(next);
       return next;
     } catch (err) {
-      const message = err instanceof Error ? err.message : "The lesson database didn't load.";
+      const message = err instanceof Error ? err.message : "The files didn't load.";
       setLoadError(message);
       throw err;
     } finally {
@@ -60,15 +64,25 @@ export default function RedshiftLab() {
     }
   }
 
-  async function run() {
+  async function runSql(statement: string) {
     setError(null);
     setGrid(null);
     try {
       const database = await ensureDb();
-      setGrid(execGrid(database, sql));
+      setGrid(execGrid(database, statement));
     } catch (err) {
       setError(err instanceof Error ? err.message : "That statement didn't run.");
     }
+  }
+
+  function run() {
+    setRan("files");
+    return runSql(sql);
+  }
+
+  function runFact() {
+    setRan("fact");
+    return runSql(CAPSTONE_FACT_CHECK);
   }
 
   function pick(next: RedshiftCheck) {
@@ -79,6 +93,47 @@ export default function RedshiftLab() {
   }
 
   const shown = grid ? grid.values.slice(0, 8) : [];
+
+  function resultTable() {
+    if (!grid && !error && !loadError) return null;
+    return (
+      <>
+        {loadError && <p className="mt-2 text-sm text-gold">{loadError}</p>}
+        {error && <p className="mt-2 text-sm text-gold">{error}</p>}
+        {grid && (
+          <div className="mt-3 overflow-x-auto rounded-xl border border-panel-border">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-night/40 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                <tr>
+                  {grid.columns.map((column) => (
+                    <th key={column} className="px-3 py-2 font-semibold">
+                      {column}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((row, i) => (
+                  <tr key={i} className="border-t border-panel-border">
+                    {row.map((cell, j) => (
+                      <td key={j} className="px-3 py-2 text-ink">
+                        {cell === null ? "NULL" : String(cell)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {grid.values.length > shown.length && (
+              <p className="border-t border-panel-border px-3 py-2 font-mono text-[10px] text-ink-muted">
+                Showing {shown.length} of {grid.values.length} rows
+              </p>
+            )}
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <section className="mt-10" aria-labelledby="redshift-lab-title">
@@ -119,6 +174,28 @@ export default function RedshiftLab() {
         created.
       </p>
 
+      <div className="mt-6">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted">Lineage</p>
+        <ul className="mt-2 space-y-1">
+          {CAPSTONE_LINEAGE.map((edge) => (
+            <li key={edge.file} className="font-mono text-[12px] text-ink">
+              {edge.file} → {edge.model} → {edge.fact}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-sm text-ink-soft">
+          The models live in <code className="text-ink">dbt/nfl_capstone</code> and run on DuckDB, on these files.
+          Redshift would be the same models and a different profile. That profile is empty.
+        </p>
+        <pre className="mt-3 overflow-x-auto rounded-2xl border border-panel-border bg-night/40 p-4 font-mono text-[12px] leading-relaxed text-ink">
+          {CAPSTONE_FACT_SQL}
+        </pre>
+        <button type="button" onClick={runFact} disabled={loading} className="btn-turf mt-3 text-sm disabled:opacity-60">
+          {loading ? "Loading the files…" : "Run the fact"}
+        </button>
+        {ran === "fact" && resultTable()}
+      </div>
+
       <div className="mt-6 flex flex-wrap gap-2">
         {REDSHIFT_CHECKS.map((item) => (
           <button
@@ -147,39 +224,7 @@ export default function RedshiftLab() {
       <p className="mt-2 text-sm text-ink-soft">
         This result is not from Redshift. The cluster is off, so the statement runs on week_results.csv and games.csv.
       </p>
-      {loadError && <p className="mt-2 text-sm text-gold">{loadError}</p>}
-      {error && <p className="mt-2 text-sm text-gold">{error}</p>}
-      {grid && (
-        <div className="mt-3 overflow-x-auto rounded-xl border border-panel-border">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-night/40 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-              <tr>
-                {grid.columns.map((column) => (
-                  <th key={column} className="px-3 py-2 font-semibold">
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((row, i) => (
-                <tr key={i} className="border-t border-panel-border">
-                  {row.map((cell, j) => (
-                    <td key={j} className="px-3 py-2 text-ink">
-                      {cell === null ? "NULL" : String(cell)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {grid.values.length > shown.length && (
-            <p className="border-t border-panel-border px-3 py-2 font-mono text-[10px] text-ink-muted">
-              Showing {shown.length} of {grid.values.length} rows
-            </p>
-          )}
-        </div>
-      )}
+      {ran !== "fact" && resultTable()}
     </section>
   );
 }
