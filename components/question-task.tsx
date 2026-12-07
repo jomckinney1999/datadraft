@@ -84,7 +84,7 @@ export function QuestionTask({
       </p>
       {returns && (
         <div className="task-returns mt-4 rounded-xl px-3 py-2.5">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ice">Return exactly</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ice">Return</p>
           <p className="mt-1 text-sm leading-relaxed text-ink">
             <ReturnsLine returns={returns} expected={expected} />
           </p>

@@ -121,8 +121,9 @@ function gridDiag(
   if (!mine) {
     return `Your query returned no rows. The answer is ${rows(key)} row${plural(rows(key))} with columns ${cols(key)}.`;
   }
-  if (cols(mine).toLowerCase() !== cols(key).toLowerCase()) {
-    return `Your grid has columns ${cols(mine) || "(none)"}. The answer has ${cols(key)} — same columns, same order, same names.`;
+  const names = (r?: QueryExecResult) => (r?.columns ?? []).map((c) => c.toLowerCase()).sort().join();
+  if (names(mine) !== names(key)) {
+    return `Your grid has columns ${cols(mine) || "(none)"}. The answer has ${cols(key)}: the same names, in any order.`;
   }
   if (rows(mine) !== rows(key)) {
     return `Right columns, wrong count: you returned ${rows(mine)} row${plural(rows(mine))}, the answer has ${rows(key)}. Check the filter, the grouping, or the LIMIT.`;

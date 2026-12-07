@@ -1467,6 +1467,29 @@ print(dict(df["team"].value_counts().head(4)))`);
   console.log(`function questions         : ${questionFn} keys checked against their tests; ${caught} of ${WRONG.length} known-wrong answers caught`);
 }
 
+// Column order isn't graded (lib/sql-grade.ts alignColumns, 2026-12-07):
+// the right columns in any order pass when the names match, in any case.
+// Wrong values, a renamed column out of order, or a missing column still
+// fail. The first query is the one a tester was marked wrong for.
+{
+  const grade = await loadProjectTs(path.join(root, "lib/sql-grade.ts"), root);
+  const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
+  const q = qs.QUESTIONS.find((x) => x.id === "rough-afternoon");
+  const key = db.exec(q.expected)[0];
+  const cases = [
+    [true, "SELECT PLAYER,FANTASY_PTS, season, week FROM WEEK_RESULTS ORDER BY FANTASY_PTS ASC, player LIMIT 5"],
+    [true, "SELECT week, season, fantasy_pts, player FROM week_results ORDER BY fantasy_pts, player LIMIT 5"],
+    [true, "SELECT player AS p, season, week, fantasy_pts AS pts FROM week_results ORDER BY fantasy_pts, player LIMIT 5"],
+    [false, "SELECT player, fantasy_pts AS pts, season, week FROM week_results ORDER BY fantasy_pts, player LIMIT 5"],
+    [false, "SELECT player, fantasy_pts, season, week FROM week_results ORDER BY fantasy_pts DESC, player LIMIT 5"],
+    [false, "SELECT player, fantasy_pts, season FROM week_results ORDER BY fantasy_pts, player LIMIT 5"],
+  ];
+  for (const [want, sql] of cases) {
+    const got = grade.resultsMatch(db.exec(sql)[0], key, q.orderMatters ?? false);
+    if (got !== want) problems.push(`column-order grading: ${want ? "marks a right answer wrong" : "passes a wrong answer"}: ${sql}`);
+  }
+}
+
 // The free Spreadsheet's drill book (lib/excel-drills.ts): ungraded, but a
 // suggested formula that errors is a broken promise on a free page.
 let sheetDrillsChecked = 0;
