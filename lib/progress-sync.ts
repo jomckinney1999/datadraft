@@ -12,7 +12,7 @@
  * thing a learner would actually be upset to lose.
  */
 
-import { createClient } from "@/lib/supabase/client";
+import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { loadProgress, saveProgress, type Progress } from "@/lib/progress";
 import { readStoredModule, MODULE_STORAGE_KEY } from "@/lib/use-module";
 import { PAYWALL_LIVE, type PassPlan } from "@/lib/season-pass";
@@ -76,6 +76,7 @@ export async function refreshPass(force = false): Promise<PassStatus | null> {
   try {
     const last = Number(localStorage.getItem(PASS_CHECKED_KEY) ?? 0);
     if (!force && Date.now() - last < PASS_RECHECK_MS) return null;
+    if (!supabaseConfigured()) return null;
     const supabase = createClient();
     const {
       data: { user },
@@ -158,6 +159,7 @@ function merge(local: Progress, remote: Row | null): Progress {
  * write the result back to both. Safe to call on every sign-in and page load.
  */
 export async function syncProgress(): Promise<Progress | null> {
+  if (!supabaseConfigured()) return null;
   const supabase = createClient();
   const {
     data: { user },
@@ -201,6 +203,7 @@ export async function syncProgress(): Promise<Progress | null> {
 
 /** Write the current device's progress up. No-op when signed out. */
 export async function pushProgress(progress?: Progress): Promise<void> {
+  if (!supabaseConfigured()) return;
   const supabase = createClient();
   const {
     data: { user },

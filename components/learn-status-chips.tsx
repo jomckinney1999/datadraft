@@ -127,7 +127,10 @@ export default function LearnStatusChips({
         title={ticketsTitle}
         body={ticketsBody}
         sr={`${ticketsTitle}. ${ticketsBody}`}
-        className={dense ? "lg:!hidden xl:!inline-flex" : ""}
+        // The bar's content is capped at 72rem, so at no width does a third
+        // chip fit beside six tabs and the sport switcher: from xl it showed
+        // as a clipped sliver (2026-12-07). It's in the drawer.
+        className={dense ? "!hidden" : ""}
       >
         <button type="button" aria-label={ticketsTitle} className="status-chip shrink-0 cursor-help !px-2 !py-1 text-gold">
           <TicketIcon />
