@@ -15,6 +15,7 @@ import {
   markQuestionAnswered,
 } from "@/lib/interview-progress";
 import { resultsMatch, execGrid } from "@/lib/sql-grade";
+import { runSqlTimed } from "@/lib/sql-timed";
 import { playSfx } from "@/lib/sfx";
 import CodeEditor from "@/components/code-editor";
 import Coach, { celebrationFor } from "@/components/coach";
@@ -127,11 +128,18 @@ export default function InterviewWorkspace({
     return execGrid(db, text);
   }
 
-  function handleRun() {
+  /** The learner's statement, off the main thread with a time limit. */
+  async function runMine(text: string): Promise<QueryExecResult> {
+    const db = dbRef.current;
+    if (!db) throw new Error("SQL engine still loading.");
+    return runSqlTimed(db, text);
+  }
+
+  async function handleRun() {
     setRunError(null);
     setFeedback(null);
     try {
-      const res = runSql(sql);
+      const res = await runMine(sql);
       setRunResult(res ?? { columns: [], values: [] });
     } catch (err) {
       setRunResult(null);
@@ -152,12 +160,12 @@ export default function InterviewWorkspace({
     }
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     if (!question || feedback === "correct") return;
     setRunError(null);
     let mine: QueryExecResult | undefined;
     try {
-      mine = runSql(sql);
+      mine = await runMine(sql);
       setRunResult(mine ?? { columns: [], values: [] });
     } catch (err) {
       setRunError(err instanceof Error ? err.message : String(err));
