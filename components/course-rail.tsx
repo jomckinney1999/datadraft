@@ -53,6 +53,9 @@ function RailCard({ course }: { course: Course }) {
         <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-ink-muted">
           {course.blurb}
         </p>
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+          {course.runs}
+        </p>
         <p
           className={`mt-auto pt-2 font-mono text-[10px] font-bold uppercase tracking-wider ${
             live ? accentText : "text-ink-muted"

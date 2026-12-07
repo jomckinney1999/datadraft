@@ -26,18 +26,18 @@ const SCOUTING: Record<string, string> = {
   "sql-fundamentals":
     "The consensus #1 overall. Every analyst job posting asks for it — SELECT through JOINs and window functions, every query run against a real database.",
   "sql-advanced":
-    "Second-round riser. CTEs, views, triggers, indexing — the difference between writing a query and building something a team can run.",
+    "CTEs and windows run here. Views, triggers, and indexes are lessons.",
   python:
     "Blue-chip prospect with the highest ceiling. Runs live in your browser — variables to DataFrames without installing anything.",
   stats:
     "The film-study pick. Won't light up a stat sheet, but it's why anyone believes the numbers you put in front of them.",
   git: "Undervalued by every draft board. Teams expect it on day one and almost nobody teaches it.",
   r: "Specialist with a real role. A huge share of public sports analytics is published in R — reading it is an edge.",
-  excel: "Still the most-used tool in the building. Unglamorous, unavoidable, on more postings than anything else here.",
+  excel: "Formulas run in the browser, graded on the value they produce.",
   tableau:
-    "The presentation weapon. Builds the dashboard a stakeholder can run without you in the room.",
+    "Teaches the dashboard. The chart builder here is not Tableau.",
   powerbi:
-    "The enterprise starter. Data modelling and real DAX, which is what most big organisations actually run.",
+    "DAX measures run in the builder. Power BI itself does not.",
   ai: "Rookie with the loudest hype. Taught here as a tool with known failure modes, not a magic box.",
 };
 

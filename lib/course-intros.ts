@@ -100,6 +100,12 @@ export const COURSE_INTROS: CourseIntro[] = [
       "Take a 40-line query and restructure it so someone else can follow it",
       "Explain why one version of a query beats another instead of guessing",
     ],
+    howItWorks: [
+      "Lessons are short, one idea at a time.",
+      "CTEs, windows, and the other SELECT work run and get graded here.",
+      "Views, temp tables, triggers, and CREATE INDEX are lessons. Those statements return no rows, so this page does not run them.",
+      "Nothing to install. A free account keeps your progress.",
+    ],
   },
   {
     moduleId: "python",
@@ -159,9 +165,9 @@ export const COURSE_INTROS: CourseIntro[] = [
     ],
     howItWorks: [
       "Lessons are short, one idea at a time.",
-      "This course is reasoning rather than code — questions put you in a situation and ask what you'd conclude.",
-      "Get one wrong and you'll see the answer and why, then it comes back a couple of snaps later.",
-      "Nothing to install; your progress saves in this browser.",
+      "The opening lessons are judgment: what you would conclude from a handful of numbers.",
+      "Later lessons run real Python in this tab and grade what it prints.",
+      "Nothing to install. A free account keeps your progress.",
     ],
   },
   {
@@ -205,6 +211,75 @@ export const COURSE_INTROS: CourseIntro[] = [
     outcome: [
       "Do a full filter-group-summarise pass in dplyr",
       "Read a tidyverse script without getting lost in the pipes",
+    ],
+  },
+  {
+    moduleId: "tableau",
+    greeting:
+      "Tableau does not run in this browser. The lessons teach the ideas, and each one ends on a chart in our builder.",
+    whatYouLearn: [
+      "Dimensions and measures",
+      "Marks, filters, and a calculation",
+      "What a dashboard is for",
+    ],
+    dataset: {
+      line: "The same weekly scoring as the SQL courses, drawn in the chart builder.",
+    },
+    outcome: [
+      "Build a bar, a line, and a filtered view here",
+      "Take that idea into Tableau Public, which is where the file actually lives",
+    ],
+    howItWorks: [
+      "Lessons are short, one idea at a time.",
+      "You answer questions, then build one chart here. That builder is not Tableau.",
+      "The dashboard file is made in Tableau Public.",
+      "Your progress saves in this browser.",
+    ],
+  },
+  {
+    moduleId: "powerbi",
+    greeting:
+      "Power BI Desktop does not run here. The lessons teach the model, and you write a DAX measure in our builder.",
+    whatYouLearn: [
+      "A star schema, and why the relationship matters",
+      "A measure, and why a calculated column is a different thing",
+      "CALCULATE, and why the total can disagree with the rows",
+    ],
+    dataset: {
+      line: "The same weekly scoring, as a small model the DAX builder can filter.",
+    },
+    outcome: [
+      "Write a measure whose total is right, not only the rows",
+      "Build the report file in Power BI Desktop",
+    ],
+    howItWorks: [
+      "Lessons are short, one idea at a time.",
+      "You answer questions, then write one measure here. That builder is not Power BI.",
+      "The report file is made in Power BI Desktop.",
+      "Your progress saves in this browser.",
+    ],
+  },
+  {
+    moduleId: "ai",
+    greeting:
+      "This course is about checking a model's answer. The page does not call one.",
+    whatYouLearn: [
+      "What a model is doing when it sounds sure",
+      "A prompt that names the table, the grain, and the check",
+      "When you still have to run the query yourself",
+    ],
+    dataset: {
+      line: "Worked questions over the same scoring tables, judged by you.",
+    },
+    outcome: [
+      "Say what you would verify before trusting a generated query",
+      "Spot a confident answer that never looked at the data",
+    ],
+    howItWorks: [
+      "Lessons are short, one idea at a time.",
+      "These are judgment questions. No model is called from this page.",
+      "Get one wrong and you'll see the answer and why.",
+      "Your progress saves in this browser.",
     ],
   },
 ];

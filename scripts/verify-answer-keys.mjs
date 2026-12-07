@@ -2014,6 +2014,68 @@ console.log(`viz drills checked       : ${vizChecked} (Tableau-style views, run 
 console.log(`dax drills checked       : ${daxChecked} (Power BI-style measures, every matrix cell)`);
 if (skippedR) console.log(`R keys skipped (no Node WebR): ${skippedR}`);
 console.log(`card art ids checked      : ${artChecked} (courses, builds, cases, units)`);
+
+stage("Catalogue says what runs");
+{
+  const courses = await loadProjectTs(path.join(root, "lib/courses.ts"), root);
+  const byId = new Map(curriculum.COURSE.units.map((u) => [u.id, u]));
+  const codeTypes = ["query", "code", "formula"];
+  for (const course of courses.COURSES) {
+    if (typeof course.liveCode !== "boolean") problems.push(`course ${course.id} has no liveCode flag`);
+    if (typeof course.runs !== "string" || course.runs.length < 8) problems.push(`course ${course.id} has no runs line`);
+    const mod = curriculum.MODULES.find((m) => m.id === course.moduleId);
+    if (!mod) {
+      problems.push(`course ${course.id} has no module`);
+      continue;
+    }
+    const types = [];
+    for (const id of mod.unitIds) {
+      const unit = byId.get(id);
+      if (!unit) continue;
+      for (const lesson of unit.lessons) {
+        for (const ex of lesson.exercises ?? []) types.push(ex.type);
+      }
+    }
+    const runsCode = types.some((t) => codeTypes.includes(t));
+    if (course.liveCode !== runsCode) {
+      problems.push(
+        `course ${course.id} liveCode is ${course.liveCode}, but its lessons ${runsCode ? "do" : "do not"} grade SQL, Python, R, or Excel`,
+      );
+    }
+  }
+  const notes = courses.LESSON_ONLY_UNITS;
+  for (const id of Object.keys(notes)) {
+    const unit = byId.get(id);
+    if (!unit) {
+      problems.push(`lesson-only unit ${id} is not in the curriculum`);
+      continue;
+    }
+    if (typeof notes[id] !== "string" || notes[id].length < 8) problems.push(`lesson-only unit ${id} has no note`);
+    const queries = [];
+    for (const lesson of unit.lessons) {
+      for (const ex of lesson.exercises ?? []) {
+        if (ex.type === "query" || ex.type === "code" || ex.type === "formula") queries.push(ex);
+      }
+    }
+    if (id === "u20" || id === "u21") {
+      if (queries.length) problems.push(`${id} grades runnable code; it is marked as a lesson`);
+    } else {
+      for (const ex of queries) {
+        const sql = String(ex.expected ?? "");
+        if (/^\s*create\s+(index|view|temp|trigger)/i.test(sql)) {
+          problems.push(`${id} grades a CREATE statement`);
+        }
+      }
+      if (id === "u22" && !queries.some((ex) => /^\s*explain\b/i.test(String(ex.expected ?? "")))) {
+        problems.push("u22 no longer runs an EXPLAIN query");
+      }
+      if (id === "sa-temp" && queries.length === 0) {
+        problems.push("sa-temp lost the SELECT that stands in for the temp table");
+      }
+    }
+  }
+}
+
 console.log(`prose facts checked       : ${factsChecked} (lib/lesson-facts.generated.ts vs the database)`);
 console.log(`stat duel rounds checked  : ${duelChecked} (180 days from launch, numbers vs their SQL)`);
 console.log(`roll call lists checked   : ${rollCallLists} lists at every week on file and ${rollCallChecked} days, board vs its SQL; pandas run for ${rollCallPy}`);

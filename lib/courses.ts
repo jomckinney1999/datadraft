@@ -33,8 +33,27 @@ export type Course = {
   level: string;
   accent: "turf" | "gold";
   status: CourseStatus;
-  /** True when exercises execute the learner's real code. */
-  liveCode?: boolean;
+  /**
+   * True when this course grades the learner's SQL, Python, R, or Excel.
+   * A chart builder or a DAX measure is not this: Tableau, Power BI, and Git
+   * stay lessons, because those products are not hosted here.
+   */
+  liveCode: boolean;
+  /** One line on the card. What the page runs. */
+  runs: string;
+};
+
+/**
+ * Units whose product statement is taught, not executed.
+ * Views, temp tables, triggers, and CREATE INDEX return no result grid, so
+ * the grader cannot check them. A SELECT or an EXPLAIN on the same unit
+ * still runs.
+ */
+export const LESSON_ONLY_UNITS: Record<string, string> = {
+  u20: "Lesson. This page does not run CREATE VIEW.",
+  "sa-temp": "The SELECT runs. CREATE TEMP TABLE is a lesson.",
+  u21: "Lesson. This page does not run CREATE TRIGGER.",
+  u22: "EXPLAIN runs here. CREATE INDEX is a lesson.",
 };
 
 export const COURSES: Course[] = [
@@ -52,6 +71,7 @@ export const COURSES: Course[] = [
     accent: "turf",
     status: "live",
     liveCode: true,
+    runs: "Your SQL runs here.",
   },
   {
     // CTEs/recursion and EXPLAIN QUERY PLAN run real, gradable query
@@ -67,7 +87,7 @@ export const COURSES: Course[] = [
     title: "Advanced SQL",
     mark: "SQL II",
     blurb:
-      "Twenty-five modules in order: mental models, CTEs, window functions, views, indexing, and the analytical work after that.",
+      "CTEs, window functions, and the queries after that, run here. Views, indexes, and triggers are lessons on the same path.",
     hours: 6,
     lessons: 25,
     projects: 1,
@@ -75,6 +95,7 @@ export const COURSES: Course[] = [
     accent: "turf",
     status: "live",
     liveCode: true,
+    runs: "Your queries run here. Views and indexes are lessons.",
   },
   {
     id: "python",
@@ -90,6 +111,7 @@ export const COURSES: Course[] = [
     accent: "gold",
     status: "live",
     liveCode: true,
+    runs: "Your Python runs here.",
   },
   {
     id: "stats",
@@ -104,6 +126,8 @@ export const COURSES: Course[] = [
     level: "Beginner → Advanced",
     accent: "turf",
     status: "live",
+    liveCode: true,
+    runs: "Later lessons run Python. The first ones are judgment.",
   },
   {
     id: "excel",
@@ -111,13 +135,15 @@ export const COURSES: Course[] = [
     title: "Excel for Analysts",
     mark: "XL",
     blurb:
-      "Lookups, PivotTables, and workbooks someone else can actually use. The tool that appears on more job postings than every other skill here.",
+      "Lookups, PivotTables, and formulas that run in this browser, graded on the value they produce.",
     hours: 10,
     lessons: 52,
     projects: 1,
     level: "Beginner → Advanced",
     accent: "gold",
     status: "live",
+    liveCode: true,
+    runs: "Your formulas run here.",
   },
   {
     id: "tableau",
@@ -125,13 +151,15 @@ export const COURSES: Course[] = [
     title: "Tableau for Data Visualization",
     mark: "Tab",
     blurb:
-      "Build dashboards a stakeholder can use without you in the room — LODs, table calcs, and a published portfolio URL at the end.",
+      "What a Tableau view, calculation, and dashboard are for. You build a chart here. The Tableau file is made in Tableau Public.",
     hours: 10,
     lessons: 48,
     projects: 2,
     level: "Beginner → Advanced",
     accent: "turf",
     status: "live",
+    liveCode: false,
+    runs: "Lessons, plus a chart builder. Not Tableau.",
   },
   {
     id: "powerbi",
@@ -139,13 +167,15 @@ export const COURSES: Course[] = [
     title: "Power BI & DAX",
     mark: "PBI",
     blurb:
-      "Data modelling, star schemas, and real DAX — CALCULATE included. The BI tool most enterprises actually run.",
+      "What a model and a DAX measure are for. You write the measure here. Power BI Desktop is not on this page.",
     hours: 11,
     lessons: 50,
     projects: 2,
     level: "Beginner → Advanced",
     accent: "gold",
     status: "live",
+    liveCode: false,
+    runs: "Lessons, plus a DAX builder. Not Power BI.",
   },
   {
     id: "git",
@@ -153,13 +183,15 @@ export const COURSES: Course[] = [
     title: "Git & GitHub",
     mark: "Git",
     blurb:
-      "Commits, branches, and pull requests — plus the README that does your hiring for you. Expected by every team, taught by almost no course.",
+      "What commits, branches, and pull requests do, and the README that carries a project. Git runs on your machine.",
     hours: 6,
     lessons: 40,
     projects: 1,
     level: "Beginner → Intermediate",
     accent: "turf",
     status: "live",
+    liveCode: false,
+    runs: "Lessons. Git runs on your machine.",
   },
   {
     id: "r",
@@ -175,6 +207,7 @@ export const COURSES: Course[] = [
     accent: "gold",
     status: "live",
     liveCode: true,
+    runs: "Your R runs here.",
   },
   {
     id: "ai",
@@ -182,13 +215,15 @@ export const COURSES: Course[] = [
     title: "LLMs & AI for Analysts",
     mark: "AI",
     blurb:
-      "Prompting, verification, and building a natural-language interface over a real database. Using AI as a tool with known failure modes, not a magic box.",
+      "How to prompt, what to check, and why a generated query still has to be run by you.",
     hours: 9,
     lessons: 44,
     projects: 1,
     level: "Beginner → Intermediate",
     accent: "turf",
     status: "live",
+    liveCode: false,
+    runs: "Lessons. No model runs here.",
   },
 ];
 
