@@ -19,6 +19,8 @@
  */
 
 
+import { fnHarness, gradeTests, readHarness, type FnResult, type FnTest } from "./fn-tests";
+
 export type Lang = "sql" | "python" | "r";
 
 export type RunResult = {
@@ -105,15 +107,19 @@ type Pyodide = {
 };
 
 let pyPromise: Promise<Pyodide> | null = null;
+let pandasPromise: Promise<void> | null = null;
 
-async function getPython(): Promise<Pyodide> {
+/**
+ * Pyodide, with pandas unless `core`. The function-graded questions are
+ * plain Python, so they skip pandas: about 6 MB on the wire instead of 12.
+ * pandas loads on the first run that wants it.
+ */
+async function getPython(core = false): Promise<Pyodide> {
   if (!pyPromise) {
     status.python = "loading";
     pyPromise = (async () => {
       const mod = await import(/* webpackIgnore: true */ `${PYODIDE_URL}pyodide.mjs`);
       const py: Pyodide = await mod.loadPyodide({ indexURL: PYODIDE_URL });
-      await py.loadPackage("pandas");
-      status.python = "ready";
       return py;
     })().catch((err) => {
       status.python = "error";
@@ -121,7 +127,20 @@ async function getPython(): Promise<Pyodide> {
       throw err;
     });
   }
-  return pyPromise;
+  const py = await pyPromise;
+  if (!core) {
+    if (!pandasPromise) {
+      status.python = "loading";
+      pandasPromise = py.loadPackage("pandas").catch((err) => {
+        status.python = "error";
+        pandasPromise = null;
+        throw err;
+      });
+    }
+    await pandasPromise;
+  }
+  status.python = "ready";
+  return py;
 }
 
 // ── R ─────────────────────────────────────────────────────────────
@@ -171,7 +190,7 @@ export async function ensureRuntime(lang: Lang): Promise<void> {
   else await getR();
 }
 
-export async function runCode(lang: Lang, code: string): Promise<RunResult> {
+export async function runCode(lang: Lang, code: string, opts: { core?: boolean } = {}): Promise<RunResult> {
   try {
     if (lang === "sql") {
       const db = await getSql();
@@ -179,7 +198,7 @@ export async function runCode(lang: Lang, code: string): Promise<RunResult> {
     }
 
     if (lang === "python") {
-      const py = await getPython();
+      const py = await getPython(opts.core);
       let out = "";
       py.setStdout({ batched: (s) => (out += s + "\n") });
       py.setStderr({ batched: (s) => (out += s + "\n") });
@@ -195,6 +214,24 @@ export async function runCode(lang: Lang, code: string): Promise<RunResult> {
   } catch (err) {
     return { stdout: "", error: cleanError(err) };
   }
+}
+
+/**
+ * Function-graded Python (lib/fn-tests.ts): run the learner's code in a
+ * fresh namespace and call their function on each test. `printed` is what
+ * their own code printed along the way, shown as output; `results` is null
+ * when the code itself didn't run (a syntax error, or an error at the top
+ * level), and `error` says why.
+ */
+export async function runFunctionTests(
+  code: string,
+  tests: FnTest[],
+): Promise<{ printed: string; results: FnResult[] | null; error: string | null }> {
+  const run = await runCode("python", fnHarness(code, tests.map((t) => t.call)), { core: true });
+  if (run.error) return { printed: "", results: null, error: run.error };
+  const { printed, raw } = readHarness(run.stdout);
+  if (!raw) return { printed, results: null, error: "The tests didn't run. Check the code runs on its own." };
+  return { printed, results: gradeTests(tests, raw), error: null };
 }
 
 /**

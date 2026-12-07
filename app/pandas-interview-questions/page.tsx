@@ -10,12 +10,13 @@ import { SITE_URL } from "@/lib/site";
 /**
  * Pandas interview questions: the SQL guide page for the Python round
  * (2026-10-06). Content in lib/pattern-guides.ts (PANDAS_GUIDE); the
- * practice list is every Python question in the bank.
+ * practice list is every pandas question in the bank: the Python ones
+ * graded on printed output, not the core-Python functions.
  */
 
 const guide = PANDAS_GUIDE;
 const url = `${SITE_URL}${guide.path}`;
-const practice = QUESTIONS.filter((q) => q.lang === "python");
+const practice = QUESTIONS.filter((q) => q.lang === "python" && !q.tests?.length);
 const image = `/api/og/card?${new URLSearchParams({ kind: "guide", t: guide.name, n: String(practice.length), s: guide.asks })}`;
 
 export const metadata: Metadata = {

@@ -87,6 +87,7 @@ import PassTag from "@/components/pass-tag";
 import { usePass } from "@/lib/use-pass";
 import { diagnoseSql, type Finding } from "@/lib/query-doctor";
 import type { HintStep } from "@/lib/hint-ladder";
+import { failSentence, visibleTests, type FnResult } from "@/lib/fn-tests";
 
 /** The day the after-daily Season Pass offer was last dismissed. */
 const AFTER_DAILY_KEY = "sqlsports.pass.afterDaily";
@@ -96,6 +97,10 @@ type Outcome = {
   grid?: QueryExecResult;
   text?: string;
   error?: string;
+  /** Function-graded Python: each test and how it went. */
+  tests?: FnResult[];
+  /** Run shows only the examples; Submit runs the hidden tests too. */
+  graded?: boolean;
 };
 
 /**
@@ -116,8 +121,9 @@ function gridDiag(
   if (!mine) {
     return `Your query returned no rows. The answer is ${rows(key)} row${plural(rows(key))} with columns ${cols(key)}.`;
   }
-  if (cols(mine).toLowerCase() !== cols(key).toLowerCase()) {
-    return `Your grid has columns ${cols(mine) || "(none)"}. The answer has ${cols(key)} — same columns, same order, same names.`;
+  const names = (r?: QueryExecResult) => (r?.columns ?? []).map((c) => c.toLowerCase()).sort().join();
+  if (names(mine) !== names(key)) {
+    return `Your grid has columns ${cols(mine) || "(none)"}. The answer has ${cols(key)}: the same names, in any order.`;
   }
   if (rows(mine) !== rows(key)) {
     return `Right columns, wrong count: you returned ${rows(mine)} row${plural(rows(mine))}, the answer has ${rows(key)}. Check the filter, the grouping, or the LIMIT.`;
@@ -253,6 +259,8 @@ export default function QuestionWorkspace({
 }) {
   const isSql = question.lang === "sql";
   const isExcel = question.lang === "excel";
+  const fnTests = question.lang === "python" && question.tests?.length ? question.tests : null;
+  const examples = fnTests ? visibleTests(fnTests) : [];
 
   const dbRef = useRef<Database | null>(null);
   const [ready, setReady] = useState(isExcel ? false : isSql ? false : true);
@@ -489,6 +497,20 @@ export default function QuestionWorkspace({
       setBooting(true);
       try {
         const rt = await import("@/lib/runtimes");
+        if (fnTests) {
+          // Run calls the examples; Submit calls every test, hidden ones too.
+          const run = await rt.runFunctionTests(code, grade ? fnTests : examples);
+          setReady(true);
+          if (run.error || !run.results) {
+            setOutcome({ error: run.error ?? "The tests didn't run.", text: run.printed || undefined });
+            return;
+          }
+          setOutcome({ tests: run.results, graded: grade, text: run.printed || undefined });
+          if (!grade) return;
+          const okF = run.results.every((r) => r.pass);
+          finish(okF, failSentence(run.results));
+          return;
+        }
         const lang = question.lang === "r" ? "r" : "python";
         const prelude = question.setup ?? "";
         const mine = await rt.runCode(lang, `${prelude}\n${code}`);
@@ -592,7 +614,8 @@ export default function QuestionWorkspace({
   const sport = sportOfTables(question.tables);
   const invented_ = invented?.text.startsWith("Invented") ?? false;
   const dataPhrase = invented_ ? "invented practice data" : `real ${sportInfo(sport).league} data`;
-  const weight = LANG_WEIGHT[question.lang];
+  // A function question is plain Python: Pyodide without pandas.
+  const weight = fnTests ? "~6 MB first run" : LANG_WEIGHT[question.lang];
   // A friend's link from an earlier day still works; it just isn't today's.
   const challengeIsToday = !!challenge && isQotd && challenge.number === dailyNumber(day);
   const players = featuredPlayers(question, 3);
@@ -725,6 +748,28 @@ export default function QuestionWorkspace({
                   >
                     where this comes from
                   </Link>
+                </p>
+              </div>
+            )}
+
+            {fnTests && (
+              <div className="surface mt-3 rounded-2xl border border-panel-border bg-panel p-5">
+                <p className="label-broadcast text-turf">examples</p>
+                <ul className="mt-2 space-y-2">
+                  {examples.map((t) => (
+                    <li key={t.call} className="rounded-lg border border-panel-border bg-night/60 px-3 py-2 font-mono text-[12px] leading-relaxed">
+                      <span className="text-ink">{t.call}</span>
+                      <span className="block text-ink-muted">
+                        → <span className="text-turf">{t.expect}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">
+                  Run calls your function on these. Submit also runs{" "}
+                  {fnTests.length - examples.length} hidden test
+                  {fnTests.length - examples.length === 1 ? "" : "s"}, the
+                  edge cases included. Return the answer; don&apos;t print it.
                 </p>
               </div>
             )}
@@ -923,8 +968,9 @@ export default function QuestionWorkspace({
                       Not quite what we&apos;re after.
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                      It ran fine — it just produced something different. Compare
-                      your output against what the question asks for:{" "}
+                      {fnTests
+                        ? "At least one test came back different. What the function should return: "
+                        : "It ran fine — it just produced something different. Compare your output against what the question asks for: "}
                       <span className="text-ink">{question.returns}</span>
                     </p>
                     {isSql && findings?.length ? (
@@ -1171,10 +1217,49 @@ ${SITE_URL}/questions/${question.id}/vs/${encodeDailyResult(dailyNumber(day), tr
                 </div>
               )}
 
+              {outcome?.tests && (
+                <div className="mt-4">
+                  <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
+                    {outcome.graded ? "tests" : "examples"} ·{" "}
+                    {outcome.tests.filter((r) => r.pass).length} of {outcome.tests.length} passed
+                  </p>
+                  <ul className="space-y-1.5" data-fn-results>
+                    {outcome.tests.map((r, i) => (
+                      <li
+                        key={i}
+                        className={`rounded-lg border px-3 py-2 font-mono text-[12px] leading-relaxed ${
+                          r.pass ? "border-turf/30 bg-turf/5" : "border-gold/40 bg-gold/5"
+                        }`}
+                      >
+                        <span className={r.pass ? "text-turf" : "text-gold"} aria-hidden>
+                          {r.pass ? "✓ " : "✗ "}
+                        </span>
+                        <span className="sr-only">{r.pass ? "Passed: " : "Failed: "}</span>
+                        {r.test.hidden ? (
+                          <span className="text-ink-soft">hidden test · {r.pass ? "passed" : r.test.hidden}</span>
+                        ) : (
+                          <span className="text-ink">{r.test.call}</span>
+                        )}
+                        {!r.pass && (
+                          <span className="block text-ink-muted">
+                            {r.raised ? "raised" : "returned"} <span className="text-ink">{r.got}</span>
+                            {!r.test.hidden && (
+                              <>
+                                {" "}· expected <span className="text-turf">{r.test.expect}</span>
+                              </>
+                            )}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {outcome?.text !== undefined && (
                 <div className="mt-4">
                   <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
-                    {isExcel ? "value" : "output"}
+                    {isExcel ? "value" : fnTests ? "your prints" : "output"}
                   </p>
                   <pre className="max-h-56 overflow-auto rounded-lg border border-panel-border bg-night/60 px-3 py-2 font-mono text-[12px] leading-relaxed text-ink">
                     {outcome.text}

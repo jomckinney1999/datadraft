@@ -38,11 +38,13 @@
  * questions here stay deliberately short.
  */
 
+import type { FnTest } from "@/lib/fn-tests";
 import { FACTS } from "@/lib/lesson-facts.generated";
 import { WEEKLY_2024 } from "@/lib/question-frames.generated";
 import { isLeagueOnly } from "@/lib/practice-schemas";
 import { sportOfTables, type Sport } from "@/lib/sport";
 import { SPORT_QUESTIONS } from "@/lib/questions-sports";
+import { PYTHON_QUESTIONS, type PythonArt } from "@/lib/questions-python";
 
 // Labels, prices and the two unions live in a small module so cards can use
 // them without importing the bank; re-exported here so nothing else changes.
@@ -62,6 +64,7 @@ export type { QuestionDifficulty, QuestionLang };
  * question shows a burger. See components/question-art.tsx.
  */
 export type QuestionArt =
+  | PythonArt
   | "binoculars"
   | "boom"
   | "broom"
@@ -403,6 +406,14 @@ export type Question = {
    * roster — see lib/question-players.ts.
    */
   players?: string[];
+  /**
+   * Python only: a function-graded question (lib/fn-tests.ts). The learner
+   * writes a function and each test calls it; the ones without `hidden` are
+   * shown as examples. Such a question needs no `setup`, and its key defines
+   * the function rather than printing. The verifier runs the key on every
+   * call and checks each `expect`.
+   */
+  tests?: FnTest[];
 };
 
 export const DIFFICULTY_LABEL: Record<QuestionDifficulty, string> = {
@@ -6991,6 +7002,8 @@ cat(sprintf("%s (%s): %.1f pts", wrs$player, wrs$team, wrs$points), sep = "\\n")
   },
   // Baseball and basketball (2026-12-05).
   ...SPORT_QUESTIONS,
+  // Core Python, graded by calling a function (2026-12-07).
+  ...PYTHON_QUESTIONS,
 ];
 
 export const QUESTION_COUNT = QUESTIONS.length;

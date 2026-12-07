@@ -307,13 +307,9 @@ function diagnoseResult(input: DoctorInput): Finding[] {
       detail: "Return exactly the columns asked for. An extra column can also split one group into several.",
     });
   }
-  if (!missing.length && !extra.length && mineCols.join() !== keyCols.join()) {
-    out.push({
-      kind: "column-order",
-      title: "Right columns, wrong order.",
-      detail: `List them in SELECT as ${key.columns.map(code).join(", ")}.`,
-    });
-  }
+  // Column order alone is never the mistake: grading lines the columns up
+  // by name (lib/sql-grade.ts alignColumns), so a wrong answer with the
+  // right names is wrong in its rows, and that's what the rest looks at.
   if (out.length) return out.slice(0, MAX_FINDINGS);
 
   // Same columns from here on. Line mine up with the key's column order.
