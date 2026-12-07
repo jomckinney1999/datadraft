@@ -233,6 +233,7 @@ export const ANALYTICS_UNIT_IDS = [
   "sa-tx",
   "sa-model",
   "sa-wh",
+  "sa-leave",
   "sa-json",
   "sa-stack",
   "sa-risk",
