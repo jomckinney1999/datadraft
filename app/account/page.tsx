@@ -53,6 +53,7 @@ export default function AccountPage() {
   const [who, setWho] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [synced, setSynced] = useState(false);
   const [pass, setPass] = useState<PassStatus | null>(null);
   const [justBought, setJustBought] = useState(false);
@@ -66,6 +67,14 @@ export default function AccountPage() {
     const params = new URLSearchParams(window.location.search);
     const err = params.get("error");
     if (err) setError(ERRORS[err] ?? "Something went wrong signing you in.");
+    const out = params.get("signed_out");
+    if (out) {
+      setNotice(
+        out === "kept"
+          ? "You're signed out. Your progress couldn't reach your account just now, so it's kept in this browser and will merge the next time you sign in."
+          : "You're signed out on this browser. Your progress is saved to your account and comes back when you sign in.",
+      );
+    }
 
     if (!supabaseConfigured()) {
       setProgress(loadProgress());
@@ -423,6 +432,15 @@ export default function AccountPage() {
             className="mb-4 border border-gold/50 bg-gold/10 px-4 py-3 font-mono text-[12px] leading-relaxed text-gold"
           >
             {error}
+          </p>
+        )}
+
+        {notice && state !== "signed-in" && (
+          <p
+            role="status"
+            className="mb-4 rounded-lg border border-turf/50 bg-turf/10 px-4 py-3 text-sm leading-relaxed text-ink"
+          >
+            {notice}
           </p>
         )}
 
