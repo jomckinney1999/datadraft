@@ -273,12 +273,17 @@ Counts: 2 Done · 1 Now · 2 Next · 23 Later (updated 2026-12-07, evening).
   - A picked team shows its ESPN crest.
   - Signed out: delete and billing-portal answer 401, and checkout answers 403 (the Pass isn't on sale, which is checked first).
   - Type-check and lint are clean.
+- **The owner's first live check (2026-12-07, after PR #18), read against Supabase's auth logs:**
+  - Refresh: passed.
+  - **Browser restart: the session survived, and the site still asked them to sign in.** Signed in at 19:42 UTC. At 21:27:01 their browser refreshed that same session on `data-draft.vercel.app`, with no new sign-in, and stayed signed in until Sign out at 21:27:35. The sign-in request after that came from `datadraft-jomckinney1999s-projects.vercel.app`, Vercel's project alias for the same production site. A session cookie belongs to the host that set it, so on the alias they looked signed out. **Fixed:** in production, `middleware.ts` 308s any other `*.vercel.app` host to `SITE_URL`, keeping the path and query (`/api/` is left alone so cron and webhooks never follow a redirect). Checked against a local build with `VERCEL_ENV=production`: alias → 308 to the same path on data-draft, the canonical host 200, `/api/account/delete` on the alias still 401.
+  - **Sign out: "nothing happened".** The logout reached Supabase (204), but the button waited up to ~5 s on the progress save and then sent you home, where nothing looked different. **Fixed:** the save and the sign-out each have a 2.5 s cap, the auth cookies are cleared directly, and it lands on `/account?signed_out=1` with a line saying you're signed out and whether your progress reached the account. Locally it landed in 136 ms with the cookie gone.
+  - Also: middleware no longer refreshes the session on link prefetches, which had been sending ~25 parallel token checks per page.
 - **Unverified (needs a real session; this container can't reach production):**
-  - Refresh and browser restart keep you signed in.
-  - Sign out clears it and empties the browser copy.
+  - Browser restart, on data-draft.vercel.app, after the alias fix ships.
+  - Sign out, with the new landing page.
   - A second tab after signing out in the first.
   - The menu shows the email.
-- **Remaining:** the owner runs the four checks above on production after deploy. Then confirm in Supabase: a new `auth.sessions` row on sign-in, gone after sign-out, and `learner_progress` updated just before it.
+- **Remaining:** the owner reruns the four checks above on production after deploy. Then confirm in Supabase: a new `auth.sessions` row on sign-in, gone after sign-out, and `learner_progress` updated just before it.
 - **Dependencies:** 5.
 - **Acceptance:**
   - Signed in survives a refresh and a browser restart.
