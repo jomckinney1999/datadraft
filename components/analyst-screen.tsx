@@ -952,7 +952,7 @@ function SqlReportItem({ q, n, answer, db }: { q: Question; n: number; answer: A
         </div>
       )}
       {!solved && findings.length > 0 && (
-        <QueryDoctorPanel findings={findings} sql={answer.lastSql} prompt={`${q.ask} ${q.prompt}`} returns={q.returns} />
+        <QueryDoctorPanel findings={findings} sql={answer.lastSql} prompt={`${q.ask} ${q.prompt}`} returns={q.returns} questionId={q.id} />
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
