@@ -67,6 +67,7 @@ import { resultsMatch } from "@/lib/sql-grade";
 import { runSqlTimed, warmSql, isSqlTimeout } from "@/lib/sql-timed";
 import { solveQuestion, loadProgress, setCallSign } from "@/lib/progress";
 import { loadSolveLog, logSolve, milestoneCrossed, solveStreak } from "@/lib/solve-log";
+import { attemptTally, logAttempt, type AttemptKind } from "@/lib/attempt-log";
 import { SHORT_CREDIT } from "@/lib/data-source";
 import { playSfx } from "@/lib/sfx";
 import CodeEditor from "@/components/code-editor";
@@ -320,6 +321,9 @@ export default function QuestionWorkspace({
   const [findings, setFindings] = useState<Finding[] | null>(null);
   // How many rungs of the hint ladder are showing (0 = none).
   const [hintsShown, setHintsShown] = useState(0);
+  const hintsShownRef = useRef(0);
+  hintsShownRef.current = hintsShown;
+  const [attemptNote, setAttemptNote] = useState<string | null>(null);
   const ladder: HintStep[] = hintSteps?.length ? hintSteps : question.hint ? [{ label: "Hint", text: question.hint }] : [];
   const [solutionOpen, setSolutionOpen] = useState(false);
   const [alreadySolved, setAlreadySolved] = useState(false);
@@ -470,6 +474,24 @@ export default function QuestionWorkspace({
       setVerdict(null);
       setFindings(null);
       if (grade) setTries((t) => t + 1);
+      const started = performance.now();
+      const note = (kind: AttemptKind, ok: boolean) => {
+        if (!grade) return;
+        const rows = logAttempt(question.id, {
+          day,
+          ok,
+          kind,
+          ms: Math.round(performance.now() - started),
+          hints: hintsShownRef.current,
+        });
+        const tally = attemptTally(rows);
+        const hint = hintsShownRef.current > 0 ? " A hint was already open." : "";
+        setAttemptNote(
+          ok
+            ? `Accepted on attempt ${tally.tries}.${hint}`
+            : `Attempt ${tally.tries}. Not accepted yet.${hint}`,
+        );
+      };
 
       if (isSql) {
         const db = dbRef.current;
@@ -484,6 +506,7 @@ export default function QuestionWorkspace({
           setOutcome({ error });
           // A stopped query has no SQLite error to read; the message says it all.
           setFindings(isSqlTimeout(e) ? null : diagnoseSql({ sql: code, error, schema }));
+          note(isSqlTimeout(e) ? "timeout" : "error", false);
           return;
         } finally {
           setSqlRunning(false);
@@ -497,6 +520,7 @@ export default function QuestionWorkspace({
         const orderMatters = question.orderMatters ?? false;
         const ok = resultsMatch(mine, key, orderMatters);
         if (!ok) setFindings(diagnoseSql({ sql: code, mine, key, orderMatters, schema }));
+        note(ok ? "accepted" : "wrong", ok);
         finish(ok, ok ? null : gridDiag(mine, key, orderMatters));
         return;
       }
@@ -507,6 +531,7 @@ export default function QuestionWorkspace({
         const mine = await engine.evaluateFormula(code, sheet);
         if (mine.error) {
           setOutcome({ error: mine.error });
+          note("error", false);
           return;
         }
         // A formula that reads no cell is rejected even when the number is
@@ -517,12 +542,14 @@ export default function QuestionWorkspace({
             error:
               "That answer doesn't reference a cell. Point at the data rather than typing the number you can see.",
           });
+          note("wrong", false);
           return;
         }
         setOutcome({ text: engine.formatValue(mine.value) });
         if (!grade) return;
         const key = await engine.evaluateFormula(question.expected, sheet);
         const okX = engine.valuesMatch(mine.value, key.value);
+        note(okX ? "accepted" : "wrong", okX);
         finish(okX, okX ? null : valueDiag(mine.value, key.value));
         return;
       }
@@ -537,11 +564,13 @@ export default function QuestionWorkspace({
           setReady(true);
           if (run.error || !run.results) {
             setOutcome({ error: run.error ?? "The tests didn't run.", text: run.printed || undefined });
+            note("error", false);
             return;
           }
           setOutcome({ tests: run.results, graded: grade, text: run.printed || undefined });
           if (!grade) return;
           const okF = run.results.every((r) => r.pass);
+          note(okF ? "accepted" : "wrong", okF);
           finish(okF, failSentence(run.results));
           return;
         }
@@ -551,6 +580,7 @@ export default function QuestionWorkspace({
         setReady(true);
         if (mine.error) {
           setOutcome({ error: mine.error });
+          note("error", false);
           return;
         }
         setOutcome({ text: mine.stdout || "(nothing printed)" });
@@ -561,6 +591,7 @@ export default function QuestionWorkspace({
         const okP =
           Boolean(mine.stdout.trim()) &&
           rt.outputsMatch(mine.stdout, key.stdout ?? "");
+        note(okP ? "accepted" : "wrong", okP);
         finish(okP, okP ? null : printDiag(mine.stdout, key.stdout ?? ""));
       } finally {
         setBooting(false);
@@ -995,9 +1026,12 @@ export default function QuestionWorkspace({
               {outcome?.error && (
                 <div className="mt-3 flex items-start gap-3 rounded-xl border border-gold/50 bg-gold/10 p-4">
                   <Coach mood="facepalm" size={48} className="hidden shrink-0 sm:block" />
-                  <p role="alert" className="min-w-0 font-mono text-[12px] leading-relaxed text-gold">
-                    {outcome.error}
-                  </p>
+                  <div className="min-w-0">
+                    <p role="alert" className="font-mono text-[12px] leading-relaxed text-gold">
+                      {outcome.error}
+                    </p>
+                    {attemptNote && <p className="mt-2 text-sm text-ink-muted">{attemptNote}</p>}
+                  </div>
                 </div>
               )}
               {outcome?.error && isSql && findings && (
@@ -1017,6 +1051,7 @@ export default function QuestionWorkspace({
                         : "It ran fine — it just produced something different. Compare your output against what the question asks for: "}
                       <span className="text-ink">{question.returns}</span>
                     </p>
+                    {attemptNote && <p className="mt-2 text-sm text-ink-muted">{attemptNote}</p>}
                     {isSql && findings?.length ? (
                       <QueryDoctorPanel findings={findings} sql={code} prompt={`${question.ask} ${question.prompt}`} returns={question.returns} />
                     ) : (
@@ -1048,6 +1083,7 @@ export default function QuestionWorkspace({
                         </span>
                         <span className="accepted-word">Accepted</span>
                       </p>
+                      {attemptNote && <p className="mt-1 text-sm text-ink-muted">{attemptNote}</p>}
                       {accepted && (
                         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="What this solve counted towards">
                           <AcceptedStat label="Solved" value={`${accepted.solved}`} of={accepted.total} bump={accepted.first} />
