@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import AppNav from "@/components/app-nav";
 import Coach from "@/components/coach";
+import FeedbackLink from "@/components/feedback-link";
 
 export default function RouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -43,7 +44,12 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
             Home
           </Link>
         </div>
-        {error.digest && <p className="mt-6 font-mono text-[10px] text-ink-muted">Ref {error.digest}</p>}
+        <p className="mt-6 text-sm text-ink-soft">
+          Keeps happening?{" "}
+          <FeedbackLink errorRef={error.digest} label="Tell us what you were doing" className="text-turf underline" />
+          .
+        </p>
+        {error.digest && <p className="mt-2 font-mono text-[10px] text-ink-muted">Ref {error.digest}</p>}
       </main>
     </>
   );
