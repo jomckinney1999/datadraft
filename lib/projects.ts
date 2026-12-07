@@ -269,9 +269,9 @@ export const PROJECTS: Project[] = [
     accent: "gold",
     status: "live",
     pairsWith: "Advanced SQL",
-    artifact: "The COPY, the keys, and a budget that reads $0 while the cluster is off",
-    skills: ["COPY", "Distribution", "Sort key", "Workload"],
-    runs: "The cluster is off. A run on this page uses the lesson database and says so. Spend stays at $0.",
+    artifact: "The COPY, the keys, a tested fact table, a chart of the last-three guess, and a budget that reads $0 while both clusters are off",
+    skills: ["COPY", "Distribution", "Sort key", "Workload", "dbt", "Testing", "PySpark", "Backtesting"],
+    runs: "Both clusters are off. A run on this page loads the two CSVs, the play file, or the last-three model, and says so. Spend stays at $0.",
     steps: [
       {
         id: "files",
@@ -289,9 +289,32 @@ export const PROJECTS: Project[] = [
         body: "The statement names a bucket and a role. Neither exists yet. The cluster stays off until the Season Pass is for sale, so this page does not create them.",
       },
       {
+        id: "models",
+        title: "Turn the files into one fact table",
+        body: "stg_week_results and stg_games are the two files with a grain column. fct_player_week joins a player-week to the one game his team played. The unique test on player_week_key fails if that join doubles a row. The models run on DuckDB, on these files. Redshift is the same models and a different profile, and that profile is empty.",
+        cta: {
+          label: "dbt project on GitHub",
+          href: `https://github.com/${REPO}/tree/${BRANCH}/dbt/nfl_capstone`,
+        },
+      },
+      {
         id: "checks",
         title: "Run the checks you already know",
-        body: "Width of the key, the grain against the row count, and one week beside the whole table. The SQL is the same statement Redshift will get. On this page it runs on the lesson database, and the page says so.",
+        body: "Width of the key, the grain against the row count, and one week beside the whole table. The SQL is the same statement Redshift will get. On this page it runs on the two CSVs, and the page says so.",
+      },
+      {
+        id: "spark",
+        title: "Reduce the file the warehouse should not scan",
+        body: "The play-by-play is one row per play. Spark reads it once and keeps one row per passer per week, which is the grain a dashboard can open. The job in spark/nfl_capstone uses local mode. This page runs the same reduction on the file. No cluster is started, and the Spark budget stays at $0.",
+        cta: {
+          label: "Spark job on GitHub",
+          href: `https://github.com/${REPO}/tree/${BRANCH}/spark/nfl_capstone`,
+        },
+      },
+      {
+        id: "model",
+        title: "Guess the week from the three before it",
+        body: "The model is not a fitted black box. For each player-week it averages that player's previous three weeks and stops before the week it is scoring. The chart puts that guess next to what the roster actually scored in 2024.",
       },
     ],
     questions: REDSHIFT_CHECKS.map((check) => ({
@@ -302,7 +325,10 @@ export const PROJECTS: Project[] = [
     deliverables: [
       "The two table definitions, with the distribution and the sort written down",
       "The COPY for each file, with the bucket still a placeholder",
-      "A budget that shows the cap and $0 spent",
+      "A fact table whose row count matches the file",
+      "A play file reduced to one row per passer per week",
+      "A chart of the last-three guess against what happened",
+      "A budget that shows both caps and $0 spent",
     ],
   },
 

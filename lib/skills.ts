@@ -80,7 +80,7 @@ const RULES: Rule[] = [
   { id: "dax", test: /^calculate$|^divide$|^measure$|^measures$|^context$|^rls$|^scalar$|dax interview|^desktop$|^service$|^report view$/i },
   { id: "modeling", test: /^grain$|grain check|star schema|^fact$|^dimension$|^dimensions$|^relationships$|^no star$|data modell/i },
   { id: "charts", test: /chart choice|honest scales|^axes$|^labels$|^bar$|^line$|^scatter|scatter plot|^colour$|annotation|^dashboard$|^lod$|table calc|highlight|^titles$|^layout$|^slicer$|drillthrough|tableau|extracts|^parameter$|ggplot|ranked bars|calculated field|^portfolio$/i },
-  { id: "warehouse", test: /^dbt$|^duckdb$|^testing$|^load$|^distribution$|^sort key$|^copy$|^workload$/i },
+  { id: "warehouse", test: /^dbt$|^duckdb$|^testing$|^load$|^distribution$|^sort key$|^copy$|^workload$|^pyspark$/i },
   { id: "models", test: /backtest|rules engine|^evaluation$|feature engineering|scikit-learn/i },
   { id: "apis", test: /^apis?$/i },
   { id: "sets", test: /anti-join|^union$|union all/i },

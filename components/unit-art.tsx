@@ -1912,6 +1912,21 @@ function TableToReport() {
   );
 }
 
+/** When the query leaves SQLite — one file splitting onto two slices. */
+function LeaveSqlite() {
+  return (
+    <>
+      <Shadow y={134} rx={70} />
+      <rect x="18" y="48" width="52" height="64" rx="4" fill={c("panel")} stroke={N} strokeWidth="2.4" />
+      <path d="M28 64 H60 M28 76 H54 M28 88 H58" stroke={c("ink-soft")} strokeWidth="2" strokeLinecap="round" />
+      <path d="M78 80 H102" stroke={c("gold")} strokeWidth="3" strokeLinecap="round" />
+      <path d="M96 72 L106 80 L96 88" fill="none" stroke={c("gold")} strokeWidth="2.4" strokeLinejoin="round" />
+      <rect x="112" y="36" width="36" height="40" rx="3" fill={c("turf")} stroke={N} strokeWidth="2" />
+      <rect x="154" y="72" width="36" height="40" rx="3" fill={c("ice")} stroke={N} strokeWidth="2" />
+    </>
+  );
+}
+
 const SCENES: Record<string, { tone: Tone; Scene: () => JSX.Element }> = {
   "st-spread": { tone: "ice", Scene: BoxPlot },
   "st-relate": { tone: "turf", Scene: ScatterProof },
@@ -1957,6 +1972,7 @@ const SCENES: Record<string, { tone: Tone; Scene: () => JSX.Element }> = {
   "sa-tx": { tone: "turf", Scene: Transaction },
   "sa-model": { tone: "ice", Scene: ErDiagram },
   "sa-wh": { tone: "gold", Scene: Forklift },
+  "sa-leave": { tone: "ice", Scene: LeaveSqlite },
   "sa-json": { tone: "turf", Scene: JsonBraces },
   "sa-stack": { tone: "ice", Scene: StackTower },
   "sa-risk": { tone: "gold", Scene: AnomalySpike },
