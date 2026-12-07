@@ -1319,6 +1319,262 @@ export const SQL_MORE_UNITS: Unit[] = [
     ],
   },
   {
+    id: "sa-leave",
+    number: 19,
+    title: "When the query leaves SQLite",
+    drive: "Up next",
+    description: "Distribution, sort keys, COPY, and workload. The SQL stays. Where the rows live changes.",
+    skills: ["Distribution", "Sort key", "COPY", "Workload"],
+    status: "live",
+    lessons: [
+      lesson({
+        id: "sa-leave-l1",
+        title: "Keep the join on one machine",
+        blurb: "A warehouse splits the table. Rows that join should land together.",
+        brief: {
+          goal: "See which column you'd keep together.",
+          setup: "You join week_results to a player table on player. Here that's one file. On a warehouse the rows sit on several machines.",
+          steps: [
+            {
+              title: "Week is a short list. Player is not.",
+              body: "A few values of week means a slice per week is a pile. A player's games are the rows you want on the same machine as that player's name.",
+            },
+            {
+              title: "Count the width of the key",
+              body: "The join doesn't change. The check you can run here is how many different values each column has.",
+              code: "SELECT COUNT(DISTINCT player) AS players, COUNT(DISTINCT week) AS weeks\nFROM week_results\nWHERE season = 2024;",
+            },
+          ],
+          previewSql:
+            "SELECT COUNT(DISTINCT player) AS players, COUNT(DISTINCT week) AS weeks FROM week_results WHERE season = 2024;",
+          previewCaption: "The wide column is the one to keep together",
+        },
+        intro: {
+          title: "Distribution is where the rows live, not a new join.",
+          text: "SQLite keeps the whole table in one file. Redshift can place rows by a DISTKEY. Snowflake and BigQuery place them for you. Same join either way. The notes sit with the SQL interview guides.",
+          code: "SELECT COUNT(DISTINCT player) AS players, COUNT(DISTINCT week) AS weeks FROM week_results WHERE season = 2024;",
+        },
+        exercises: [
+          mc(
+            "You join every game to a player table on player. Which column should keep its rows together?",
+            ["week", "player", "fantasy_pts", "The file name"],
+            1,
+            "The join key. Week has a handful of values, so a slice per week is a pile.",
+          ),
+          fill(
+            "Count the different weeks in 2024, next to the different players.",
+            [
+              "SELECT COUNT(DISTINCT player) AS players, COUNT(DISTINCT ",
+              null,
+              ") AS weeks FROM week_results WHERE season = 2024;",
+            ],
+            ["week", "fantasy_pts", "team", "position"],
+            ["week"],
+            "Week is the narrow column. That's the one that would skew if you split on it.",
+          ),
+          query(
+            "How many different players and weeks does 2024 have? Name them players and weeks.",
+            "SELECT * FROM week_results WHERE season = 2024;",
+            "SELECT COUNT(DISTINCT player) AS players, COUNT(DISTINCT week) AS weeks FROM week_results WHERE season = 2024;",
+            "COUNT(DISTINCT ...) twice.",
+            "Two widths. The wide one is the join you'd keep on one machine.",
+          ),
+          query(
+            "One player with far more rows than the rest would own a slice. Return the 5 players with the most games, named games. Ties go A to Z.",
+            "-- your query\n",
+            "SELECT player, COUNT(*) AS games FROM week_results GROUP BY player ORDER BY games DESC, player LIMIT 5;",
+            "GROUP BY player ORDER BY games DESC, player LIMIT 5.",
+            "If those counts are close, player is a fair key. One player with twice the rows is the slice that runs hot.",
+          ),
+        ],
+      }),
+      lesson({
+        id: "sa-leave-l2",
+        title: "Store the table in the order you filter",
+        blurb: "A sort key is the WHERE you write every time, stored on disk.",
+        brief: {
+          goal: "Name the filter a stored order would serve.",
+          setup: "The dashboard asks for one week. ORDER BY sorts the answer you get back. A sort key sorts the table so that filter can skip the other weeks.",
+          steps: [
+            {
+              title: "The question always starts the same way",
+              body: "season, then week. A stored order that starts with those two can ignore the rest of the file.",
+            },
+            {
+              title: "Write the filter. That's the key.",
+              body: "Here the query is the whole lesson. On Redshift this is a compound sort key. On Snowflake it's CLUSTER BY. On BigQuery the date partition is what the bill skips.",
+              code: "SELECT season, week, COUNT(*) AS games\nFROM week_results\nWHERE season = 2024 AND week = 1\nGROUP BY season, week;",
+            },
+          ],
+          previewSql:
+            "SELECT season, week, COUNT(*) AS games FROM week_results WHERE season = 2024 AND week = 1 GROUP BY season, week;",
+          previewCaption: "One week. The other weeks never had to be read.",
+        },
+        intro: {
+          title: "ORDER BY sorts the answer. A sort key sorts the table.",
+          text: "An index is the version you can build in this file. A warehouse sort key is the same bet on a bigger table: put the column you always filter first.",
+          code: "SELECT season, week, COUNT(*) AS games FROM week_results WHERE season = 2024 AND week = 1 GROUP BY season, week;",
+        },
+        exercises: [
+          mc(
+            "Almost every query says WHERE season = 2024 AND week = 1. What should the stored order start with?",
+            ["fantasy_pts", "season, then week", "Player name, Z to A", "Whatever order the load wrote"],
+            1,
+            "The filter's leading columns. Points are what you compute after you've found the week.",
+          ),
+          fill(
+            "Count 2024 week 1.",
+            [
+              "SELECT season, week, COUNT(*) AS games FROM week_results WHERE season = 2024 AND week ",
+              null,
+              " 1 GROUP BY season, week;",
+            ],
+            ["=", ">", "IN", "IS"],
+            ["="],
+            "Equals the week you asked for. A range would keep weeks the dashboard didn't want.",
+          ),
+          query(
+            "Count the games in 2024 week 1. Return season, week, and games.",
+            "SELECT * FROM week_results;",
+            "SELECT season, week, COUNT(*) AS games FROM week_results WHERE season = 2024 AND week = 1 GROUP BY season, week;",
+            "WHERE season = 2024 AND week = 1, then GROUP BY both.",
+            "You asked for one week. A sort key on season, then week, is allowed to skip the others. The SQL you hand in does not change.",
+          ),
+          query(
+            "The dashboard reads that week, highest score first. Return player and fantasy_pts for 2024 week 1. Ties go A to Z.",
+            "-- your query\n",
+            "SELECT player, fantasy_pts FROM week_results WHERE season = 2024 AND week = 1 ORDER BY fantasy_pts DESC, player;",
+            "WHERE the week, ORDER BY fantasy_pts DESC, player.",
+            "The filter is the sort key's job. The ORDER BY is only the answer's order.",
+          ),
+        ],
+      }),
+      lesson({
+        id: "sa-leave-l3",
+        title: "The file landed. Prove the grain.",
+        blurb: "COPY loads a file. The check after it is still a query.",
+        brief: {
+          goal: "Count the grain you expected, after a load.",
+          setup: "A warehouse load reads a file. COPY can finish with no error and still have written nothing, or written the same player-week twice.",
+          steps: [
+            {
+              title: "Green means the command finished",
+              body: "It doesn't mean the rows you wanted are there. The check is a query.",
+            },
+            {
+              title: "Rows against distinct player-weeks",
+              body: "If the row count is bigger, the file wrote a player-week twice. This page doesn't run COPY. It runs the check.",
+              code: "SELECT COUNT(*) AS rows,\n       COUNT(DISTINCT player || '-' || season || '-' || week) AS player_weeks\nFROM week_results;",
+            },
+          ],
+          previewSql:
+            "SELECT COUNT(*) AS rows, COUNT(DISTINCT player || '-' || season || '-' || week) AS player_weeks FROM week_results;",
+          previewCaption: "Two numbers. They should match.",
+        },
+        intro: {
+          title: "COPY is how the file gets in. The count is how you know it did.",
+          text: "Redshift copies from S3. Snowflake copies from a stage. BigQuery runs a load job. After any of them you count the grain, and you count the blank keys.",
+          code: "SELECT COUNT(*) AS rows, COUNT(DISTINCT player || '-' || season || '-' || week) AS player_weeks FROM week_results;",
+        },
+        exercises: [
+          mc(
+            "COPY finished with no error, and week 1 has 0 rows. Did the file land?",
+            ["Yes. COPY never fails quietly.", "No. Count the grain you expected.", "Only if the file was named week_1", "Yes, if the table exists"],
+            1,
+            "The command finishing is not the rows arriving. Zero rows means the week isn't there.",
+          ),
+          fill(
+            "Count blank player names.",
+            ["SELECT COUNT(*) AS missing_player FROM week_results WHERE player IS ", null, ";"],
+            ["NULL", "NOT NULL", "''", "0"],
+            ["NULL"],
+            "IS NULL. A blank string is a different check. A missing key is NULL.",
+          ),
+          query(
+            "Compare the row count with the number of distinct player-weeks. Name them rows and player_weeks.",
+            "SELECT * FROM week_results;",
+            "SELECT COUNT(*) AS rows, COUNT(DISTINCT player || '-' || season || '-' || week) AS player_weeks FROM week_results;",
+            "COUNT(*) and COUNT(DISTINCT player, season, week).",
+            "If rows is bigger, the load wrote the same player-week twice. COPY doesn't check that. You do.",
+          ),
+          query(
+            "Count rows whose player is NULL. Name it missing_player.",
+            "-- your query\n",
+            "SELECT COUNT(*) AS missing_player FROM week_results WHERE player IS NULL;",
+            "WHERE player IS NULL.",
+            "Zero is a result. It means the key survived the load.",
+          ),
+        ],
+      }),
+      lesson({
+        id: "sa-leave-l4",
+        title: "A dashboard and a rebuild don't share a scan",
+        blurb: "One week is a small read. The whole table is the rebuild's read.",
+        brief: {
+          goal: "Tell the repeated slice from the full read.",
+          setup: "The dashboard asks for week 1 all day. The nightly rebuild reads every season once. Same table. Two jobs.",
+          steps: [
+            {
+              title: "The dashboard's read is the week",
+              body: "A sort key on week can serve that one. It does not make the rebuild smaller. The rebuild meant to read everything.",
+            },
+            {
+              title: "Count both",
+              body: "Here both are cheap, because the file is small. The two numbers are still the two jobs.",
+              code: "SELECT SUM(CASE WHEN season = 2024 AND week = 1 THEN 1 ELSE 0 END) AS one_week,\n       COUNT(*) AS all_rows\nFROM week_results;",
+            },
+          ],
+          previewSql:
+            "SELECT SUM(CASE WHEN season = 2024 AND week = 1 THEN 1 ELSE 0 END) AS one_week, COUNT(*) AS all_rows FROM week_results;",
+          previewCaption: "The dashboard's rows, and the rebuild's rows",
+        },
+        intro: {
+          title: "Workload is which read you do, and how often.",
+          text: "On Redshift a queue can let the dashboard go first. On Snowflake the dashboard can run on a smaller warehouse than the reload. On BigQuery you pay for the bytes the scan touches. The SQL for one week stays the SQL for one week.",
+          code: "SELECT SUM(CASE WHEN season = 2024 AND week = 1 THEN 1 ELSE 0 END) AS one_week, COUNT(*) AS all_rows FROM week_results;",
+        },
+        exercises: [
+          mc(
+            "A dashboard asks for week 1 all day. A nightly rebuild reads every season. Which job is a sort key on week for?",
+            [
+              "The rebuild, because it reads more",
+              "The dashboard, because it asks for the same slice every time",
+              "Neither. Workload is the COPY command.",
+              "Whichever query was written last",
+            ],
+            1,
+            "The sort key skips rows for the filter you repeat. The rebuild wanted every row.",
+          ),
+          fill(
+            "Count 2024 week 1 beside every row in the table.",
+            [
+              "SELECT SUM(CASE WHEN season = 2024 AND week = 1 THEN 1 ELSE 0 END) AS one_week, ",
+              null,
+              "(*) AS all_rows FROM week_results;",
+            ],
+            ["COUNT", "SUM", "MAX", "DISTINCT"],
+            ["COUNT"],
+            "COUNT(*) is the whole table. The CASE is the one week.",
+          ),
+          query(
+            "Return one_week (2024 week 1) and all_rows (every row).",
+            "SELECT * FROM week_results;",
+            "SELECT SUM(CASE WHEN season = 2024 AND week = 1 THEN 1 ELSE 0 END) AS one_week, COUNT(*) AS all_rows FROM week_results;",
+            "A CASE for the week, COUNT(*) for the table.",
+            "one_week is what the dashboard should touch. all_rows is what a rebuild touches.",
+          ),
+          query(
+            "The dashboard's query: 2024 week 1, one row per player, with points. Highest first. Ties go A to Z.",
+            "-- your query\n",
+            "SELECT player, ROUND(SUM(fantasy_pts), 1) AS points FROM week_results WHERE season = 2024 AND week = 1 GROUP BY player ORDER BY points DESC, player;",
+            "WHERE the week, GROUP BY player, ORDER BY points DESC, player.",
+            "That's the small read. Drop the WHERE and it's the rebuild.",
+          ),
+        ],
+      }),
+    ],
+  },
+  {
     id: "sa-json",
     number: 19,
     title: "JSON & Semi-Structured Data",

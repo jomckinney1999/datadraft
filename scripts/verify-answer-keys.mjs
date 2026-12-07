@@ -1851,6 +1851,21 @@ let courseMapChecked = 0;
     }
   }
 
+  const warehouseNotes = await loadProjectTs(path.join(root, "lib/warehouse-dialects.ts"), root);
+  const liveLessonIds = new Set(curriculum.allLiveLessons().map((row) => row.lesson.id));
+  const noteIds = new Set();
+  for (const note of warehouseNotes.WAREHOUSE_NOTES) {
+    if (noteIds.has(note.id)) problems.push(`warehouse note ${note.id} is repeated`);
+    noteIds.add(note.id);
+    if (!liveLessonIds.has(note.lessonId)) problems.push(`warehouse note ${note.id} points at ${note.lessonId}, which is not a live lesson`);
+    for (const key of ["idea", "here", "redshift", "snowflake", "bigquery"]) {
+      if (!note[key]) problems.push(`warehouse note ${note.id} is missing ${key}`);
+    }
+  }
+  for (const id of ["distribution", "sort-key", "copy", "workload"]) {
+    if (!noteIds.has(id)) problems.push(`warehouse notes are missing ${id}`);
+  }
+
   // The lesson player's navigation reads the index too: each course's unit
   // order, the next lesson in every course and the course that owns a unit.
   const nav = await loadProjectTs(path.join(root, "lib/lesson-nav.ts"), root);

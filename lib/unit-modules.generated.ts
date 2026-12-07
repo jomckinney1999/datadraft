@@ -37,6 +37,7 @@ export const UNIT_MODULE: Record<string, string> = {
   "sa-tx": "sql-advanced",
   "sa-model": "sql-advanced",
   "sa-wh": "sql-advanced",
+  "sa-leave": "sql-advanced",
   "sa-json": "sql-advanced",
   "sa-stack": "sql-advanced",
   "sa-risk": "sql-advanced",
