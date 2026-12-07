@@ -1,6 +1,8 @@
 "use client";
 
-// Accounts, magic-link only — no passwords to manage, leak, or reset.
+// Accounts the usual way: email and password (log in, create an account,
+// forgot password), Continue with Google once it's switched on in Supabase,
+// and an emailed sign-in link as the fallback.
 // The free start on the homepage lands here so a learner becomes a user.
 
 import { useCallback, useEffect, useState } from "react";
@@ -21,6 +23,8 @@ import {
 } from "@/lib/progress-sync";
 import { PASS_PLANS, PAYWALL_LIVE } from "@/lib/season-pass";
 import Coach from "@/components/coach";
+import GoogleMark from "@/components/google-mark";
+import { DDMark } from "@/components/brand-mark";
 import AppNav from "@/components/app-nav";
 import LockerCard from "@/components/locker-card";
 import WaitlistForm from "@/components/waitlist-form";
@@ -30,11 +34,28 @@ import TeamDraftScene from "@/components/team-draft-scene";
 import type { NflTeamAbbr } from "@/lib/nfl-team-avatars";
 
 type State = "loading" | "signed-out" | "sending" | "sent" | "signed-in";
+type Mode = "login" | "signup" | "forgot" | "link";
+
+const MIN_PASSWORD = 8;
+const FIELD =
+  "w-full rounded-md border border-panel-border bg-night px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-turf";
+
+/** Supabase's auth errors, said the way a person would. */
+function friendly(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("invalid login credentials")) return "That email and password don't match. Try again, or reset your password.";
+  if (m.includes("email not confirmed")) return "Confirm your email first: open the link we sent when you created the account.";
+  if (m.includes("already registered") || m.includes("already been registered")) return "There's already an account with that email. Log in instead.";
+  if (m.includes("password should be") || m.includes("weak password")) return `Pick a longer password: at least ${MIN_PASSWORD} characters.`;
+  if (m.includes("rate limit") || m.includes("security purposes")) return "Too many tries in a short time. Wait a minute and try again.";
+  return message;
+}
 
 const ERRORS: Record<string, string> = {
   missing_code: "That link was missing its sign-in code. Try requesting a new one.",
   link_expired: "That link has expired or was already used. Request a fresh one.",
   not_configured: "Accounts aren't switched on yet.",
+  oauth_failed: "Google sign-in didn't finish. Try again, or use the email link instead.",
 };
 
 /**
@@ -50,6 +71,10 @@ function nextPath(): string {
 export default function AccountPage() {
   const [state, setState] = useState<State>("loading");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [mode, setMode] = useState<Mode>("login");
+  const [sentKind, setSentKind] = useState<"link" | "confirm" | "reset">("link");
   const [who, setWho] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +87,11 @@ export default function AccountPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [teamDraftOpen, setTeamDraftOpen] = useState(false);
   const [teamDraftRequired, setTeamDraftRequired] = useState(false);
+  // Shown only once Google is switched on in Supabase (Authentication →
+  // Providers), read from the project's public auth settings. Until then the
+  // button would land on Supabase's raw "provider is not enabled" error.
+  const [googleOn, setGoogleOn] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   const boot = useCallback(async () => {
     const params = new URLSearchParams(window.location.search);
@@ -140,8 +170,103 @@ export default function AccountPage() {
     boot();
   }, [boot]);
 
-  async function sendLink(e: React.FormEvent) {
+  useEffect(() => {
+    if (!supabaseConfigured()) return;
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "");
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s: { external?: { google?: boolean } } | null) => setGoogleOn(Boolean(s?.external?.google)))
+      .catch(() => setGoogleOn(false));
+  }, []);
+
+  async function signInWithGoogle() {
+    setError(null);
+    setGoogleBusy(true);
+    const supabase = createClient();
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        // The same landing as the email link: /auth/callback swaps the code
+        // for a session, then the team draft for a new member, then `next`.
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath())}`,
+      },
+    });
+    // On success the browser is already leaving for Google.
+    if (oauthError) {
+      setError(oauthError.message);
+      setGoogleBusy(false);
+    }
+  }
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setError(null);
+  }
+
+  async function submitForm(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
+    if (!supabaseConfigured()) {
+      setError("Sign-in isn't switched on here yet. Your progress is saved in this browser in the meantime.");
+      return;
+    }
+    if (mode === "link") return sendLink();
+    const supabase = createClient();
+    const callback = (next: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+    setState("sending");
+
+    if (mode === "forgot") {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: callback("/account/password"),
+      });
+      if (resetError) {
+        setError(friendly(resetError.message));
+        setState("signed-out");
+        return;
+      }
+      setSentKind("reset");
+      setState("sent");
+      return;
+    }
+
+    if (mode === "signup") {
+      if (password.length < MIN_PASSWORD) {
+        setError(`Pick a longer password: at least ${MIN_PASSWORD} characters.`);
+        setState("signed-out");
+        return;
+      }
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: callback(nextPath()) },
+      });
+      if (signUpError) {
+        setError(friendly(signUpError.message));
+        setState("signed-out");
+        return;
+      }
+      if (data.session) {
+        // Email confirmation is off: signed in already. A full load lets the
+        // nav and the progress sync see the new session; the team draft opens.
+        window.location.href = `/account?onboard=1&next=${encodeURIComponent(nextPath())}`;
+        return;
+      }
+      setSentKind("confirm");
+      setState("sent");
+      return;
+    }
+
+    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+    if (loginError) {
+      setError(friendly(loginError.message));
+      setState("signed-out");
+      return;
+    }
+    window.location.href = nextPath();
+  }
+
+  async function sendLink() {
     setError(null);
     if (!supabaseConfigured()) {
       setError("Sign-in isn't switched on here yet. Your progress is saved in this browser in the meantime.");
@@ -158,10 +283,11 @@ export default function AccountPage() {
       },
     });
     if (signInError) {
-      setError(signInError.message);
+      setError(friendly(signInError.message));
       setState("signed-out");
       return;
     }
+    setSentKind("link");
     setState("sent");
   }
 
@@ -220,67 +346,178 @@ export default function AccountPage() {
           )}
 
           {(state === "signed-out" || state === "sending") && (
-            <>
-              <div className="flex items-start gap-4">
-                <div className="hidden shrink-0 sm:block">
-                  <Coach mood="idle" size={96} />
-                </div>
-                <div>
-                  <p className="label-broadcast text-gold">your locker, everywhere</p>
-                  <h1 className="mt-1 font-display text-2xl font-bold text-ink">
-                    Take your rank with you.
-                  </h1>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-                    Sign in so your callsign, XP, streak and lessons follow you — not one
-                    browser. We email a link. You click it. That&apos;s the sign-in.
+            <div className="mx-auto max-w-sm py-2">
+              <div className="flex flex-col items-center text-center">
+                <DDMark className="h-12 w-auto" />
+                <h1 className="mt-4 font-display text-2xl font-bold text-ink">
+                  {mode === "signup"
+                    ? "Create your account"
+                    : mode === "forgot"
+                      ? "Reset your password"
+                      : "Sign in to DataDraft"}
+                </h1>
+                {mode === "forgot" && (
+                  <p className="mt-2 text-sm text-ink-soft">
+                    Enter your email and we&apos;ll send a link to set a new password.
                   </p>
-                </div>
+                )}
+                {mode === "link" && (
+                  <p className="mt-2 text-sm text-ink-soft">
+                    We&apos;ll email you a link. Click it and you&apos;re signed in.
+                  </p>
+                )}
               </div>
 
-              <form onSubmit={sendLink} className="mt-6 flex flex-col gap-2 sm:flex-row">
-                <label className="sr-only" htmlFor="account-email">
-                  Email address
-                </label>
-                <input
-                  id="account-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@email.com"
-                  className="min-w-0 flex-1 border border-panel-border bg-night px-3 py-2.5 font-mono text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-turf"
-                />
+              <form onSubmit={submitForm} className="mt-6 flex flex-col gap-4">
+                <div>
+                  <label className="mb-1.5 block text-sm font-semibold text-ink" htmlFor="account-email">
+                    Email address
+                  </label>
+                  <input
+                    id="account-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={FIELD}
+                  />
+                </div>
+                {(mode === "login" || mode === "signup") && (
+                  <div>
+                    <div className="mb-1.5 flex items-baseline justify-between">
+                      <label className="block text-sm font-semibold text-ink" htmlFor="account-password">
+                        Password
+                      </label>
+                      {mode === "login" && (
+                        <button
+                          type="button"
+                          onClick={() => switchMode("forgot")}
+                          className="text-xs text-ice hover:underline"
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <input
+                        id="account-password"
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={mode === "signup" ? MIN_PASSWORD : undefined}
+                        autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={`${FIELD} pr-16`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="absolute inset-y-0 right-0 px-3 text-xs text-ink-muted hover:text-ink"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? "Hide" : "Show"}
+                      </button>
+                    </div>
+                    {mode === "signup" && (
+                      <p className="mt-1.5 text-xs text-ink-muted">At least {MIN_PASSWORD} characters.</p>
+                    )}
+                  </div>
+                )}
                 <button
                   type="submit"
                   disabled={state === "sending"}
-                  className="btn-turf shrink-0 border border-turf bg-turf px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-night transition-colors hover:bg-turf-dim disabled:opacity-50"
+                  className="mt-1 w-full rounded-md bg-turf px-5 py-2.5 text-sm font-semibold text-night transition-colors hover:bg-turf-dim disabled:opacity-50"
                 >
-                  {state === "sending" ? "Sending…" : "Email me a link"}
+                  {state === "sending"
+                    ? "One moment…"
+                    : mode === "signup"
+                      ? "Create account"
+                      : mode === "forgot"
+                        ? "Send reset link"
+                        : mode === "link"
+                          ? "Email me a link"
+                          : "Sign in"}
                 </button>
               </form>
-            </>
+
+              {googleOn && (mode === "login" || mode === "signup") && (
+                <>
+                  <div className="my-5 flex items-center gap-3 text-sm text-ink-muted">
+                    <span className="h-px flex-1 bg-panel-border" />
+                    or
+                    <span className="h-px flex-1 bg-panel-border" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={signInWithGoogle}
+                    disabled={googleBusy}
+                    className="flex w-full items-center justify-center gap-2.5 rounded-md border border-panel-border bg-panel px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink-muted disabled:opacity-60"
+                  >
+                    <GoogleMark size={16} />
+                    {googleBusy ? "Opening Google…" : "Continue with Google"}
+                  </button>
+                </>
+              )}
+
+              <div className="mt-6 space-y-3 text-center text-sm">
+                {mode === "signup" ? (
+                  <p className="text-ink-soft">
+                    Already have an account?{" "}
+                    <button type="button" onClick={() => switchMode("login")} className="text-ice hover:underline">
+                      Sign in
+                    </button>
+                  </p>
+                ) : mode === "login" ? (
+                  <p className="text-ink-soft">
+                    New to DataDraft?{" "}
+                    <button type="button" onClick={() => switchMode("signup")} className="text-ice hover:underline">
+                      Create an account
+                    </button>
+                  </p>
+                ) : (
+                  <p>
+                    <button type="button" onClick={() => switchMode("login")} className="text-ice hover:underline">
+                      Back to sign in
+                    </button>
+                  </p>
+                )}
+                {mode === "login" && (
+                  <p>
+                    <button type="button" onClick={() => switchMode("link")} className="font-semibold text-ice hover:underline">
+                      Email me a sign-in link instead
+                    </button>
+                  </p>
+                )}
+              </div>
+            </div>
           )}
 
           {state === "sent" && (
-            <div className="flex items-start gap-4">
-              <div className="hidden shrink-0 sm:block">
-                <Coach mood="happy" size={96} />
+            <div className="mx-auto max-w-sm py-2 text-center">
+              <div className="flex justify-center">
+                <Coach mood="happy" size={80} />
               </div>
-              <div>
-                <p className="label-broadcast text-turf">check your inbox</p>
-                <h1 className="mt-1 font-display text-2xl font-bold text-ink">
-                  Link sent.
-                </h1>
-                <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-                  Open the email we just sent and click the link to finish signing
-                  in. It expires shortly, and it only works once.
-                </p>
-                <p className="mt-2 font-mono text-[11px] text-ink-muted">
-                  Nothing in your inbox after a minute? Check spam, then try
-                  again.
-                </p>
-              </div>
+              <h1 className="mt-3 font-display text-2xl font-bold text-ink">
+                {sentKind === "confirm" ? "Confirm your email" : sentKind === "reset" ? "Check your email" : "Link sent"}
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                {sentKind === "confirm"
+                  ? `We sent a confirmation link to ${email}. Click it to finish creating your account. Already have an account with that email? Sign in instead.`
+                  : sentKind === "reset"
+                    ? `If there's an account for ${email}, we've sent a link to set a new password. It expires shortly and only works once.`
+                    : "Open the email we just sent and click the link to finish signing in. It expires shortly, and it only works once."}
+              </p>
+              <p className="mt-2 text-xs text-ink-muted">
+                Nothing after a minute? Check spam, then try again.
+              </p>
+              <button
+                type="button"
+                onClick={() => { setState("signed-out"); switchMode("login"); }}
+                className="mt-5 text-sm text-ice hover:underline"
+              >
+                Back to sign in
+              </button>
             </div>
           )}
 
@@ -371,6 +608,12 @@ export default function AccountPage() {
                 >
                   Sign out
                 </button>
+                <Link
+                  href="/account/password"
+                  className="border border-panel-border px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted transition-colors hover:border-ice/50 hover:text-ice"
+                >
+                  Set or change password
+                </Link>
               </div>
 
               <div className="mt-8 border-t border-panel-border pt-4">
