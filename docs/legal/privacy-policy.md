@@ -45,14 +45,14 @@ We do not share your data with advertisers or data brokers.
 
 ## 5. Data retention
 
-We retain account and progress data as long as your account is active. If you delete your account, we delete your personal data within [30 days], except where we're required to retain records for tax/legal purposes (e.g., payment records via Stripe, per standard financial recordkeeping requirements).
+We retain account and progress data as long as your account is active. Deleting the account from the account page removes the sign-in and the progress stored on the account then. Stripe keeps payment records, which we retain where tax or accounting rules require it.
 
 ## 6. Your rights
 
 You can:
 - Access or export your data (progress, submissions, account info) by request
 - Correct inaccurate account information
-- Delete your account and associated personal data
+- Delete your account and associated personal data from the account page. That removes the sign-in and the progress stored on the account, and cancels a Season Pass so the card is not charged again. Stripe keeps the payment record. Progress that never left this browser is cleared on that device when you confirm.
 - Disconnect a linked fantasy platform account at any time
 
 Contact us (Section 9) to exercise any of these. [If you have or expect EU/UK/California users specifically, this section needs GDPR/CCPA-specific language — a real lawyer call, not something to guess at generically.]

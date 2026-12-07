@@ -120,3 +120,17 @@ export function hasPass(feature: PassFeature, progress?: Pick<Progress, "seasonP
   void feature;
   return !PAYWALL_LIVE || Boolean(progress?.seasonPass);
 }
+
+/**
+ * Whether a subscription row still grants the Pass.
+ * `active` lasts through `periodEnd` (a missing end means Stripe hasn't
+ * reported one yet, and the status itself is enough).
+ * `past_due` is the grace period: the renewal charge failed, and access
+ * continues only until the period already paid for. After that date, or
+ * with no date on file, it does not.
+ */
+export function passIsActive(status: string | null | undefined, periodEnd: string | null | undefined, now = Date.now()): boolean {
+  if (status === "active") return !periodEnd || Date.parse(periodEnd) > now;
+  if (status === "past_due") return Boolean(periodEnd) && Date.parse(periodEnd) > now;
+  return false;
+}

@@ -47,12 +47,17 @@ export async function POST(request: Request) {
   }
 
   const supabase = createAdminClient();
+  // A failed write must fail the delivery, so Stripe retries it. A foreign-key
+  // failure means the account was deleted after the event was sent; retrying
+  // it forever doesn't bring the account back.
+  const fail = (error: { message: string } | null) => {
+    if (error && !/foreign key|23503/i.test(error.message)) throw new Error(error.message);
+  };
   const upsert = async (row: Record<string, unknown>) => {
     const { error } = await supabase
       .from("subscriptions")
       .upsert({ tier: "practice", updated_at: new Date().toISOString(), ...row }, { onConflict: "user_id,tier" });
-    // A failed write must fail the delivery, so Stripe retries it.
-    if (error) throw new Error(error.message);
+    fail(error);
   };
 
   try {
@@ -92,7 +97,7 @@ export async function POST(request: Request) {
             .from("subscriptions")
             .update({ ...row, updated_at: new Date().toISOString() })
             .eq("stripe_subscription_id", sub.id);
-          if (error) throw new Error(error.message);
+          fail(error);
         }
         break;
       }
