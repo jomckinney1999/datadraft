@@ -94,6 +94,9 @@ function CourseCard({
         <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-soft">
           {course.blurb}
         </p>
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+          {course.runs}
+        </p>
         {isLive && done > 0 && (
           <div className="quest-bar mt-3">
             <span style={{ width: `${built ? (done / built) * 100 : 0}%` }} />

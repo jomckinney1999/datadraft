@@ -12,7 +12,7 @@ import { type Progress, EMPTY_PROGRESS } from "@/lib/progress";
 import { loadEconomy } from "@/lib/economy";
 import { getTrack, normalizeTrackId } from "@/lib/draft";
 import { introFor } from "@/lib/course-intros";
-import { COURSES } from "@/lib/courses";
+import { COURSES, LESSON_ONLY_UNITS } from "@/lib/courses";
 import Coach from "@/components/coach";
 import CourseIntro from "@/components/course-intro";
 import PathCast from "@/components/path-cast";
@@ -144,7 +144,8 @@ export default function CourseRoadmap({
   const gateHref = current ? `/learn/${current.lesson.id}` : null;
 
   const courseIntro = introFor(moduleId);
-  const courseHours = COURSES.find((c) => c.moduleId === moduleId)?.hours;
+  const course = COURSES.find((c) => c.moduleId === moduleId);
+  const courseHours = course?.hours;
 
   const gateLabel =
     completedCount === 0
@@ -203,6 +204,11 @@ export default function CourseRoadmap({
                   <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
                     {blurb}
                   </p>
+                  {course?.runs && (
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                      {course.runs}
+                    </p>
+                  )}
                 </div>
                 {hasCourseArt(moduleId) && (
                   <div className="hidden h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-panel-border bg-night/60 sm:block">
@@ -339,8 +345,15 @@ export default function CourseRoadmap({
                         <UnitArt id={unit.id} className="h-full w-full" />
                       </span>
                     )}
-                    <span className="min-w-0 flex-1 font-display text-sm font-bold text-ink">
-                      Unit {displayNumber} · {unit.title}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-sm font-bold text-ink">
+                        Unit {displayNumber} · {unit.title}
+                      </span>
+                      {LESSON_ONLY_UNITS[unit.id] && (
+                        <span className="mt-0.5 block text-xs leading-relaxed text-ink-soft">
+                          {LESSON_ONLY_UNITS[unit.id]}
+                        </span>
+                      )}
                     </span>
                     <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                       {unit.status !== "live" ? "Soon" : done ? "Done" : "Locked"}
@@ -468,6 +481,9 @@ function UnitBlock({
               <h2 className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">
                 {unit.title}
               </h2>
+              {LESSON_ONLY_UNITS[unit.id] && (
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">{LESSON_ONLY_UNITS[unit.id]}</p>
+              )}
               <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                 {completedCount} of {total} plays run
               </p>
@@ -491,6 +507,9 @@ function UnitBlock({
               <h2 className="mt-1 font-display text-xl font-bold text-ink">
                 Unit {displayNumber} · {unit.title}
               </h2>
+              {LESSON_ONLY_UNITS[unit.id] && (
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{LESSON_ONLY_UNITS[unit.id]}</p>
+              )}
             </div>
             {hasUnitArt(unit.id) ? (
               <div className="relative h-16 w-[88px] shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60 sm:h-20 sm:w-28">

@@ -7603,7 +7603,7 @@ export const MODULES: Module[] = [
     id: "sql-advanced",
     name: "Advanced SQL",
     blurb:
-      "Twenty-five modules, in order: mental models, CTEs, window functions, then the rest of analytical SQL.",
+      "CTEs and window functions run here. Views, indexes, and triggers are lessons.",
     unitIds: [...ANALYTICS_UNIT_IDS],
   },
   {
@@ -7634,7 +7634,7 @@ export const MODULES: Module[] = [
   {
     id: "git",
     name: "Git & GitHub",
-    blurb: "Commits, branches, undoing mistakes, merge conflicts and a README that gets read.",
+    blurb: "Commits, branches, and a README. Git itself runs on your machine.",
     unitIds: ["u10", ...GIT_MORE_UNIT_IDS, "u29"],
   },
   {
@@ -7647,14 +7647,14 @@ export const MODULES: Module[] = [
     id: "tableau",
     name: "Tableau",
     blurb:
-      "Dashboards in Tableau Public: the picture, the calculation, and a URL you can send.",
+      "What Tableau's views and dashboards are for. The chart builder here is not Tableau.",
     unitIds: [...TABLEAU_UNIT_IDS],
   },
   {
     id: "powerbi",
     name: "Power BI",
     blurb:
-      "Desktop reports, a star schema, and DAX measures that hear the filters.",
+      "What a model and a DAX measure are for. Power BI Desktop is not hosted here.",
     unitIds: [...POWERBI_UNIT_IDS],
   },
   {
