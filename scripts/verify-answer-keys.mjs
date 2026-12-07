@@ -1025,6 +1025,19 @@ let doctorChecked = 0;
     for (const t of tp.TOPICS) {
       if (count[t.id] < tp.MIN_PER_TOPIC) problems.push(`Topic "${t.name}" has ${count[t.id]} questions; it needs ${tp.MIN_PER_TOPIC}`);
     }
+    // The hint ladder (lib/hint-ladder.ts): every question gets the approach
+    // and the method, and the shape step never names a column, table or value.
+    const hl = await loadProjectTs(path.join(root, "lib/hint-ladder.ts"), root);
+    let rungs = 0;
+    for (const q of qsT.QUESTIONS) {
+      const steps = hl.hintLadder(q, tp.topicsOf(q));
+      rungs += steps.length;
+      if (steps.length < 2) problems.push(`Question ${q.id} has a hint ladder of ${steps.length}; it needs its hint and a method`);
+      const shape = steps.find((s) => s.label === "The shape");
+      if (shape && q.lang === "sql" && /'|\d|\b[a-z_]+\b/.test(shape.code)) problems.push(`Question ${q.id}: the hint ladder's shape gives away part of the key (${shape.code.match(/'|\d|\b[a-z_]+\b/)[0]})`);
+      if (shape && q.lang === "excel" && /[a-z0-9$:"]/.test(shape.code.slice(1))) problems.push(`Question ${q.id}: the hint ladder's shape gives away part of the formula`);
+    }
+    console.log(`hint ladder rungs      : ${rungs} (${qsT.QUESTIONS.length} questions, none giving away its key)`);
   }
   // The solve calendar's streak: alive through yesterday, broken by a gap,
   // best counted across the whole log.
