@@ -1,0 +1,174 @@
+"use client";
+
+/**
+ * The NFL warehouse lab. The budget is real: the cluster is off and the
+ * spend is zero. A run loads the lesson database on click and says that
+ * the result did not come from Redshift.
+ */
+
+import { useState } from "react";
+import CodeEditor from "@/components/code-editor";
+import {
+  REDSHIFT_CHECKS,
+  REDSHIFT_DDL,
+  REDSHIFT_FILES,
+  redshiftLabStatus,
+  type RedshiftCheck,
+} from "@/lib/redshift-capstone";
+import { execGrid } from "@/lib/sql-grade";
+import type { Database, QueryExecResult } from "sql.js";
+
+const status = redshiftLabStatus();
+
+export default function RedshiftLab() {
+  const [db, setDb] = useState<Database | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [check, setCheck] = useState<RedshiftCheck>(REDSHIFT_CHECKS[0]);
+  const [sql, setSql] = useState(REDSHIFT_CHECKS[0].sql);
+  const [grid, setGrid] = useState<QueryExecResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function ensureDb(): Promise<Database> {
+    if (db) return db;
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const [sqlMod, data] = await Promise.all([import("sql.js"), import("@/lib/fantasy-data")]);
+      const SQL = await sqlMod.default({ locateFile: () => "/sql-wasm.wasm" });
+      const next = new SQL.Database();
+      next.run(data.buildSeedSql());
+      setDb(next);
+      return next;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "The lesson database didn't load.";
+      setLoadError(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function run() {
+    setError(null);
+    setGrid(null);
+    try {
+      const database = await ensureDb();
+      setGrid(execGrid(database, sql));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That statement didn't run.");
+    }
+  }
+
+  function pick(next: RedshiftCheck) {
+    setCheck(next);
+    setSql(next.sql);
+    setGrid(null);
+    setError(null);
+  }
+
+  const shown = grid ? grid.values.slice(0, 8) : [];
+
+  return (
+    <section className="mt-10" aria-labelledby="redshift-lab-title">
+      <p className="label-broadcast text-gold">the one warehouse</p>
+      <h2 id="redshift-lab-title" className="mt-1 font-display text-xl font-bold text-ink">
+        Files, COPY, keys, and the bill
+      </h2>
+
+      <div className="surface mt-4 rounded-2xl border border-panel-border bg-panel p-5">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted">Budget</p>
+        <p className="mt-2 font-display text-2xl font-bold text-ink">
+          ${status.spentUsd.toFixed(2)}{" "}
+          <span className="text-base font-semibold text-ink-soft">of ${status.capUsd} this month</span>
+        </p>
+        <p className="mt-1 text-sm text-ink-soft">Cluster off. {status.reason}</p>
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {REDSHIFT_FILES.map((file) => (
+          <a
+            key={file.href}
+            href={file.href}
+            className="surface rounded-2xl border border-panel-border bg-panel p-4 transition-colors hover:border-turf/50"
+          >
+            <p className="font-mono text-[11px] font-bold text-turf">{file.name}</p>
+            <p className="mt-1 text-sm text-ink-soft">{file.grain}</p>
+          </a>
+        ))}
+      </div>
+
+      <pre className="mt-4 overflow-x-auto rounded-2xl border border-panel-border bg-night/40 p-4 font-mono text-[12px] leading-relaxed text-ink">
+        {REDSHIFT_DDL}
+      </pre>
+      <p className="mt-2 text-sm text-ink-soft">
+        <code className="text-ink">week_results</code> keeps one player&apos;s rows together.{" "}
+        <code className="text-ink">games</code> is the small table, so it is copied to every slice. The{" "}
+        <code className="text-ink">&lt;bucket&gt;</code> and <code className="text-ink">&lt;role&gt;</code> are not
+        created.
+      </p>
+
+      <div className="mt-6 flex flex-wrap gap-2">
+        {REDSHIFT_CHECKS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => pick(item)}
+            className={`rounded-full border px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+              item.id === check.id
+                ? "border-turf/60 bg-turf/15 text-turf"
+                : "border-panel-border text-ink-soft hover:border-turf/40"
+            }`}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-ink-soft">{check.prompt}</p>
+      <p className="mt-1 text-sm text-ink-muted">{check.tip}</p>
+
+      <div className="mt-3">
+        <CodeEditor value={sql} onChange={setSql} lang="sql" ariaLabel="Warehouse SQL" rows={6} />
+      </div>
+      <button type="button" onClick={run} disabled={loading} className="btn-turf mt-3 text-sm disabled:opacity-60">
+        {loading ? "Loading the lesson database…" : "Run on the lesson database"}
+      </button>
+      <p className="mt-2 text-sm text-ink-soft">
+        This result is not from Redshift. The cluster is off, so the statement runs on the same tables the lessons use.
+      </p>
+      {loadError && <p className="mt-2 text-sm text-gold">{loadError}</p>}
+      {error && <p className="mt-2 text-sm text-gold">{error}</p>}
+      {grid && (
+        <div className="mt-3 overflow-x-auto rounded-xl border border-panel-border">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-night/40 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+              <tr>
+                {grid.columns.map((column) => (
+                  <th key={column} className="px-3 py-2 font-semibold">
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((row, i) => (
+                <tr key={i} className="border-t border-panel-border">
+                  {row.map((cell, j) => (
+                    <td key={j} className="px-3 py-2 text-ink">
+                      {cell === null ? "NULL" : String(cell)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {grid.values.length > shown.length && (
+            <p className="border-t border-panel-border px-3 py-2 font-mono text-[10px] text-ink-muted">
+              Showing {shown.length} of {grid.values.length} rows
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
