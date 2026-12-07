@@ -269,9 +269,9 @@ export const PROJECTS: Project[] = [
     accent: "gold",
     status: "live",
     pairsWith: "Advanced SQL",
-    artifact: "The COPY, the keys, a tested fact table, and a budget that reads $0 while the cluster is off",
-    skills: ["COPY", "Distribution", "Sort key", "Workload", "dbt", "Testing", "PySpark"],
-    runs: "Both clusters are off. A run on this page loads the two CSVs, or the play file for the reduction, and says so. Spend stays at $0.",
+    artifact: "The COPY, the keys, a tested fact table, a chart of the last-three guess, and a budget that reads $0 while both clusters are off",
+    skills: ["COPY", "Distribution", "Sort key", "Workload", "dbt", "Testing", "PySpark", "Backtesting"],
+    runs: "Both clusters are off. A run on this page loads the two CSVs, the play file, or the last-three model, and says so. Spend stays at $0.",
     steps: [
       {
         id: "files",
@@ -311,6 +311,11 @@ export const PROJECTS: Project[] = [
           href: `https://github.com/${REPO}/tree/${BRANCH}/spark/nfl_capstone`,
         },
       },
+      {
+        id: "model",
+        title: "Guess the week from the three before it",
+        body: "The model is not a fitted black box. For each player-week it averages that player's previous three weeks and stops before the week it is scoring. The chart puts that guess next to what the roster actually scored in 2024.",
+      },
     ],
     questions: REDSHIFT_CHECKS.map((check) => ({
       id: check.id,
@@ -322,6 +327,7 @@ export const PROJECTS: Project[] = [
       "The COPY for each file, with the bucket still a placeholder",
       "A fact table whose row count matches the file",
       "A play file reduced to one row per passer per week",
+      "A chart of the last-three guess against what happened",
       "A budget that shows both caps and $0 spent",
     ],
   },
