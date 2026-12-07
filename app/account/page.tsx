@@ -9,6 +9,7 @@ import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import {
   EMPTY_PROGRESS,
   loadProgress,
+  saveProgress,
   setFavoriteTeam,
   type Progress,
 } from "@/lib/progress";
@@ -54,6 +55,8 @@ export default function AccountPage() {
   const [pass, setPass] = useState<PassStatus | null>(null);
   const [justBought, setJustBought] = useState(false);
   const [portalBusy, setPortalBusy] = useState(false);
+  const [deleteArmed, setDeleteArmed] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [teamDraftOpen, setTeamDraftOpen] = useState(false);
   const [teamDraftRequired, setTeamDraftRequired] = useState(false);
 
@@ -155,6 +158,31 @@ export default function AccountPage() {
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/account";
+  }
+
+  async function deleteAccount() {
+    setDeleteBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ confirm: "delete my account" }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !body.ok) {
+        setError(body.error ?? "Couldn't delete the account.");
+        setDeleteBusy(false);
+        return;
+      }
+      saveProgress(EMPTY_PROGRESS);
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      window.location.href = "/";
+    } catch {
+      setError("Couldn't delete the account. Check your connection and try again.");
+      setDeleteBusy(false);
+    }
   }
 
   async function confirmTeam(team: NflTeamAbbr) {
@@ -336,12 +364,18 @@ export default function AccountPage() {
                   {pass.active ? (
                     <p className="mt-1 text-sm text-ink">
                       {justBought ? "You're in. Welcome to the Season Pass. " : ""}
-                      {pass.plan === "founding"
-                        ? `Founding member, ${PASS_PLANS.founding.price} a year for as long as you stay.`
-                        : pass.plan
-                          ? `${PASS_PLANS[pass.plan].price} a ${PASS_PLANS[pass.plan].per}.`
-                          : "Active."}
-                      {pass.periodEnd ? ` Renews or ends ${new Date(pass.periodEnd).toLocaleDateString()}.` : ""}
+                      {pass.pastDue
+                        ? "Your last payment didn't go through. "
+                        : pass.plan === "founding"
+                          ? `Founding member, ${PASS_PLANS.founding.price} a year for as long as you stay. `
+                          : pass.plan
+                            ? `${PASS_PLANS[pass.plan].price} a ${PASS_PLANS[pass.plan].per}. `
+                            : "Active. "}
+                      {pass.pastDue
+                        ? `The Pass stays on until ${pass.periodEnd ? new Date(pass.periodEnd).toLocaleDateString() : "the end of the period you already paid for"}. Update the card below, or cancel.`
+                        : pass.periodEnd
+                          ? `Renews or ends ${new Date(pass.periodEnd).toLocaleDateString()}.`
+                          : ""}
                     </p>
                   ) : justBought ? (
                     <p className="mt-1 text-sm text-ink">
@@ -382,6 +416,44 @@ export default function AccountPage() {
                 >
                   Sign out
                 </button>
+              </div>
+
+              <div className="mt-8 border-t border-panel-border pt-4">
+                {deleteArmed ? (
+                  <>
+                    <p className="text-sm leading-relaxed text-ink-soft">
+                      This deletes the sign-in and the progress stored on the account.
+                      {pass?.hasBilling ? " A Season Pass is canceled first, so the card isn't charged again." : ""}{" "}
+                      Progress saved only in this browser is cleared too.
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        onClick={deleteAccount}
+                        disabled={deleteBusy}
+                        className="border border-panel-border px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-gold/50 hover:text-gold disabled:opacity-60"
+                      >
+                        {deleteBusy ? "Deleting…" : "Delete my account"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteArmed(false)}
+                        disabled={deleteBusy}
+                        className="font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-ink"
+                      >
+                        Keep it
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteArmed(true)}
+                    className="font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-ink"
+                  >
+                    Delete account
+                  </button>
+                )}
               </div>
             </>
           )}

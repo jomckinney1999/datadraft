@@ -15,7 +15,7 @@
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { loadProgress, saveProgress, type Progress } from "@/lib/progress";
 import { readStoredModule, MODULE_STORAGE_KEY } from "@/lib/use-module";
-import { PAYWALL_LIVE, type PassPlan } from "@/lib/season-pass";
+import { PAYWALL_LIVE, passIsActive, type PassPlan } from "@/lib/season-pass";
 import { PASS_EVENT } from "@/lib/use-pass";
 import { isNflTeam } from "@/lib/nfl-team-avatars";
 
@@ -29,12 +29,15 @@ export type PassStatus = {
   periodEnd: string | null;
   /** True once there's any subscription, so the account page can offer billing. */
   hasBilling: boolean;
+  /** The renewal charge failed. Access continues only while `active` is still true. */
+  pastDue: boolean;
 };
 
 /**
  * Read the signed-in member's subscription row (RLS lets them read their
- * own). Active means Stripe says active and the paid period hasn't run out;
- * the period check covers a webhook that never arrived.
+ * own). Active means Stripe says active and the paid period hasn't run out,
+ * or the renewal failed and the period already paid for is still open.
+ * The period check covers a webhook that never arrived.
  */
 export async function readPass(supabase: Supabase, userId: string): Promise<PassStatus> {
   const { data } = await supabase
@@ -43,14 +46,15 @@ export async function readPass(supabase: Supabase, userId: string): Promise<Pass
     .eq("user_id", userId)
     .eq("tier", "practice")
     .maybeSingle();
-  if (!data) return { active: false, plan: null, periodEnd: null, hasBilling: false };
+  if (!data) return { active: false, plan: null, periodEnd: null, hasBilling: false, pastDue: false };
   const periodEnd = (data.current_period_end as string | null) ?? null;
-  const inPeriod = !periodEnd || Date.parse(periodEnd) > Date.now();
+  const status = data.status as string | null;
   return {
-    active: data.status === "active" && inPeriod,
+    active: passIsActive(status, periodEnd),
     plan: (data.plan as PassPlan | null) ?? null,
     periodEnd,
     hasBilling: Boolean(data.stripe_customer_id),
+    pastDue: status === "past_due",
   };
 }
 

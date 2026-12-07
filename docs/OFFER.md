@@ -142,7 +142,7 @@ If conversion is under 1% after a month, the problem is the free-to-Pass moment,
 3. **Legal review** of Terms, Privacy and Refund (`docs/legal/`). Replace the home street address with a business address or PO box before any of it is published. Jo, ideally with a lawyer.
 4. **Vercel Pro.** Vercel's free plan is non-commercial, and that includes advertising something for sale, so this comes before prices appear on the site. ~$20/month. Jo.
 5. **Accounts live:** domain, Resend, Supabase URL settings and migrations (the P0s in Notion). A purchase has to belong to a person, not a browser.
-6. **Stripe:** account (Jo), then products and prices for monthly, annual and founding, Checkout, the Customer Portal for two-click cancel, and the webhook that writes the subscription to the account (Claude builds). The Pass is granted from the server-side subscription, never from browser storage.
+6. **Stripe:** account (Jo), then products and prices for monthly, annual and founding, Checkout, the Customer Portal for two-click cancel, and the webhook that writes the subscription to the account (Claude builds). The Pass is granted from the server-side subscription, never from browser storage. A failed renewal (`past_due`) keeps the Pass until the period already paid for, then it stops. Deleting the account cancels a live Pass first.
 7. **Sales tax:** decide with an accountant whether to register anywhere; Stripe Tax can collect it.
 8. **Flip `PAYWALL_LIVE`**, and the "free in early access" tags become the offer.
 
