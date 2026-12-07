@@ -18,6 +18,12 @@ import { readStoredModule, MODULE_STORAGE_KEY } from "@/lib/use-module";
 import { PAYWALL_LIVE, passIsActive, type PassPlan } from "@/lib/season-pass";
 import { PASS_EVENT } from "@/lib/use-pass";
 import { isNflTeam } from "@/lib/nfl-team-avatars";
+import {
+  attemptsFromJson,
+  loadAttempts,
+  mergeAttemptBooks,
+  saveAttemptBook,
+} from "@/lib/attempt-log";
 
 type Supabase = ReturnType<typeof createClient>;
 
@@ -223,7 +229,60 @@ export async function syncProgress(): Promise<Progress | null> {
   }
 
   await pushProgress(merged);
+  await syncAttempts();
   return merged;
+}
+
+/**
+ * The attempts column is optional until migration 0010 is applied. A missing
+ * column must not fail the lesson-progress write above, so this is its own
+ * read and update. Two devices union by the try itself. The code is not in
+ * the book.
+ */
+export async function syncAttempts(): Promise<void> {
+  if (!supabaseConfigured()) return;
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  const { data, error } = await supabase
+    .from("learner_progress")
+    .select("attempts")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error) {
+    if (!isMissingAttemptsColumn(error.message)) console.error("attempt sync failed", error.message);
+    return;
+  }
+
+  const merged = mergeAttemptBooks(loadAttempts(), attemptsFromJson(data?.attempts));
+  saveAttemptBook(merged);
+
+  const { data: written, error: writeError } = await supabase
+    .from("learner_progress")
+    .update({ attempts: merged })
+    .eq("user_id", user.id)
+    .select("user_id");
+  if (writeError) {
+    if (!isMissingAttemptsColumn(writeError.message)) console.error("attempt sync failed", writeError.message);
+    return;
+  }
+  // No progress row yet (a submit before the first sync). Create it, then
+  // write the book. pushProgress does not touch this column.
+  if (!written?.length) {
+    await pushProgress();
+    const { error: again } = await supabase
+      .from("learner_progress")
+      .update({ attempts: merged })
+      .eq("user_id", user.id);
+    if (again && !isMissingAttemptsColumn(again.message)) console.error("attempt sync failed", again.message);
+  }
+}
+
+function isMissingAttemptsColumn(message: string): boolean {
+  return /attempts/i.test(message) && /column|schema cache/i.test(message);
 }
 
 /** Write the current device's progress up. No-op when signed out. */
