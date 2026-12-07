@@ -31,7 +31,10 @@ export type RunResult = {
 };
 
 const PYODIDE_VERSION = "0.28.3";
-const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+// NEXT_PUBLIC_PYODIDE_URL self-hosts Pyodide (and is how the worker is
+// tested where the CDN is blocked); the CDN otherwise.
+const PYODIDE_URL =
+  process.env.NEXT_PUBLIC_PYODIDE_URL || `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 const WEBR_VERSION = "0.5.4";
 const WEBR_URL = `https://webr.r-wasm.org/v${WEBR_VERSION}/webr.mjs`;
 
@@ -98,49 +101,163 @@ function formatSqlResult(res: SqlExecResult | undefined): string {
 }
 
 // ── Python ────────────────────────────────────────────────────────
+//
+// Python runs in a Web Worker, so a loop that never ends can be stopped
+// (2026-12-07). On the main thread, `while True: pass` froze the tab for
+// good: nothing can interrupt WebAssembly that never yields. In a worker,
+// a run that outlives PY_TIME_LIMIT_MS is ended by terminating the worker,
+// and the next run boots a fresh one. Booting (the download, pandas) is
+// never timed; only the learner's run is.
 
-type Pyodide = {
-  runPythonAsync: (code: string) => Promise<unknown>;
-  setStdout: (opts: { batched: (s: string) => void }) => void;
-  setStderr: (opts: { batched: (s: string) => void }) => void;
-  loadPackage: (pkg: string | string[]) => Promise<void>;
-};
+/** How long one run may take before it's stopped. */
+export const PY_TIME_LIMIT_MS = 10_000;
 
-let pyPromise: Promise<Pyodide> | null = null;
-let pandasPromise: Promise<void> | null = null;
+export const PY_TIMEOUT_ERROR =
+  `Your code ran for more than ${PY_TIME_LIMIT_MS / 1000} seconds and was stopped. ` +
+  "Look for a loop that never ends, like a while whose condition never turns false. " +
+  "Python restarts on your next run.";
+
+export const PY_LOAD_ERROR =
+  "Python couldn't download. Check your connection (or anything blocking cdn.jsdelivr.net) and press Run again.";
 
 /**
- * Pyodide, with pandas unless `core`. The function-graded questions are
- * plain Python, so they skip pandas: about 6 MB on the wire instead of 12.
- * pandas loads on the first run that wants it.
+ * The worker's source. A Blob rather than a bundled file: it only needs
+ * Pyodide's own loader from the CDN. A module worker, loading pyodide.mjs
+ * with import(), as the main thread did: a classic worker's importScripts
+ * of a cross-origin script was refused by Chromium in testing, where the
+ * module import (which jsDelivr allows with CORS) works. Kept to plain
+ * JavaScript in an array so nothing here is escaped.
  */
-async function getPython(core = false): Promise<Pyodide> {
-  if (!pyPromise) {
-    status.python = "loading";
-    pyPromise = (async () => {
-      const mod = await import(/* webpackIgnore: true */ `${PYODIDE_URL}pyodide.mjs`);
-      const py: Pyodide = await mod.loadPyodide({ indexURL: PYODIDE_URL });
-      return py;
-    })().catch((err) => {
-      status.python = "error";
-      pyPromise = null;
-      throw err;
+const WORKER_SOURCE = [
+  "let py = null;",
+  "let pandas = null;",
+  "function boot(indexURL, core) {",
+  "  if (!py) py = import(indexURL + 'pyodide.mjs').then((m) => m.loadPyodide({ indexURL }));",
+  "  return py.then((p) => {",
+  "    if (core) return p;",
+  "    if (!pandas) pandas = p.loadPackage('pandas');",
+  "    return pandas.then(() => p);",
+  "  });",
+  "}",
+  "self.onmessage = async (e) => {",
+  "  const { id, type, code, core, indexURL } = e.data;",
+  "  let out = '';",
+  "  try {",
+  "    const p = await boot(indexURL, core);",
+  "    if (type === 'run') {",
+  "      p.setStdout({ batched: (s) => { out += s + '\\n'; } });",
+  "      p.setStderr({ batched: (s) => { out += s + '\\n'; } });",
+  "      await p.runPythonAsync(code);",
+  "    }",
+  "    self.postMessage({ id, ok: true, stdout: out });",
+  "  } catch (err) {",
+  "    self.postMessage({ id, ok: false, stdout: out, error: String((err && err.message) || err) });",
+  "  }",
+  "};",
+].join("\n");
+
+type PyReply = { id: number; ok: boolean; stdout: string; error?: string };
+type Pending = { resolve: (r: PyReply) => void; reject: (e: Error) => void };
+
+let pyWorker: Worker | null = null;
+let pyNextId = 1;
+const pyPending = new Map<number, Pending>();
+/** Runs go one at a time, so a run's clock starts when it actually starts. */
+let pyQueue: Promise<unknown> = Promise.resolve();
+let pyBooted = false;
+let pyPandas = false;
+
+class PyTimeout extends Error {}
+
+function pyKill(reason: Error) {
+  pyWorker?.terminate();
+  pyWorker = null;
+  pyBooted = false;
+  pyPandas = false;
+  pyPending.forEach((p) => p.reject(reason));
+  pyPending.clear();
+}
+
+function getPyWorker(): Worker {
+  if (!pyWorker) {
+    const url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: "text/javascript" }));
+    pyWorker = new Worker(url, { type: "module" });
+    URL.revokeObjectURL(url);
+    pyWorker.onmessage = (e: MessageEvent<PyReply>) => {
+      const p = pyPending.get(e.data.id);
+      if (!p) return;
+      pyPending.delete(e.data.id);
+      p.resolve(e.data);
+    };
+    pyWorker.onerror = (e) => {
+      e.preventDefault();
+      pyKill(new Error(e.message || "Python stopped unexpectedly."));
+    };
+  }
+  return pyWorker;
+}
+
+function pyPost(msg: { type: "init" | "run"; code?: string; core: boolean }, timeoutMs?: number): Promise<PyReply> {
+  const worker = getPyWorker();
+  const id = pyNextId++;
+  return new Promise<PyReply>((resolve, reject) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    pyPending.set(id, {
+      resolve: (r) => {
+        clearTimeout(timer);
+        resolve(r);
+      },
+      reject: (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
     });
+    if (timeoutMs) timer = setTimeout(() => pyKill(new PyTimeout(PY_TIMEOUT_ERROR)), timeoutMs);
+    worker.postMessage({ ...msg, id, indexURL: PYODIDE_URL });
+  });
+}
+
+/**
+ * Pyodide in the worker, with pandas unless `core`. The function-graded
+ * questions are plain Python, so they skip pandas: about 6 MB on the wire
+ * instead of 12. pandas loads on the first run that wants it.
+ */
+async function getPython(core = false): Promise<void> {
+  if (pyBooted && (core || pyPandas)) return;
+  status.python = "loading";
+  try {
+    const reply = await pyPost({ type: "init", core });
+    if (!reply.ok) throw new Error(reply.error);
+  } catch (err) {
+    status.python = "error";
+    pyKill(err instanceof Error ? err : new Error(String(err)));
+    // The raw error is a browser's ("Failed to execute 'importScripts'…"),
+    // which tells a learner nothing they can act on.
+    throw new Error(PY_LOAD_ERROR);
   }
-  const py = await pyPromise;
-  if (!core) {
-    if (!pandasPromise) {
-      status.python = "loading";
-      pandasPromise = py.loadPackage("pandas").catch((err) => {
-        status.python = "error";
-        pandasPromise = null;
-        throw err;
-      });
-    }
-    await pandasPromise;
-  }
+  pyBooted = true;
+  if (!core) pyPandas = true;
   status.python = "ready";
-  return py;
+}
+
+/** One Python run: boot untimed, then run on the clock. */
+function runPython(code: string, core: boolean): Promise<RunResult> {
+  const job = pyQueue.then(async (): Promise<RunResult> => {
+    await getPython(core);
+    try {
+      const reply = await pyPost({ type: "run", code, core }, PY_TIME_LIMIT_MS);
+      if (!reply.ok) return { stdout: "", error: cleanError(new Error(reply.error)) };
+      return { stdout: reply.stdout.trim(), error: null };
+    } catch (err) {
+      if (err instanceof PyTimeout) {
+        status.python = "idle";
+        return { stdout: "", error: err.message };
+      }
+      throw err;
+    }
+  });
+  pyQueue = job.catch(() => undefined);
+  return job;
 }
 
 // ── R ─────────────────────────────────────────────────────────────
@@ -197,14 +314,7 @@ export async function runCode(lang: Lang, code: string, opts: { core?: boolean }
       return { stdout: formatSqlResult(db.exec(code)[0]), error: null };
     }
 
-    if (lang === "python") {
-      const py = await getPython(opts.core);
-      let out = "";
-      py.setStdout({ batched: (s) => (out += s + "\n") });
-      py.setStderr({ batched: (s) => (out += s + "\n") });
-      await py.runPythonAsync(code);
-      return { stdout: out.trim(), error: null };
-    }
+    if (lang === "python") return await runPython(code, Boolean(opts.core));
 
     const webR = await getR();
     // Capture printed output the same way the console would show it.

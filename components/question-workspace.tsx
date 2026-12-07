@@ -62,7 +62,7 @@ import type { Question } from "@/lib/questions";
 // the server (lib/question-page.ts): importing them from lib/questions.ts put
 // every question, key and prelude in each question page's JavaScript.
 import { DIFFICULTY_XP, LANG_LABEL, LANG_WEIGHT } from "@/lib/question-meta";
-import { resultsMatch } from "@/lib/sql-grade";
+import { resultsMatch, execGrid } from "@/lib/sql-grade";
 import { solveQuestion, loadProgress, setCallSign } from "@/lib/progress";
 import { loadSolveLog, logSolve, milestoneCrossed, solveStreak } from "@/lib/solve-log";
 import { SHORT_CREDIT } from "@/lib/data-source";
@@ -88,6 +88,7 @@ import { usePass } from "@/lib/use-pass";
 import { diagnoseSql, type Finding } from "@/lib/query-doctor";
 import type { HintStep } from "@/lib/hint-ladder";
 import { failSentence, visibleTests, type FnResult } from "@/lib/fn-tests";
+import EmptyRows from "./empty-rows";
 
 /** The day the after-daily Season Pass offer was last dismissed. */
 const AFTER_DAILY_KEY = "sqlsports.pass.afterDaily";
@@ -118,7 +119,7 @@ function gridDiag(
   const cols = (r?: QueryExecResult) => (r?.columns ?? []).join(", ");
   const rows = (r?: QueryExecResult) => r?.values.length ?? 0;
   const plural = (n: number) => (n === 1 ? "" : "s");
-  if (!mine) {
+  if (!mine || !mine.values.length) {
     return `Your query returned no rows. The answer is ${rows(key)} row${plural(rows(key))} with columns ${cols(key)}.`;
   }
   const names = (r?: QueryExecResult) => (r?.columns ?? []).map((c) => c.toLowerCase()).sort().join();
@@ -173,7 +174,14 @@ function valueDiag(mine: CellValue | boolean, key: CellValue | boolean): string 
   return "Right kind of value, wrong amount — check the range you pointed at.";
 }
 
-function ResultGrid({ res }: { res: QueryExecResult }) {
+function ResultGrid({ res, sql }: { res: QueryExecResult; sql?: string }) {
+  if (!res.values.length) {
+    return (
+      <div className="rounded-lg border border-dashed border-panel-border">
+        <EmptyRows sql={sql} compact />
+      </div>
+    );
+  }
   return (
     <div className="max-h-56 overflow-auto rounded-lg border border-panel-border">
       <table className="w-full text-left font-mono text-[11px]">
@@ -449,7 +457,7 @@ export default function QuestionWorkspace({
         const schema = tables.map((t) => ({ name: t.table, columns: t.columns }));
         let mine: QueryExecResult | undefined;
         try {
-          mine = db.exec(code)[0];
+          mine = execGrid(db, code);
         } catch (e) {
           const error = e instanceof Error ? e.message : String(e);
           setOutcome({ error });
@@ -846,7 +854,13 @@ export default function QuestionWorkspace({
           </section>
 
           {/* ── The workspace ─────────────────────────────── */}
-          <section className="order-2 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+          {/* On wide screens the editor is a pane that stays beside the
+              problem while the left column (tables, hints, solution)
+              scrolls, as on any interview platform; it scrolls on its own
+              when results and Query Doctor make it taller than the screen
+              (2026-12-07: it used to scroll away with the page, leaving the
+              right half empty under a short card). */}
+          <section className="order-2 lg:sticky lg:top-[4.5rem] lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100svh-5.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-2xl">
             <div className="surface rounded-2xl border border-panel-border bg-panel p-4 sm:p-5">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <p className="label-broadcast text-ice">
@@ -1213,7 +1227,7 @@ ${SITE_URL}/questions/${question.id}/vs/${encodeDailyResult(dailyNumber(day), tr
                     />
                     </div>
                   </div>
-                  <ResultGrid res={outcome.grid} />
+                  <ResultGrid res={outcome.grid} sql={ranSql ?? undefined} />
                 </div>
               )}
 

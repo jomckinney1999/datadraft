@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { resultsMatch } from "@/lib/sql-grade";
+import { resultsMatch, execGrid } from "@/lib/sql-grade";
 import HofTrophy from "@/components/hof-trophy";
 import type { Database, QueryExecResult } from "sql.js";
 // One lesson comes in as props (app/learn/[lessonId]/page.tsx), never the
@@ -113,6 +113,7 @@ import {
   whyWrongMessage,
   MAX_REVIEWS,
 } from "@/lib/miss-feedback";
+import EmptyRows from "./empty-rows";
 
 type Phase =
   | "loading"
@@ -698,7 +699,7 @@ export default function LessonPlayer({
   function runQuery(sql: string): QueryExecResult | undefined {
     const db = dbRef.current;
     if (!db) throw new Error("SQL engine still loading — try again in a second.");
-    return db.exec(sql)[0];
+    return execGrid(db, sql);
   }
 
   function handleRun() {
@@ -1996,7 +1997,12 @@ export default function LessonPlayer({
                         {softError && " — no down. Fix & retry."}
                       </p>
                     )}
-                    {runResult && runResult.columns.length > 0 && (
+                    {runResult && runResult.columns.length > 0 && runResult.values.length === 0 && (
+                      <div className="border-t border-panel-border">
+                        <EmptyRows compact />
+                      </div>
+                    )}
+                    {runResult && runResult.columns.length > 0 && runResult.values.length > 0 && (
                       <div className="max-h-48 overflow-auto border-t border-panel-border">
                         <table className="w-full text-left">
                           <thead>
