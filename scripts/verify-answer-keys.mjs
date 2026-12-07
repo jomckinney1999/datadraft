@@ -1743,6 +1743,53 @@ let courseMapChecked = 0;
   if (JSON.stringify(expected) !== JSON.stringify(UNIT_MODULE)) {
     problems.push("lib/unit-modules.generated.ts is stale: run node scripts/build-curriculum-index.mjs");
   }
+
+  const skillLib = await loadProjectTs(path.join(root, "lib/skills.ts"), root);
+  const skillIndex = await loadProjectTs(path.join(root, "lib/skill-index.generated.ts"), root);
+  const expectedSkills = {};
+  const seenUnits = {};
+  for (const mod of curriculum.MODULES) {
+    for (const unit of curriculum.moduleUnits(mod.id)) {
+      if (seenUnits[unit.id]) continue;
+      seenUnits[unit.id] = true;
+      const read = skillLib.readLabels(unit.skills ?? []);
+      for (const label of read.missed) problems.push(`unit ${unit.id} skill "${label}" is not in the shared record`);
+      for (const lesson of unit.lessons) {
+        if (!expectedSkills[lesson.id]) expectedSkills[lesson.id] = read.skills;
+      }
+    }
+  }
+  if (JSON.stringify(expectedSkills) !== JSON.stringify(skillIndex.LESSON_SKILLS)) {
+    problems.push("lib/skill-index.generated.ts is stale: run node scripts/build-curriculum-index.mjs");
+  }
+  for (const id of Object.keys(expectedSkills)) {
+    if (!expectedSkills[id].length) problems.push(`lesson ${id} teaches no shared skill`);
+  }
+  const projects = await loadProjectTs(path.join(root, "lib/projects.ts"), root);
+  for (const project of projects.PROJECTS) {
+    const read = skillLib.readLabels(project.skills);
+    for (const label of read.missed) problems.push(`project ${project.id} skill "${label}" is not in the shared record`);
+    const rec = skillLib.projectSkills(project.skills);
+    if (!rec.requires.length && !rec.teaches.length) problems.push(`project ${project.id} points at no skill`);
+  }
+  for (const item of interview.INTERVIEW_CASES) {
+    for (const label of item.skills ?? []) {
+      if (skillLib.SOURCE_LABELS.includes(label)) continue;
+      if (!skillLib.skillsForLabel(label).length) problems.push(`case ${item.id} skill "${label}" is not in the shared record`);
+    }
+  }
+  const topicLib = await loadProjectTs(path.join(root, "lib/topics.ts"), root);
+  for (const topic of topicLib.TOPICS) {
+    if (!skillLib.SKILLS.some((s) => s.id === topic.id)) problems.push(`topic ${topic.id} is not a shared skill`);
+  }
+  const joinLessons = skillLib.lessonsForSkill("joins", expectedSkills);
+  const reused = joinLessons.filter(
+    (id) =>
+      (li.LIVE_LESSONS["sql-fundamentals"] ?? []).includes(id) &&
+      (li.LIVE_LESSONS[curriculum.ALL_MODULE] ?? []).includes(id),
+  );
+  if (!reused.length) problems.push("no joins lesson is shared by SQL Fundamentals and the all-in-one path");
+
   // The lesson player's navigation reads the index too: each course's unit
   // order, the next lesson in every course and the course that owns a unit.
   const li = await loadProjectTs(path.join(root, "lib/lesson-index.generated.ts"), root);

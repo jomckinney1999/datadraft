@@ -7,6 +7,9 @@
 //                                  each lesson's title and blurb (the course
 //                                  catalogue, the dashboard's "up next")
 //
+//   lib/skill-index.generated.ts   which shared skills each lesson teaches,
+//                                  so a path can point at the lesson
+//
 //   node scripts/build-curriculum-index.mjs
 //
 // Why: the curriculum is ~560 KB of JavaScript, and the locker chip in the
@@ -78,4 +81,36 @@ ${entries(Object.fromEntries(c.MODULES.map((m) => [m.id, m.unitIds])))}
 };
 `,
 );
+
+const skills = await loadTs(path.join(root, "lib/skills.ts"), root);
+const lessonSkills = {};
+const missed = [];
+const seenUnits = {};
+for (const mod of c.MODULES) {
+  for (const unit of c.moduleUnits(mod.id)) {
+    if (seenUnits[unit.id]) continue;
+    seenUnits[unit.id] = true;
+    const read = skills.readLabels(unit.skills ?? []);
+    for (const label of read.missed) missed.push(`${unit.id}: ${label}`);
+    for (const lesson of unit.lessons) {
+      if (!lessonSkills[lesson.id]) lessonSkills[lesson.id] = read.skills;
+    }
+  }
+}
+if (missed.length) {
+  console.error(missed.join("\n"));
+  throw new Error("a unit skill label is not in the shared skill record");
+}
+writeFileSync(
+  path.join(root, "lib/skill-index.generated.ts"),
+  `${HEADER}// Which shared skills each lesson teaches (lib/skills.ts). A path
+// points at these ids. It does not copy the lesson.
+
+export const LESSON_SKILLS: Record<string, string[]> = {
+${entries(lessonSkills)}
+};
+`,
+);
+console.log(`skills: ${Object.keys(lessonSkills).length} lessons`);
+
 console.log(`units ${Object.keys(unitModules).length}, modules ${Object.keys(liveByModule).length}, lessons ${Object.keys(info).length}`);
