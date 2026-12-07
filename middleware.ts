@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Refreshes the Supabase auth session so magic-link sessions stay alive across
@@ -20,8 +21,26 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 
 const AUTH_TIMEOUT_MS = 2500;
+const CANONICAL_HOST = new URL(SITE_URL).host;
 
 export async function middleware(request: NextRequest) {
+  // One address, one sign-in. Production also answers on Vercel's project
+  // alias (datadraft-<team>.vercel.app) and on each deployment's own URL, and
+  // a session cookie belongs to the host that set it, so someone who landed
+  // on an alias looked signed out (2026-12-07: a "restart lost my session"
+  // report was the alias; the session itself had survived). Pages move to
+  // the canonical host; /api stays put so cron and webhooks never get a 308.
+  const host = request.headers.get("host") ?? "";
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    host !== CANONICAL_HOST &&
+    host.endsWith(".vercel.app") &&
+    !request.nextUrl.pathname.startsWith("/api/")
+  ) {
+    const to = new URL(request.nextUrl.pathname + request.nextUrl.search, SITE_URL);
+    return NextResponse.redirect(to, 308);
+  }
+
   let response = NextResponse.next({ request });
 
   // Same lazy-init contract as lib/stripe.ts: with placeholder env values,
@@ -36,6 +55,13 @@ export async function middleware(request: NextRequest) {
     .getAll()
     .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
   if (!hasSession) return response;
+
+  // A prefetch is a guess, not a visit. Refreshing on each one sent ~25
+  // parallel token checks per page (2026-12-07), all racing to rotate the
+  // same refresh token; the real navigation refreshes when it happens.
+  if (request.headers.get("next-router-prefetch") || request.headers.get("purpose") === "prefetch") {
+    return response;
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {
