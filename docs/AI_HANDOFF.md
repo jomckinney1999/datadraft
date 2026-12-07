@@ -2,6 +2,28 @@
 
 The live handoff between Claude Code and Grok Build. Put the newest entry first. Each entry covers what was done, what was verified and how, what's still open, and anything the owner has to decide. **Don't trust a "planned" line here. Check the code first.** `CLAUDE.md` is the project's standing rulebook, `docs/ROADMAP.md` is the plan and its statuses, and `docs/HANDOFF.md` is the August 2026 handoff, kept as history.
 
+## 2026-12-07 · Claude Code · Beta readiness audit, and the first Stage 1 fix
+
+**What was done:**
+- Wrote `docs/BETA_READINESS_ROADMAP.md`: 28 stages, a feature inventory, P0/P1 list, assessments and a plan. It's separate from `docs/ROADMAP.md`, which is unchanged.
+- First fix from Stage 1:
+  - `app/account/page.tsx`: while signed out, the sign-in card now comes before the player card and the waitlist box.
+  - `components/locker-card.tsx`: the grid no longer overflows on phones.
+
+**Verified:**
+- A Playwright sweep of 14 pages at 375 and 1366 px.
+- The account page before and after the fix.
+- API routes probed locally.
+- Production Supabase queried read-only: migrations, grants, and row counts only (no personal data read beyond timestamps).
+
+**Found, needing the owner (details in the beta roadmap, §3):**
+- Nobody has completed a sign-in on production (`last_sign_in_at` is null for the only user), and there are 0 progress rows.
+- Migrations 0010 (attempts on the account) and 0011 (Coach meter) aren't applied in production. **This bears on curriculum stages 2–3, which are marked Done:** in production, attempts don't follow the account yet. Statuses weren't changed.
+- 0011 as written can't stop a user resetting their own Coach count, because `authenticated` holds table-level UPDATE on `learner_progress`. Proposed replacement: a `coach_usage` table with no client grants.
+- No feedback path, no error reporting, no published policies.
+
+**Not done, waiting on the owner:** applying migrations to production, a production sign-in test with an inbox the owner controls, a support address, and the policy review.
+
 ## 2026-12-07 · Claude Code · Stage 5, "Say which lessons actually run"
 
 **Branch:** `claude/confident-noether-f2yndo`, from `main` at `10b5cba`.

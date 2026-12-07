@@ -70,7 +70,7 @@ export default function LockerCard({
         </div>
       </div>
 
-      <div className="relative grid gap-5 p-4 sm:grid-cols-[12rem_1fr] sm:p-6 lg:gap-7 lg:p-7">
+      <div className="relative grid grid-cols-1 gap-5 p-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:p-6 lg:gap-7 lg:p-7">
         <div className="relative flex flex-col items-center overflow-hidden rounded-3xl border border-gold/35 bg-night/55 px-4 pb-5 pt-4 shadow-[inset_0_1px_0_rgb(var(--c-ink)/0.08),0_18px_40px_-24px_rgb(var(--c-gold)/0.7)]">
           <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-gold/15 to-transparent" />
           <p className="relative mb-2 font-mono text-[9px] font-black uppercase tracking-[0.22em] text-gold/80">

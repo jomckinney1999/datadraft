@@ -1,0 +1,574 @@
+# DataDraft Beta Launch Readiness
+
+A product-readiness roadmap. It sits beside the curriculum roadmap (`docs/ROADMAP.md`) and doesn't change it. The curriculum roadmap decides what DataDraft teaches. This one decides whether the product is ready for customers.
+
+**Audited 2026-12-07 by Claude Code**, on branch `claude/confident-noether-f2yndo` (main at `8bbe8e1` merged in). Only the owner changes a status or a priority.
+
+## How to read the evidence
+
+- **Verified** means I saw it happen: in a browser against a local production build (`next build` + `next start`, Playwright at 375 and 1366 px), by calling an API route, or by querying the production Supabase project read-only.
+- **Code** means I read the source and didn't run it.
+- **Unverified** means I couldn't reach it from here:
+  - This container can't reach `data-draft.vercel.app`, Vercel's settings, the Pyodide/WebR CDNs, Stripe, or an inbox.
+  - The local build has no Supabase or AI keys, so real sign-in and Coach answers weren't exercised.
+- Earlier evidence from the same day is in `docs/PRODUCT-AUDIT-2026-12-07.md`, a browser pass over 38 routes, 392 links and the coding workspace.
+
+---
+
+## 1. Executive summary
+
+**DataDraft is not beta-ready yet, but it is close on the learning product and far on the account and operations side.**
+
+**Strong, with evidence:**
+- **Practice and grading.**
+  - SQL, Python, R and Excel run in the browser.
+  - Every answer key is executed by `scripts/verify-answer-keys.mjs` in CI.
+  - Wrong answers get Query Doctor's diagnosis without the answer.
+  - SQL, Python and R stop a run after 10 seconds, with the tab staying responsive (verified in a browser).
+- **The site holds together.**
+  - Every page tested returns 200, with one `<h1>`, no page errors and no sideways scroll at 375 or 1366 px.
+  - No internal link is broken (392 checked).
+
+**Not working, or never proven:**
+1. **Production sign-in has never been completed.**
+   - Production Supabase has one user, created 2026-09-21, with `last_sign_in_at = null`.
+   - It has zero `learner_progress` rows, zero subscriptions and zero waitlist rows.
+   - Accounts were switched on today in code and config, but nobody has signed in on the live site and seen progress sync.
+2. **Two migrations the code relies on are missing in production.** `0010_attempt_log` and `0011_coach_meter` were never applied (`list_migrations` stops at `security_hardening`). So:
+   - Attempt history doesn't follow the account. Curriculum stages 2–3 are marked Done, but this part isn't live.
+   - Coach's per-account daily cap falls back to an in-memory count per server instance.
+3. **Migration 0011 wouldn't hold even once applied.**
+   - It revokes column-level UPDATE on `coach_day`/`coach_asks`.
+   - But `authenticated` holds table-level UPDATE on `learner_progress` (verified in `information_schema.role_table_grants`), and in Postgres a column revoke doesn't override a table grant.
+   - So a signed-in user could reset their own Coach counter from the browser.
+4. **There's no way to get help or report a bug.** No contact address, no feedback form and no error monitoring exist on the site.
+5. **There are no published policies.**
+   - The Terms, Privacy and Refund policies are DRAFT in `docs/legal/` and not linked anywhere.
+   - Collecting emails from strangers in a public beta needs at least a privacy notice.
+6. **The account page buries sign-in.** On a phone, the "Sign in" button in the header leads to a page whose sign-in form is 1,680 px down, below a player card and a waitlist box. That waitlist box also asks for "Email address", with a "Notify me" button.
+
+**Paid features are deliberately off** (`PAYWALL_LIVE = false`, checkout answers 403, verified). That's the right state for a free beta. The paid path has never run end to end, and the gates are client-side by design, so the Pass can't be sold until stages 20–21 are done.
+
+**The smallest set of changes for a controlled, free beta:**
+1. Apply 0010.
+2. Replace 0011 with a meter the browser can't write.
+3. Sign in for real on production with a test inbox and watch progress sync between two browsers.
+4. Put sign-in first on `/account`.
+5. Add a feedback link and error reporting.
+6. Publish a privacy notice and a contact address.
+7. Write a 20-minute beta test script and run it.
+
+Everything else on this roadmap can follow the beta.
+
+---
+
+## 2. Feature inventory
+
+Classifications:
+- **FV:** fully implemented and verified
+- **PV:** implemented, partially verified
+- **PI:** partially implemented
+- **UI:** UI only or a placeholder
+- **B:** broken
+- **M:** missing
+- **NA:** not applicable
+
+| Feature | Where | Status | Evidence and limits | Severity |
+|---|---|---|---|---|
+| Landing page | `app/page.tsx` | FV | 200, no errors, no overflow at both widths (verified) | — |
+| Navigation and header | `components/app-nav.tsx`, `site-nav.tsx`, `lib/nav.ts` | FV | Header measured at 8 widths in the earlier audit, and the menu links are checked by the verifier | — |
+| Choose your sport gate | `components/sport-picker.tsx` | FV | Shown on first visit (seen on `/dashboard`) | — |
+| Dashboard | `components/dashboard.tsx` | PV | Renders. It reads only this browser's progress until sync is proven | P2 |
+| Course catalogue | `/learn`, `lib/courses.ts` | PV | Says what runs (curriculum Stage 5). **Lesson counts on the home page's course rail are the plan, not live** (Tableau says 48, 12 exist) | P2 |
+| Course roadmap | `/learn/track/[id]` | FV | Renders, and the verifier checks unit art and outline | — |
+| Lesson player | `/learn/[lessonId]` | PV | Played through multiple choice and fill-ins in the earlier audit. Not every exercise type was clicked through | P3 |
+| SQL workspace | `components/question-workspace.tsx` | FV | Wrong, empty, right, reload and next all verified. 10 s limit verified | — |
+| Python workspace | `lib/runtimes.ts` (worker) | FV | Loop limit, function tests and hidden tests verified, with Pyodide served locally. **The production CDN path is unverified from here** | P3 |
+| R workspace | WebR | PV | Time limit tested against a stand-in WebR. Real WebR can't download here | P2 |
+| Excel workspace | `lib/excel-engine.ts` | PV | The verifier evaluates every key through the shipped engine. Not clicked through in a browser this time | P3 |
+| Grading and Query Doctor | `lib/sql-grade.ts`, `lib/query-doctor.ts` | FV | Verifier cases plus browser journeys | — |
+| Hints ladder | `lib/hint-ladder.ts` | FV | All three steps opened in a browser, and the verifier checks for leaks | — |
+| Daily question, Duel, Roll Call, Teasers | `/questions/*` | FV | Rendered, and the verifier replays 180+ days | — |
+| Progress (local) | `lib/progress.ts` | FV | Persists across reloads (verified) | — |
+| Attempt log (local) | `lib/attempt-log.ts` | PV | Code. Recorded per Submit | — |
+| Attempt log (account) | migration 0010 | **B** | Column missing in production (verified) | P1 |
+| Progress sync | `lib/progress-sync.ts` | **UI / unproven** | Code exists. Zero progress rows in production, and nobody has ever signed in there | **P0** |
+| Magic-link sign-in | `/account`, `/auth/callback` | PV | The UI renders. Never completed in production (`last_sign_in_at` null) | **P0** |
+| Sign out | `/account` | PV | Code | P2 |
+| Account deletion | `/api/account/delete` | PV | Asks for confirmation (400 without it, verified). It cancels Stripe first, then deletes. Never run against a real account | P2 |
+| Data export | — | M | None. Do it by hand on request during beta | P3 |
+| Passwords and password reset | — | NA | Magic link only, by design. Recovery is "send another link" | — |
+| Profile (callsign, team owl) | `/account` | PV | Saved locally. **Inner cards overflow the outer card at 375 px (verified)** | P2 |
+| AI Coach | `/api/coach` | PV | The route validates input (400 on missing fields, verified). Production status is unknown: CLAUDE.md says it 503'd for want of Gateway credits. Signed-out cap is per IP, in memory | P1 |
+| Coach daily cap per account | migration 0011 | **B** | Not applied. As written, the user can reset it (table-level UPDATE grant, verified) | P1 |
+| Pricing page | `/pricing` | FV | Renders. The waitlist button is the call to action | — |
+| Waitlist | `/api/waitlist` | PV | Answers 503 locally without keys. Zero rows in production, so it has never been used there | P2 |
+| Checkout | `/api/checkout` | UI (off) | 403 while `PAYWALL_LIVE` is false (verified) | NA for free beta |
+| Stripe webhook | `/api/stripe/webhook` | PV | Signature verification and upsert on (user, tier) in code. Never run | NA for free beta |
+| Billing portal | `/api/billing-portal` | PV | 401 when signed out in code. Locally it 500s without Supabase keys (P3) | P3 |
+| Pass gates | `lib/pass-gates.ts` | PV | Client-side by design, a convenience and not a lock | P0 before selling |
+| Hall of Fame | `/achievements` | FV | Rendered, and badges are recomputed from stats | — |
+| Welcome tour, `/welcome` | `components/welcome-tour*.tsx` | FV | Rendered | — |
+| Projects | `/projects`, `lib/projects.ts` | FV | Rendered. Notebooks are tested in Pyodide by script | — |
+| Help, contact, feedback | — | **M** | No route, no address, no form | P1 |
+| Error monitoring | — | **M** | `console.error` in route handlers only, nothing from the browser | P1 |
+| Analytics | `components/site-analytics.tsx` | PV | Vercel Web Analytics, cookieless. Whether it's enabled on the project is unverified | P2 |
+| Legal pages | `docs/legal/*` (DRAFT) | **M** on site | Not published | P1 |
+| 404 and error pages | `app/not-found.tsx`, `app/error.tsx` | FV | Real 404 status (verified) | — |
+| CI | `.github/workflows/check.yml` | FV | tsc, lint and the verifier on every push | — |
+| End-to-end tests | — | M | The Playwright journeys are scratch scripts, not in the repo | P2 |
+
+---
+
+## 3. P0 and P1 issues
+
+| ID | Sev | Issue | Evidence | Stage |
+|---|---|---|---|---|
+| A1 | P0 | Production sign-in has never been completed, and progress has never synced there | 1 user, `last_sign_in_at` null, 0 `learner_progress` rows (verified, read-only) | 6, 9 |
+| A2 | P1 | Migration 0010 (attempts on the account) isn't applied | `list_migrations` (verified) | 9 |
+| A3 | P1 | Migration 0011 isn't applied. As written it doesn't stop a user resetting their Coach count | Table-level UPDATE for `authenticated` (verified). Postgres semantics | 19, 22 |
+| A4 | P1 | ~~Sign-in on `/account` sits 1,680 px down on a phone, after a second, unrelated email field~~ **Fixed 2026-12-07:** the sign-in card comes first while signed out (263 px on a phone, 240 on a laptop, verified) | Measured (verified) | 1, 6 |
+| A5 | P1 | No support contact, feedback form or bug report path | Code search, no route (verified) | 18 |
+| A6 | P1 | No frontend or backend error reporting, so real users' failures are invisible | Code search (verified) | 26 |
+| A7 | P1 | No published privacy notice or terms while collecting emails | `docs/legal` DRAFT, nothing in `app/` (verified) | 27 |
+| A8 | P1 | Coach production state unknown. When it's off, it says so politely; when it's on, signed-out limits are per IP in memory | Code; prod unreachable from here | 19 |
+| A9 | P0 (before selling only) | Paid entitlements are client-side and the paid paths have never run | Code and CLAUDE.md | 21 |
+
+## 4. Significant P2 and P3 items
+
+- ~~**P2:** Account page inner cards overflow their container at 375 px.~~ **Fixed 2026-12-07:** the locker grid uses `grid-cols-1` / `minmax(0,1fr)`, so no element passes the screen edge at 375 px (verified).
+- **P2:** `/questions` is about 60,000 px tall on a phone (about 75 screens) and 31,500 px on a laptop. The whole bank renders as one list.
+- **P2:** The course rail shows planned lesson counts and hours (see `docs/KNOWN_ISSUES.md`).
+- **P2:** Result tables are drawn by six components with slightly different spacing (earlier audit).
+- **P2:** No repeatable end-to-end test in the repo for sign-in, a solve and sync.
+- **P2:** It's unknown whether Vercel Web Analytics is enabled, and the free plan can't see custom events, so signup or first-solve conversion can't be measured.
+- **P2:** Supabase's built-in mailer sends only a few emails an hour, so custom SMTP is needed before inviting 100 people.
+- **P3:** Billing portal returns 500 instead of 503 when Supabase isn't configured.
+- **P3:** `authenticated` holds Supabase's default TRUNCATE and REFERENCES grants on public tables. PostgREST doesn't expose them, but the grants could be tightened.
+- **P3:** Supabase advisor: leaked-password protection is off. It doesn't apply to magic links, so it's harmless while passwords aren't used.
+- **P3:** Tap targets under 24 px on the guide pages and `/welcome` (earlier audit).
+- **P3:** No data export.
+
+---
+
+## 5. The 28 stages
+
+Statuses are provisional and evidence-based. **No stage is Done.** Stage 1 is Now.
+
+Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exception to the phase order: the owner ranked login and account reliability first, and A1 is the only P0 for a free beta.
+
+### Summary
+
+| # | Horizon | Stage | Status |
+|---|---|---|---|
+| 1 | Foundation | Complete visual and UX audit | **Now** |
+| 2 | Foundation | Navigation and information architecture | Later |
+| 3 | Foundation | Responsive design and accessibility | Later |
+| 4 | Foundation | Design system and consistency | Later |
+| 5 | Core Experience | Registration and account creation | Next |
+| 6 | Core Experience | Login and session management | Next |
+| 7 | Core Experience | Password recovery and account security | Later |
+| 8 | Core Experience | Profiles and account settings | Later |
+| 9 | Core Experience | Cross-device progress sync | Next |
+| 10 | Core Experience | Course catalogue and discovery | Later |
+| 11 | Core Experience | Lesson experience | Later |
+| 12 | Core Experience | Coding workspace and execution | Later |
+| 13 | Core Experience | Challenge grading and feedback | Later |
+| 14 | Core Experience | Progress, achievements and history | Later |
+| 15 | Customer Experience | First-time onboarding | Later |
+| 16 | Customer Experience | Dashboard and personalisation | Later |
+| 17 | Customer Experience | Engagement and retention | Later |
+| 18 | Customer Experience | Help, feedback and support | Later |
+| 19 | Monetization | AI Coach reliability | Later |
+| 20 | Monetization | Pricing and subscription experience | Later |
+| 21 | Monetization | Payment infrastructure and entitlements | Later |
+| 22 | Monetization | AI cost controls | Later |
+| 23 | Reliability and Trust | Database and backend reliability | Later |
+| 24 | Reliability and Trust | Security and privacy | Later |
+| 25 | Reliability and Trust | Performance | Later |
+| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Later |
+| 27 | Reliability and Trust | Legal, policies, launch readiness | Later |
+| 28 | Beta Launch | Beta testing and launch preparation | Later |
+
+Counts: 0 Done · 1 Now · 3 Next · 24 Later.
+
+### Foundation
+
+**1. Complete visual and UX audit · Now · complexity M**
+- **What it does:** a dated list of every significant visual and UX issue on the main pages, each with a screenshot and a severity.
+- **Why it matters:** it's the baseline every later stage fixes against.
+- **Evidence:**
+  - Verified: 14 pages at 375 and 1366 px today, with no page errors, no overflow and one `<h1>` each. The earlier audit covered 38 routes and 392 links.
+  - Issues found: A4, the account overflow, and the length of `/questions`.
+- **Required work:**
+  - Review the screenshots for every page in the brief: modals, empty states, loading and error states, Coach, pricing.
+  - Log issues in this file.
+  - Fix the P1s found (A4 first).
+- **Dependencies:** none.
+- **Acceptance:** every page listed in the brief has been looked at on a phone and a laptop, and every issue is logged with a severity and a fix or a reason to defer.
+- **Testing:** a Playwright screenshot sweep (keep the script in the repo under `scripts/qa/`).
+
+**2. Navigation and information architecture · Later · M**
+- **Evidence:**
+  - Code and CLAUDE.md: four sections, menus with blurbs, a single primary call to action on the home page.
+  - Unverified: whether a newcomer finds things, since no user test has been done.
+- **Required work:** a five-person hallway test with a task list ("start learning", "find your progress", "ask Coach").
+- **Dependencies:** 1.
+- **Acceptance:** four of five people complete each task unaided.
+- **Testing:** recorded sessions or notes.
+
+**3. Responsive design and accessibility · Later · M**
+- **Evidence:**
+  - An axe pass was clean on 2026-10-06 (CLAUDE.md).
+  - The workspace layout has changed since.
+  - No overflow at 375 px today.
+- **Required work:** a new axe pass and a real-phone check of the sticky editor and drawers.
+- **Dependencies:** 1.
+- **Acceptance:** axe shows no serious or critical findings on 16 pages, and the core flows work on an iPhone and an Android.
+- **Testing:** an axe script plus a device check.
+
+**4. Design system and consistency · Later · M**
+- **Evidence:** tokens are centralised (verified by `scripts/verify-contrast.mjs`). Six result-table components exist.
+- **Required work:**
+  - One `ResultGrid`.
+  - Fix the account card nesting.
+- **Dependencies:** 1.
+- **Acceptance:** one component per pattern for result grids, cards and buttons in the workspace and account.
+- **Testing:** a visual diff of the touched pages.
+
+### Core Experience
+
+**5. Registration and account creation · Next · S**
+- **What it does:** a magic link creates the user, the profile row and the progress row.
+- **Evidence:**
+  - Code: `signInWithOtp` on `/account`.
+  - Verified: the production `profiles` trigger made a row for the one user.
+  - Unverified: the email arriving, the link landing on `/auth/callback`, and the Site URL and redirect list in Supabase.
+- **Required work:**
+  - A real sign-up on production with a test inbox the owner controls.
+  - Confirm the email's sender and wording.
+  - Custom SMTP before inviting people.
+- **Dependencies:** none.
+- **Acceptance:** a new email gets a link within a minute, the link signs in on the live site, and `profiles` and `learner_progress` rows exist.
+- **Testing:** a manual run in the beta script, then a Playwright run against a Supabase test project if one is created.
+
+**6. Login and session management · Next · S**
+- **Evidence:**
+  - Code: middleware refreshes sessions with a 2.5 s timeout and skips anonymous visitors.
+  - Verified: `/api/account/delete` needs confirmation, and `/api/checkout` refuses while off.
+  - Unverified: everything with a real session (refresh, restart, sign out, two tabs).
+- **Required work:**
+  - Fix A4: sign-in first on `/account` when signed out.
+  - Test refresh, restart and sign-out on production.
+- **Dependencies:** 5.
+- **Acceptance:**
+  - Signed in survives a refresh and a browser restart.
+  - Sign out clears it.
+  - The account API routes answer 401 signed out.
+- **Testing:** the beta script, plus curl checks for 401s.
+
+**7. Password recovery and account security · Later · S**
+- **Evidence:** no passwords by design (code). Recovery is a new link.
+- **Required work:**
+  - Say on `/account` that a lost session means "send another link".
+  - Check that an expired link shows a readable error.
+- **Dependencies:** 5.
+- **Acceptance:** an expired or used link shows a message with a way to request another.
+- **Testing:** manual.
+
+**8. Profiles and account settings · Later · M**
+- **Evidence:**
+  - Verified: callsign and team owl render, with the phone overflow bug.
+  - Code: deletion route.
+  - Missing: data export and changing email.
+- **Required work:**
+  - Fix the overflow.
+  - Run deletion once against a test account.
+  - Offer export by request during beta.
+- **Dependencies:** 6.
+- **Acceptance:** profile edits survive sign out and in, and deleting an account removes its rows.
+- **Testing:** manual plus a database check.
+
+**9. Cross-device progress sync · Next · M**
+- **Evidence:**
+  - Code: union and max merge, a push after a lesson or solve, a pull once per visit.
+  - Verified: production has 0 progress rows, and the attempts column (0010) is missing.
+- **Required work:**
+  - Apply 0010.
+  - Sign in on two browsers, solve on one, and see it on the other.
+- **Dependencies:** 5, 6.
+- **Acceptance:** lessons, solved questions, streak and attempts made on browser A appear on browser B after one reload.
+- **Testing:** the two-browser test in the beta script.
+
+**10. Course catalogue and discovery · Later · S**
+- **Evidence:**
+  - Verified: catalogue labels say what runs (curriculum Stage 5).
+  - Code: the rail shows planned lesson counts.
+- **Required work:** live lesson counts on the rail.
+- **Dependencies:** none.
+- **Acceptance:** every number on a course card can be counted on its roadmap.
+- **Testing:** the verifier.
+
+**11. Lesson experience · Later · M**
+- **Evidence:** the earlier audit played a lesson. Every lesson has a walk-in (CLAUDE.md). Lesson resume is local only.
+- **Required work:** click through one lesson of each exercise type, and check that resume works after sync.
+- **Dependencies:** 9.
+- **Acceptance:** each exercise type completes and records completion.
+- **Testing:** a Playwright journey.
+
+**12. Coding workspace and execution · Later · M**
+- **Evidence:**
+  - Verified: SQL and Python, including time limits.
+  - The verifier runs every key.
+  - Isolation: everything runs in the visitor's own browser (sql.js, a Pyodide worker, a WebR worker), so there's no server to attack.
+- **Required work:**
+  - Check Python and R on the production CDN.
+  - Clicking through an Excel question.
+- **Dependencies:** none.
+- **Acceptance:** each language runs a right, a wrong, an erroring and a looping answer on production.
+- **Testing:** a Playwright journey per language.
+
+**13. Challenge grading and feedback · Later · S**
+- **Evidence:**
+  - Verified: SQL and Python grading and the Query Doctor cases.
+  - Code: Excel by value, R by printed output (R can't run in Node).
+- **Required work:** R through WebR in a real browser.
+- **Dependencies:** 12.
+- **Acceptance:** a right answer passes, and a wrong one gets a shape-only explanation, in all four languages.
+- **Testing:** the verifier plus a browser run.
+
+**14. Progress, achievements and history · Later · S**
+- **Evidence:** badges are recomputed from stats (code), and the solve calendar is local by design.
+- **Required work:** check that dashboard numbers match after sync.
+- **Dependencies:** 9.
+- **Acceptance:** no dashboard number comes from anything but recorded activity.
+- **Testing:** test players on `/demo`.
+
+### Customer Experience
+
+**15. First-time onboarding · Later · M**
+- **Evidence:** verified that the sport gate, welcome card and one home-page ask exist. Nobody new has been watched using them.
+- **Required work:** time a newcomer from arrival to first solve.
+- **Dependencies:** 5, 6.
+- **Acceptance:** median under 3 minutes to a first Accepted answer.
+- **Testing:** five sessions.
+
+**16. Dashboard and personalisation · Later · M**
+- **Evidence:** code: the dashboard shows the daily question, up next and progress, from local data.
+- **Required work:** after sync, the dashboard reflects the account.
+- **Dependencies:** 9.
+- **Acceptance:** the dashboard answers "what next" and "what did I do" for a returning user on a new device.
+- **Testing:** manual.
+
+**17. Engagement and retention · Later · S**
+- **Evidence:** the daily questions, streaks, Duel and Roll Call exist and are verified by the verifier. There are no reminders (no email or push), by design so far.
+- **Required work:** measure day-1 and day-7 returns in the beta before building reminders.
+- **Dependencies:** 26.
+- **Acceptance:** retention is measured.
+- **Testing:** analytics.
+
+**18. Help, feedback and support · Later · S** (P1, pull forward)
+- **Evidence:** nothing exists (verified).
+- **Required work:**
+  - A "Send feedback" link in the footer and the account page that opens a short form, or a `mailto:` to a beta address the owner picks.
+  - A FAQ line for "something broke".
+- **Dependencies:** an address from the owner.
+- **Acceptance:** a beta user can report a problem in under a minute from any page.
+- **Testing:** send one.
+
+### Monetization
+
+**19. AI Coach reliability · Later · M**
+- **Evidence:**
+  - Code: the route never receives the key, there are mode-specific prompts, input validation (verified 400), and hourly and daily caps.
+  - Production availability is unknown.
+- **Required work:**
+  - Confirm the Gateway credits.
+  - Ask the five standard questions and check for answer leaks.
+- **Dependencies:** 22.
+- **Acceptance:** Coach answers in under 10 s, never reveals the key, and shows a clear message when limited or off.
+- **Testing:** a scripted set of asks.
+
+**20. Pricing and subscription experience · Later · M**
+- **Evidence:** verified: the pricing page renders and the waitlist is the call to action. Checkout is off.
+- **Required work:** none for a free beta. Before selling, everything in `docs/OFFER.md` §9.
+- **Dependencies:** 21.
+- **Acceptance:** stated in OFFER.md.
+- **Testing:** Stripe test mode.
+
+**21. Payment infrastructure and entitlements · Later · L**
+- **Evidence:**
+  - Code: webhook signature checks and upserts.
+  - The gates are client-side, and the server never checks entitlement for content.
+- **Required work:**
+  - Run the paid paths in Stripe test mode.
+  - Decide which Pass features need a server check.
+- **Dependencies:** 6, 23.
+- **Acceptance:** a test card buys, renews, fails and cancels, and the account reflects each state.
+- **Testing:** Stripe CLI events.
+
+**22. AI cost controls · Later · S** (P1, pull forward)
+- **Evidence:**
+  - Verified: 0011 isn't applied, and as written it's ineffective.
+  - Code: signed-out caps are in memory per instance.
+  - The Gateway budget is the hard stop (CLAUDE.md, unverified).
+- **Required work:**
+  - Move the meter to its own table (`coach_usage`: user, day, count) with RLS on and no client grants, written only by the service role.
+  - Confirm a Gateway budget is set.
+- **Dependencies:** none.
+- **Acceptance:**
+  - A signed-in user can't change their count from the browser.
+  - The 9th free ask in a day is refused (with the paywall on).
+  - The Gateway has a monthly cap.
+- **Testing:** a PostgREST update attempt as a user must fail, plus a route test.
+
+### Reliability and Trust
+
+**23. Database and backend reliability · Later · M**
+- **Evidence:** verified: migrations are partly applied (0010 and 0011 missing), RLS policies are present on `learner_progress`, and the advisor is clean apart from leaked-password protection.
+- **Required work:**
+  - A migration ledger: every file in `supabase/migrations` is applied and recorded.
+  - Note the backup policy for the Supabase plan.
+- **Dependencies:** none.
+- **Acceptance:** `list_migrations` matches the folder, and the backup and restore steps are written down.
+- **Testing:** compare the two lists.
+
+**24. Security and privacy · Later · M**
+- **Evidence:**
+  - Code: no server-side code execution, service-role use only in server routes, webhook signature checks.
+  - Verified: the default broad table grants for `authenticated`.
+- **Required work:**
+  - Fix A3.
+  - Review table grants.
+  - `npm audit`.
+  - List what personal data is stored: email, progress and attempts. No code is stored.
+- **Dependencies:** 23.
+- **Acceptance:** no client-writable column controls a limit or entitlement, and the data inventory is published in the privacy notice.
+- **Testing:** an RLS probe script.
+
+**25. Performance · Later · S**
+- **Evidence:** page weights were measured on 2026-10-05 (CLAUDE.md). `/questions` renders the whole bank (verified, 60k px on a phone).
+- **Required work:** Lighthouse on home, a question and the dashboard on production, and decide whether to paginate the bank.
+- **Dependencies:** none.
+- **Acceptance:** LCP under 2.5 s on a mid phone for those three pages.
+- **Testing:** Lighthouse.
+
+**26. Monitoring, analytics, error reporting · Later · S** (P1, pull forward)
+- **Evidence:** no error reporting (verified). Vercel Analytics is in the code, and whether it's enabled is unknown.
+- **Required work:**
+  - A small `/api/report-error` endpoint that logs the message, path and build to Vercel logs from `app/error.tsx` and `window.onerror`, with no extra service needed.
+  - Enable Analytics.
+  - Track signup, first solve and day-7 return with path markers (the free plan has no custom events).
+- **Dependencies:** none.
+- **Acceptance:** a thrown error in the browser appears in `vercel logs`, and the funnel is readable in Analytics.
+- **Testing:** throw one on purpose.
+
+**27. Legal, policies, launch readiness · Later · M** (P1 for beta)
+- **Evidence:** DRAFT policies in `docs/legal`, nothing published (verified).
+- **Required work:**
+  - The owner reviews the privacy policy draft and publishes a short beta privacy notice and terms.
+  - A contact address.
+  - The AI Coach disclosure (answers are AI-generated).
+  - No legal assurance is given by this audit.
+- **Dependencies:** the owner's review.
+- **Acceptance:** footer links to the published Privacy and Terms, and a contact address is on the site.
+- **Testing:** the link checker.
+
+### Beta Launch
+
+**28. Beta testing and launch preparation · Later · M**
+- **Evidence:** none yet.
+- **Required work:**
+  - A beta test script covering sign up, solve, sync, Coach, feedback and delete.
+  - A cohort list.
+  - A triage rule: P0 stops the beta, P1 fixed within a week.
+- **Dependencies:** the launch gate below.
+- **Acceptance:** 10 invited users complete the script with no P0.
+- **Testing:** the script itself.
+
+---
+
+## 6. Assessments
+
+### Authentication and accounts
+
+- **What's sound:**
+  - Magic-link-only design, so there are no passwords to leak or reset.
+  - Middleware skips anonymous visitors and times out.
+  - Deletion cancels billing first.
+  - Progress merges without loss (union and max).
+- **What's unproven or broken:**
+  - Nobody has signed in on production (A1).
+  - Attempts don't sync (A2).
+  - Sign-in is buried on `/account` (A4).
+  - The built-in mailer's hourly limit would stall a cohort.
+  - Supabase URL configuration is unverified from here.
+- **Verdict:** not ready. Stages 5, 6 and 9 are the first work.
+
+### Customer journey
+
+| Moment | Assessment | Friction |
+|---|---|---|
+| Discovery | One headline, one ask, the sport chosen up front. Clear | The page is long (about 22,000 px on a phone) |
+| Consideration | Courses, pricing and the FAQ are browsable without an account, and the catalogue is now honest | Planned lesson counts on the rail |
+| Registration | Magic link, nothing to remember | Unproven in production. Sign-in buried on `/account`. Two email boxes there |
+| Activation | Today's question is playable on the home page without an account. Strong | The sport gate is one more step before anything |
+| Engagement | Accepted moment, streaks, hints, Query Doctor | Coach availability unknown |
+| Retention | Daily questions per language and sport, Duel, Roll Call | Progress lives in one browser until sync is proven. No reminders |
+| Conversion | Pass is off. The waitlist is the ask | Waitlist never used in production |
+| Support | None | No contact, no feedback, no help page |
+
+### Monetization and subscriptions
+
+The off state is correct for a free beta: nothing is sold, and checkout refuses. The paid stack is in place but unproven: checkout, webhook, portal and the founding count. Entitlements are client-side, which is acceptable only while everything is free. Selling needs stages 20 and 21 plus every gate in `docs/OFFER.md` §9 (business setup, legal review, Vercel Pro).
+
+### Security and technical reliability
+
+- **Code execution:** all learner code runs in the visitor's browser (sql.js in a worker, Pyodide in a worker, WebR in its own worker), with 10 s limits. There is no server-side execution to escape from. This is the strongest part of the security story and the reason there are no per-run costs.
+- **Secrets:**
+  - The service role is used only in server routes (`lib/supabase/admin.ts`).
+  - Stripe is lazily initialised.
+  - The AI Gateway uses Vercel OIDC in production, so no key is in the browser.
+- **Database:** RLS is on for `learner_progress`, and the advisor is clean bar one warning. But migrations have drifted from the folder, and the Coach meter design is wrong (A3).
+- **Gaps:**
+  - No error monitoring.
+  - No E2E tests in the repo.
+  - No written backup and restore notes.
+
+---
+
+## 7. Launch gate for a controlled beta
+
+The beta goes out when all of these are true:
+- No open P0.
+- A1–A7 fixed.
+- The beta script passes on production on a phone and a laptop.
+- A feedback path and error reports reach the owner.
+- A privacy notice and a contact address are published.
+- The Coach is on with a capped budget, or clearly marked off.
+
+The paid gates (A9, stages 20–21) aren't required for a free beta.
+
+## 8. Implementation plan, in order
+
+The order follows the owner's priority list: accounts, then coding, progress, onboarding, UI, Coach, subscriptions, monitoring.
+
+1. **Stage 1, now:** fix A4 (sign-in first on `/account`) and the account card overflow. This is the UI finding that blocks the owner's priority 1.
+2. **Accounts, needing the owner's go-ahead because it touches production:**
+   - Apply 0010.
+   - Replace 0011 with a `coach_usage` table the browser can't write.
+   - Then a real sign-in on production with a test inbox, and the two-browser sync test (stages 5, 6 and 9).
+3. **Stage 26 (small):** browser error reporting into Vercel logs. Enable Analytics.
+4. **Stage 18 (small):** a feedback link. Needs an address from the owner.
+5. **Stage 27:** the owner reviews and publishes a beta privacy notice and terms.
+6. **Stage 22, then 19:** confirm the Gateway budget, then test Coach on production.
+7. **Stage 28:** write the beta script, invite 10 people, triage.
+8. **After the beta starts:** stages 2–4, 10–17, 23–25, and, when selling, 20–21.
+
+**Owner decisions needed:**
+- Permission to apply migrations to production.
+- A test inbox for production sign-in.
+- A support or feedback address.
+- The policy review.
+- Confirmation of the AI Gateway budget.
+- Custom SMTP.
