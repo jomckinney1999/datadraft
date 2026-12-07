@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Courses — DataDraft",
   description:
-    "Ten courses that play like a football drive: SQL, Python, Excel, R, statistics, visualization and Git, every lesson on real NFL data.",
+    "Ten courses that play like a football drive, on real NFL data. SQL, Python, Excel and R run in your browser; Tableau, Power BI, Git and AI are lessons with practice tools.",
 };
 
 export default function LearnLayout({ children }: { children: React.ReactNode }) {
