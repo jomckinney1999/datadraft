@@ -28,3 +28,24 @@ export async function createClient() {
     },
   );
 }
+
+/**
+ * The signed-in user for an account API route, or null: no session, an
+ * expired one, or Supabase not configured (a placeholder URL would make the
+ * client throw, and a route should answer 401 rather than 500). Every route
+ * that acts for an account calls this first, before reading the body.
+ */
+export async function signedInUser() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("http") || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return null;
+  }
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return user ? { supabase, user } : null;
+  } catch {
+    return null;
+  }
+}

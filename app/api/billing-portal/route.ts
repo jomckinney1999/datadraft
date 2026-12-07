@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
-import { createClient } from "@/lib/supabase/server";
+import { signedInUser } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/site";
 
 /**
@@ -10,11 +10,9 @@ import { SITE_URL } from "@/lib/site";
  * button on the account page and one in the portal.
  */
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  const auth = await signedInUser();
+  if (!auth) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  const { supabase, user } = auth;
 
   // The member's own row, through their own session (RLS allows reading it).
   const { data: sub } = await supabase
