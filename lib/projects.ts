@@ -271,7 +271,7 @@ export const PROJECTS: Project[] = [
     pairsWith: "Advanced SQL",
     artifact: "The COPY, the keys, and a budget that reads $0 while the cluster is off",
     skills: ["COPY", "Distribution", "Sort key", "Workload"],
-    runs: "The cluster is off. A run on this page uses the lesson database and says so. Spend stays at $0.",
+    runs: "The cluster is off. A run on this page loads the two CSVs and says the result is not from Redshift. Spend stays at $0.",
     steps: [
       {
         id: "files",
@@ -291,7 +291,7 @@ export const PROJECTS: Project[] = [
       {
         id: "checks",
         title: "Run the checks you already know",
-        body: "Width of the key, the grain against the row count, and one week beside the whole table. The SQL is the same statement Redshift will get. On this page it runs on the lesson database, and the page says so.",
+        body: "Width of the key, the grain against the row count, and one week beside the whole table. The SQL is the same statement Redshift will get. On this page it runs on the two CSVs, and the page says so.",
       },
     ],
     questions: REDSHIFT_CHECKS.map((check) => ({

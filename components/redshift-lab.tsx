@@ -2,8 +2,8 @@
 
 /**
  * The NFL warehouse lab. The budget is real: the cluster is off and the
- * spend is zero. A run loads the lesson database on click and says that
- * the result did not come from Redshift.
+ * spend is zero. A run loads the two CSVs on click and says that the
+ * result did not come from Redshift.
  */
 
 import { useState } from "react";
@@ -12,6 +12,7 @@ import {
   REDSHIFT_CHECKS,
   REDSHIFT_DDL,
   REDSHIFT_FILES,
+  loadWarehouseCsvs,
   redshiftLabStatus,
   type RedshiftCheck,
 } from "@/lib/redshift-capstone";
@@ -34,10 +35,20 @@ export default function RedshiftLab() {
     setLoading(true);
     setLoadError(null);
     try {
-      const [sqlMod, data] = await Promise.all([import("sql.js"), import("@/lib/fantasy-data")]);
+      const [sqlMod, week, games] = await Promise.all([
+        import("sql.js"),
+        fetch("/data/week_results.csv").then((res) => {
+          if (!res.ok) throw new Error("week_results.csv didn't load.");
+          return res.text();
+        }),
+        fetch("/data/games.csv").then((res) => {
+          if (!res.ok) throw new Error("games.csv didn't load.");
+          return res.text();
+        }),
+      ]);
       const SQL = await sqlMod.default({ locateFile: () => "/sql-wasm.wasm" });
       const next = new SQL.Database();
-      next.run(data.buildSeedSql());
+      loadWarehouseCsvs(next, { week_results: week, games });
       setDb(next);
       return next;
     } catch (err) {
@@ -131,10 +142,10 @@ export default function RedshiftLab() {
         <CodeEditor value={sql} onChange={setSql} lang="sql" ariaLabel="Warehouse SQL" rows={6} />
       </div>
       <button type="button" onClick={run} disabled={loading} className="btn-turf mt-3 text-sm disabled:opacity-60">
-        {loading ? "Loading the lesson database…" : "Run on the lesson database"}
+        {loading ? "Loading the files…" : "Run on the files"}
       </button>
       <p className="mt-2 text-sm text-ink-soft">
-        This result is not from Redshift. The cluster is off, so the statement runs on the same tables the lessons use.
+        This result is not from Redshift. The cluster is off, so the statement runs on week_results.csv and games.csv.
       </p>
       {loadError && <p className="mt-2 text-sm text-gold">{loadError}</p>}
       {error && <p className="mt-2 text-sm text-gold">{error}</p>}
