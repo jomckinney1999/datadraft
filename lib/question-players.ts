@@ -186,6 +186,9 @@ export function featuredPlayers(q: Question, max = 3): FeaturedPlayer[] {
   //    if he were the one on the wire.
   const noCast = (t: string) => t === "waiver_wire" || !LEAGUE_TABLES.includes(t);
   if (q.tables.length > 0 && q.tables.every(noCast)) return [];
+  //    A function-graded question builds its own small data in each test,
+  //    with made-up numbers, so it isn't about the cast either.
+  if (q.tests?.length) return [];
 
   // 1. Named by the author.
   if (q.players && q.players.length > 0) {

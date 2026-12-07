@@ -30,7 +30,10 @@ export type TopicId =
   | "sets"
   | "streaks"
   | "statistics"
-  | "reshaping";
+  | "reshaping"
+  | "hashing"
+  | "pointers"
+  | "stacks";
 
 export type Topic = { id: TopicId; name: string; blurb: string };
 
@@ -95,7 +98,7 @@ const RULES: (Topic & Rule)[] = [
     id: "conditional",
     name: "Conditional logic",
     blurb: "CASE, IF and buckets",
-    tags: /^(CASE|Conditional aggregation|case_when|Binning|pd\.cut)$/,
+    tags: /^(CASE|Conditional aggregation|case_when|Binning|pd\.cut|Conditionals)$/,
     sql: /\bCASE\b|\bIIF\(/i,
     python: /np\.where|pd\.cut|\.apply\(|\bif\b.+\belse\b/,
     r: /case_when|if_else|\bifelse\(/,
@@ -131,7 +134,7 @@ const RULES: (Topic & Rule)[] = [
     id: "running",
     name: "Running totals & change",
     blurb: "Cumulative sums, week over week, before and after",
-    tags: /^(Running total|Running max|LAG|LEAD|cumsum|cummax|lag)$/,
+    tags: /^(Running total|Running max|LAG|LEAD|cumsum|cummax|lag|Change)$/,
     sql: /\b(LAG|LEAD)\s*\(|\bSUM\s*\([^)]*\)\s*OVER\b/i,
     python: /\.cumsum\(|\.cummax\(|\.shift\(|\.diff\(/,
     r: /cumsum\(|cummax\(|\blag\(|\blead\(/,
@@ -202,6 +205,27 @@ const RULES: (Topic & Rule)[] = [
     r: /pivot_wider|pivot_longer|\bspread\(|\bgather\(/,
     excel: /\bTRANSPOSE\(/i,
   },
+  // LeetCode's own categories, for the function-graded Python questions
+  // (lib/questions-python.ts). Filed by tags only: these keys are plain
+  // Python, and the data-frame rules above would misread them.
+  {
+    id: "hashing",
+    name: "Hash maps & counting",
+    blurb: "Dicts that count, group and look things up",
+    tags: /^(Hash map|Dictionaries|Counting)$/,
+  },
+  {
+    id: "pointers",
+    name: "Two pointers & windows",
+    blurb: "Walk a list from both ends, or slide along it",
+    tags: /^(Two pointers|Sliding window)$/,
+  },
+  {
+    id: "stacks",
+    name: "Stacks & queues",
+    blurb: "Last in first out, first in first out",
+    tags: /^(Stack|Queue)$/,
+  },
 ];
 
 export const TOPICS: Topic[] = RULES.map(({ id, name, blurb }) => ({ id, name, blurb }));
@@ -214,10 +238,13 @@ export function isTopic(v: unknown): v is TopicId {
 }
 
 /** The topics a question belongs to, in TOPICS order. */
-export function topicsOf(q: { lang: Lang; tags: string[]; expected: string; title: string; ask?: string }): TopicId[] {
+export function topicsOf(q: { lang: Lang; tags: string[]; expected: string; title: string; ask?: string; tests?: unknown[] }): TopicId[] {
+  // A function-graded question's key is plain Python, not pandas: it files
+  // by its tags and words only.
+  const fn = Boolean(q.tests?.length);
   return RULES.filter((rule) => {
     if (rule.tags && q.tags.some((t) => rule.tags!.test(t))) return true;
-    const key = rule[q.lang];
+    const key = fn ? undefined : rule[q.lang];
     if (key && key.test(q.expected)) return true;
     if (rule.words && rule.words.test(`${q.title} ${q.ask ?? ""}`)) return true;
     return false;
