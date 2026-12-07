@@ -6,7 +6,7 @@ import DaxLab from "@/components/dax-lab";
 export const metadata: Metadata = {
   title: "DAX Lab — DataDraft",
   description:
-    "Write Power BI DAX measures in your browser and watch a matrix evaluate them row by row, on real NFL fantasy data. CALCULATE, ALL, DIVIDE and the X iterators.",
+    "Write DAX measures in our own small DAX evaluator (not Power BI) and watch a matrix evaluate them row by row, on real NFL fantasy data. CALCULATE, ALL, DIVIDE and the X iterators.",
 };
 
 export default function DaxPage() {
