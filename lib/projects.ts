@@ -15,6 +15,8 @@
  */
 
 import { REPO } from "@/lib/site";
+import { DRAFT_VALUE } from "@/lib/draft-value";
+import { REDSHIFT_CHECKS } from "@/lib/redshift-capstone";
 
 export type ProjectStep = {
   id: string;
@@ -57,6 +59,10 @@ export type Project = {
   questions: ProjectQuestion[];
   /** What they walk away with. */
   deliverables: string[];
+  /** One line under the buttons: where this project actually runs. */
+  runs?: string;
+  /** The panel above grades the questions and reports a miss by shape. */
+  graded?: boolean;
 };
 
 const BRANCH = "main";
@@ -253,6 +259,54 @@ export const PROJECTS: Project[] = [
   },
 
   {
+    id: "nfl-redshift",
+    title: "The NFL warehouse",
+    blurb:
+      "The same NFL files, loaded with COPY, with a distribution key, a sort key, and a budget you can see. The cluster is off, so the bill is $0.",
+    pitch: "One warehouse. The SQL you already write. No second course.",
+    hours: "45–60 min",
+    level: "After Advanced SQL",
+    accent: "gold",
+    status: "live",
+    pairsWith: "Advanced SQL",
+    artifact: "The COPY, the keys, and a budget that reads $0 while the cluster is off",
+    skills: ["COPY", "Distribution", "Sort key", "Workload"],
+    runs: "The cluster is off. A run on this page uses the lesson database and says so. Spend stays at $0.",
+    steps: [
+      {
+        id: "files",
+        title: "Start from the files",
+        body: "week_results is one player-week. games is one game. Those CSVs are the raw files. A warehouse does not start from a table someone else already loaded.",
+      },
+      {
+        id: "keys",
+        title: "Say where the rows live, and the order they're stored in",
+        body: "DISTKEY (player) keeps one player's weeks on one slice, because that's the join. SORTKEY (season, week) is the filter the dashboard writes every time. games is small, so DISTSTYLE ALL copies it to every slice.",
+      },
+      {
+        id: "copy",
+        title: "COPY is the load",
+        body: "The statement names a bucket and a role. Neither exists yet. The cluster stays off until the Season Pass is for sale, so this page does not create them.",
+      },
+      {
+        id: "checks",
+        title: "Run the checks you already know",
+        body: "Width of the key, the grain against the row count, and one week beside the whole table. The SQL is the same statement Redshift will get. On this page it runs on the lesson database, and the page says so.",
+      },
+    ],
+    questions: REDSHIFT_CHECKS.map((check) => ({
+      id: check.id,
+      prompt: check.prompt,
+      tip: check.tip,
+    })),
+    deliverables: [
+      "The two table definitions, with the distribution and the sort written down",
+      "The COPY for each file, with the bucket still a placeholder",
+      "A budget that shows the cap and $0 spent",
+    ],
+  },
+
+  {
     // Clears the bar the same way: the question is one every fantasy manager
     // argues about, and the honest answer — "did it beat his last-3 average?"
     // — is the one most prediction tutorials never ask. The notebook is
@@ -399,51 +453,45 @@ export const PROJECTS: Project[] = [
     id: "adp-vs-outcome",
     title: "ADP vs Outcome",
     blurb:
-      "Compare preseason fantasy ADP to end-of-season points: steals, busts, and hit rates by round — on a real draft board, not a toy table.",
-    pitch: "Prove whether your draft room beat the market.",
-    hours: "2–3h",
+      "Grade three queries on the real 2024 draft board: who scored, who beat his ADP, and who the first three rounds got wrong.",
+    pitch: "A steals-and-busts table you can put next to your league scorecard.",
+    hours: "30–45 min",
     level: "After SQL Fundamentals",
     accent: "gold",
-    status: "building",
+    status: "live",
     pairsWith: "SQL Fundamentals",
-    artifact: "A notebook: steals/busts table + round hit-rate chart",
-    skills: ["Joins", "Percentiles", "Sleeper ADP", "nflverse"],
+    artifact: "Three graded tables from the 2024 board, and a chart of one of them",
+    skills: ["Joins", "Window functions", "Sleeper ADP", "nflverse"],
+    runs: "Your SQL runs on this page, on the pinned 2024 draft board.",
+    graded: true,
     steps: [
       {
         id: "board",
-        title: "Freeze a draft board",
-        body: "Use a real preseason ADP (Sleeper PPR) and a finished season of points. Pick one season so the story doesn't smear across rule changes.",
+        title: "Load the 2024 board",
+        body: "Press the button in the panel. It fetches the same file the Draft Room uses: preseason ADP, and the points those players actually scored.",
       },
       {
-        id: "join",
-        title: "Join ADP to outcomes",
-        body: "Match players carefully (suffixes, team changes). One row per drafted name with adp_rank and season_points.",
+        id: "scoreboard",
+        title: "Score the season",
+        body: "Sum each player's points and keep the top five. Submit grades the rows, not the wording of the query.",
       },
       {
-        id: "labels",
-        title: "Define steal and bust",
-        body: "Write the rules down — e.g. finished 24+ spots above ADP = steal. No mystery thresholds.",
+        id: "steals",
+        title: "Name the steals",
+        body: "Rank the whole board by ADP and by points. The biggest gap, points finishing ahead of ADP, is a steal.",
       },
       {
-        id: "ship",
-        title: "Round hit rates + the hall of shame/fame",
-        body: "Hit rate by draft round, top steals, top busts. Chart it. README with the season and the definitions.",
+        id: "busts",
+        title: "Name the first-three-rounds busts",
+        body: "Same ranks. Keep ADP 36 or earlier, and take the five who fell the furthest. Then chart one of the tables.",
       },
     ],
-    questions: [
-      {
-        id: "q1",
-        prompt: "Which round had the highest hit rate under your definition?",
-      },
-      {
-        id: "q2",
-        prompt: "Who was the biggest steal — and was it skill or injury luck on the board around them?",
-      },
-    ],
+    questions: DRAFT_VALUE.map((q) => ({ id: q.id, prompt: q.prompt, tip: q.hint })),
     deliverables: [
-      "ADP-to-points join with clear player matching",
-      "Steal/bust table and round hit rates",
-      "Chart + short README",
+      "The 2024 scoring leaders, graded",
+      "The five biggest steals, graded",
+      "The five biggest falls inside ADP 36, graded",
+      "A chart of one of those tables",
     ],
   },
 

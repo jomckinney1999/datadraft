@@ -1001,6 +1001,24 @@ let draftChecked = 0;
       }
     }
     scout.addResults(db, data);
+    if (meta.season === 2024) {
+      const dv = await loadProjectTs(path.join(root, "lib/draft-value.ts"), root);
+      const grade = await loadProjectTs(path.join(root, "lib/sql-grade.ts"), root);
+      const first = { scoreboard: "Lamar Jackson", steals: "Bo Nix", busts: "Christian McCaffrey" };
+      for (const q of dv.DRAFT_VALUE) {
+        draftChecked++;
+        try {
+          const got = grade.execGrid(db, q.expected);
+          if (!got.values.length) problems.push(`ADP vs Outcome "${q.id}" returns no rows`);
+          else if (got.values.length !== 5) problems.push(`ADP vs Outcome "${q.id}" returned ${got.values.length} rows`);
+          else if (got.values[0][0] !== first[q.id]) problems.push(`ADP vs Outcome "${q.id}" leads with ${got.values[0][0]}, expected ${first[q.id]}`);
+          const wrong = grade.execGrid(db, "SELECT player FROM players ORDER BY adp LIMIT 1");
+          if (grade.resultsMatch(wrong, got, true)) problems.push(`ADP vs Outcome "${q.id}" accepts a one-column query`);
+        } catch (e) {
+          problems.push(`ADP vs Outcome "${q.id}" failed: ${e.message}`);
+        }
+      }
+    }
     try {
       if (!db.exec(scout.resultsQuery(data))[0]?.values.length) problems.push(`${tag}: the results query returns nothing`);
     } catch (e) {
@@ -1831,6 +1849,40 @@ let courseMapChecked = 0;
         problems.push(`${view.id} path step ${step.projectId} is not a live project`);
       }
     }
+  }
+
+  const warehouseNotes = await loadProjectTs(path.join(root, "lib/warehouse-dialects.ts"), root);
+  const liveLessonIds = new Set(curriculum.allLiveLessons().map((row) => row.lesson.id));
+  const noteIds = new Set();
+  for (const note of warehouseNotes.WAREHOUSE_NOTES) {
+    if (noteIds.has(note.id)) problems.push(`warehouse note ${note.id} is repeated`);
+    noteIds.add(note.id);
+    if (!liveLessonIds.has(note.lessonId)) problems.push(`warehouse note ${note.id} points at ${note.lessonId}, which is not a live lesson`);
+    for (const key of ["idea", "here", "redshift", "snowflake", "bigquery"]) {
+      if (!note[key]) problems.push(`warehouse note ${note.id} is missing ${key}`);
+    }
+  }
+  for (const id of ["distribution", "sort-key", "copy", "workload"]) {
+    if (!noteIds.has(id)) problems.push(`warehouse notes are missing ${id}`);
+  }
+
+  const capstone = await loadProjectTs(path.join(root, "lib/redshift-capstone.ts"), root);
+  const lab = capstone.redshiftLabStatus();
+  if (lab.on || lab.spentUsd !== 0) problems.push("the Redshift lab is spending money; the cluster stays off until the Pass is for sale");
+  if (!(lab.capUsd > 0)) problems.push("the Redshift lab has no monthly cap");
+  if (!capstone.REDSHIFT_DDL.includes("DISTKEY") || !capstone.REDSHIFT_DDL.includes("SORTKEY") || !capstone.REDSHIFT_DDL.includes("COPY")) {
+    problems.push("the Redshift definition is missing DISTKEY, SORTKEY, or COPY");
+  }
+  if (/arn:aws:iam::\d{12}/.test(capstone.REDSHIFT_DDL)) problems.push("the COPY names a real AWS account");
+  for (const check of capstone.REDSHIFT_CHECKS) {
+    let res;
+    try {
+      res = run(check.sql);
+    } catch (e) {
+      problems.push(`redshift check ${check.id} FAILED: ${e.message}`);
+      continue;
+    }
+    if (!res || res.values.length === 0) problems.push(`redshift check ${check.id} returned no rows`);
   }
 
   // The lesson player's navigation reads the index too: each course's unit

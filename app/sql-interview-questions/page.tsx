@@ -5,6 +5,7 @@ import SiteFooter from "@/components/site-footer";
 import PrepArt, { hasPrepArt } from "@/components/prep-art";
 import { PATTERNS, questionsFor } from "@/lib/interview-patterns";
 import { EXCEL_GUIDE, GUIDES_BASE, PANDAS_GUIDE, TOPIC_GUIDES, guideForPattern } from "@/lib/pattern-guides";
+import { WAREHOUSE_NOTES, WAREHOUSE_NOTES_PATH } from "@/lib/warehouse-dialects";
 import QuestionArt from "@/components/question-art";
 import { datasetOf } from "@/lib/practice-schemas";
 import { QUESTIONS, questionOfTheDay, leagueDay } from "@/lib/questions";
@@ -54,7 +55,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Which SQL dialect is this?",
-    a: "The questions run in SQLite, right in your browser. The patterns are the same in Postgres, Snowflake, BigQuery and MySQL, and each guide notes where the syntax differs.",
+    a: "The questions run in SQLite, right in your browser. The patterns are the same in Postgres, Snowflake, BigQuery and MySQL, and each guide notes where the syntax differs. Distribution, sort keys, COPY, and workload are written up in one place: what changes when that same query runs on a warehouse.",
   },
   {
     q: "Is it free?",
@@ -169,6 +170,28 @@ export default function SqlInterviewQuestions() {
                 </li>
               );
             })}
+          </ul>
+        </section>
+
+        <section className="mt-10">
+          <h2 className="font-display text-2xl font-bold text-ink">When the same query leaves SQLite</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+            The guides above name a syntax difference when one shows up. These four are the warehouse itself:
+            where the rows live, the order they&apos;re stored in, how a file gets loaded, and which read you meant.
+            Still graded in the browser.
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {WAREHOUSE_NOTES.map((note) => (
+              <li key={note.id}>
+                <Link
+                  href={`${WAREHOUSE_NOTES_PATH}#${note.id}`}
+                  className="surface lift group block rounded-2xl border border-panel-border bg-panel p-4 transition-colors hover:border-turf/50"
+                >
+                  <span className="font-display text-lg font-bold text-ink group-hover:text-turf">{note.title}</span>
+                  <span className="mt-1 block text-sm leading-snug text-ink-soft">{note.idea}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
 

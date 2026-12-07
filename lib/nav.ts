@@ -136,7 +136,9 @@ export const NAV: NavSection[] = [
         nflOnly: true,
         items: [
           { href: "/projects/my-league-scorecard", label: "Your League Scorecard", blurb: "Chart your own fantasy league", badge: "Free", nflOnly: true },
+          { href: "/projects/adp-vs-outcome", label: "ADP vs Outcome", blurb: "Grade steals and busts on the 2024 draft board", nflOnly: true },
           { href: "/projects/nflverse-dbt-warehouse", label: "Build the Warehouse", blurb: "Build a real data warehouse (dbt) from NFL stats", nflOnly: true },
+          { href: "/projects/nfl-redshift", label: "The NFL warehouse", blurb: "COPY, distribution, sort keys, and a budget. The cluster is off.", nflOnly: true },
           { href: "/projects/fantasy-points-model", label: "Prediction Model", blurb: "Predict fantasy points with Python, then test it", nflOnly: true },
         ],
       },
