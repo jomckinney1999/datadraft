@@ -1874,16 +1874,104 @@ let courseMapChecked = 0;
     problems.push("the Redshift definition is missing DISTKEY, SORTKEY, or COPY");
   }
   if (/arn:aws:iam::\d{12}/.test(capstone.REDSHIFT_DDL)) problems.push("the COPY names a real AWS account");
+  const fsCap = await import("node:fs");
+  const fileDb = new SQL.Database();
+  try {
+    capstone.loadWarehouseCsvs(fileDb, {
+      week_results: fsCap.readFileSync(path.join(root, "public/data/week_results.csv"), "utf8"),
+      games: fsCap.readFileSync(path.join(root, "public/data/games.csv"), "utf8"),
+    });
+  } catch (e) {
+    problems.push(`warehouse files failed to load: ${e.message}`);
+  }
   for (const check of capstone.REDSHIFT_CHECKS) {
-    let res;
+    let fromLesson;
+    let fromFiles;
     try {
-      res = run(check.sql);
+      fromLesson = run(check.sql);
     } catch (e) {
       problems.push(`redshift check ${check.id} FAILED: ${e.message}`);
       continue;
     }
-    if (!res || res.values.length === 0) problems.push(`redshift check ${check.id} returned no rows`);
+    if (!fromLesson || fromLesson.values.length === 0) problems.push(`redshift check ${check.id} returned no rows`);
+    try {
+      fromFiles = fileDb.exec(check.sql)[0];
+    } catch (e) {
+      problems.push(`redshift check ${check.id} failed on the CSVs: ${e.message}`);
+      continue;
+    }
+    if (JSON.stringify(fromLesson?.values) !== JSON.stringify(fromFiles?.values)) {
+      problems.push(`redshift check ${check.id} disagrees between the lesson database and the CSVs`);
+    }
   }
+
+  const factPath = path.join(root, "dbt/nfl_capstone/models/marts/fct_player_week.sql");
+  const factYml = path.join(root, "dbt/nfl_capstone/models/marts/schema.yml");
+  const profilePath = path.join(root, "dbt/nfl_capstone/profiles.example.yml");
+  const factModel = fsCap.readFileSync(factPath, "utf8");
+  const factTests = fsCap.readFileSync(factYml, "utf8");
+  const factProfile = fsCap.readFileSync(profilePath, "utf8");
+  if (!factModel.includes("stg_week_results") || !factModel.includes("stg_games") || !factModel.includes("player_week_key")) {
+    problems.push("fct_player_week does not join the two staging models on a grain column");
+  }
+  if (!factTests.includes("player_week_key") || !factTests.includes("tests: [not_null, unique]")) {
+    problems.push("fct_player_week does not test player_week_key unique and not null");
+  }
+  if (/arn:aws:iam::\d{12}|redshift:\/\//i.test(factProfile)) {
+    problems.push("the capstone dbt profile names a real warehouse");
+  }
+  let fact;
+  try {
+    fact = fileDb.exec(capstone.CAPSTONE_FACT_CHECK)[0];
+  } catch (e) {
+    problems.push(`capstone fact FAILED: ${e.message}`);
+  }
+  const factRows = fact?.values?.[0]?.[0];
+  const factKeys = fact?.values?.[0]?.[1];
+  const sourceRows = fileDb.exec("SELECT COUNT(*) FROM week_results")[0]?.values?.[0]?.[0];
+  if (factRows == null || factRows !== factKeys || factRows !== sourceRows) {
+    problems.push(`capstone fact grain is ${factRows} rows and ${factKeys} keys against ${sourceRows} source rows`);
+  }
+
+  const spark = capstone.sparkLabStatus();
+  if (spark.on || spark.spentUsd !== 0) problems.push("the Spark lab is spending money; the cluster stays off");
+  if (!(spark.capUsd > 0)) problems.push("the Spark lab has no monthly cap");
+  const sparkPy = fsCap.readFileSync(path.join(root, "spark/nfl_capstone/reduce_passes.py"), "utf8");
+  if (!sparkPy.includes("local[*]")) problems.push("the Spark job does not pin local mode");
+  if (!sparkPy.includes('groupBy("passer", "week")')) problems.push("the Spark job does not reduce to passer and week");
+  if (/spark:\/\/|databricks\.com|arn:aws/i.test(sparkPy)) problems.push("the Spark job names a cluster");
+  let reduced;
+  try {
+    reduced = run(capstone.SPARK_REDUCE_SQL);
+  } catch (e) {
+    problems.push(`spark reduction FAILED: ${e.message}`);
+  }
+  const playCount = reduced?.values?.[0]?.[0];
+  const passCount = reduced?.values?.[0]?.[1];
+  const weekCount = reduced?.values?.[0]?.[2];
+  if (!(playCount > passCount && passCount > weekCount && weekCount > 0)) {
+    problems.push(`spark reduction counted plays ${playCount}, passes ${passCount}, passer-weeks ${weekCount}`);
+  }
+
+  if (!capstone.CAPSTONE_MODEL_SCORE.includes("1 PRECEDING")) {
+    problems.push("the capstone model can see the week it is scoring");
+  }
+  let modelScore;
+  let modelChart;
+  try {
+    modelScore = fileDb.exec(capstone.CAPSTONE_MODEL_SCORE)[0];
+    modelChart = fileDb.exec(capstone.CAPSTONE_MODEL_CHART)[0];
+  } catch (e) {
+    problems.push(`capstone model FAILED: ${e.message}`);
+  }
+  const mae = modelScore?.values?.[0]?.[0];
+  const scored = modelScore?.values?.[0]?.[1];
+  if (!(mae > 0) || !(scored > 0)) problems.push(`capstone model score is mae ${mae} on ${scored} rows`);
+  const series = new Set((modelChart?.values ?? []).map((row) => row[1]));
+  if (!series.has("actual") || !series.has("predicted")) {
+    problems.push("capstone model chart is missing the actual or predicted line");
+  }
+  if ((modelChart?.values ?? []).length < 4) problems.push("capstone model chart has fewer than two weeks on each line");
 
   // The lesson player's navigation reads the index too: each course's unit
   // order, the next lesson in every course and the course that owns a unit.

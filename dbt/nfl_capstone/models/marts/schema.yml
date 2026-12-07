@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: fct_player_week
+    description: >
+      One row per player per week. Built from week_results.csv through
+      stg_week_results, with the game from games.csv through stg_games.
+      Runs on DuckDB. The Redshift cluster is off.
+    columns:
+      - name: player_week_key
+        description: The grain. If this is not unique, the game join fanned out.
+        tests: [not_null, unique]
+      - name: player
+        tests: [not_null]
+      - name: game_id
+        description: Left blank when the week has no matching game. A forced match would hide that.

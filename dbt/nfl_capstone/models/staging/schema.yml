@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_week_results
+    description: One row per player per week, from week_results.csv.
+    columns:
+      - name: player_week_key
+        tests: [not_null, unique]
+      - name: player
+        tests: [not_null]
+  - name: stg_games
+    description: One row per game, from games.csv.
+    columns:
+      - name: game_id
+        tests: [not_null, unique]
