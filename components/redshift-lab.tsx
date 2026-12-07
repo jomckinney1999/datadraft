@@ -15,14 +15,17 @@ import {
   REDSHIFT_CHECKS,
   REDSHIFT_DDL,
   REDSHIFT_FILES,
+  SPARK_REDUCE_SQL,
   loadWarehouseCsvs,
   redshiftLabStatus,
+  sparkLabStatus,
   type RedshiftCheck,
 } from "@/lib/redshift-capstone";
 import { execGrid } from "@/lib/sql-grade";
 import type { Database, QueryExecResult } from "sql.js";
 
 const status = redshiftLabStatus();
+const spark = sparkLabStatus();
 
 export default function RedshiftLab() {
   const [db, setDb] = useState<Database | null>(null);
@@ -32,7 +35,8 @@ export default function RedshiftLab() {
   const [sql, setSql] = useState(REDSHIFT_CHECKS[0].sql);
   const [grid, setGrid] = useState<QueryExecResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [ran, setRan] = useState<"fact" | "files" | null>(null);
+  const [ran, setRan] = useState<"fact" | "files" | "spark" | null>(null);
+  const [sparkLoading, setSparkLoading] = useState(false);
 
   async function ensureDb(): Promise<Database> {
     if (db) return db;
@@ -83,6 +87,31 @@ export default function RedshiftLab() {
   function runFact() {
     setRan("fact");
     return runSql(CAPSTONE_FACT_CHECK);
+  }
+
+  async function runSpark() {
+    setRan("spark");
+    setError(null);
+    setGrid(null);
+    setSparkLoading(true);
+    setLoadError(null);
+    try {
+      const [{ default: initSqlJs }, playsMod] = await Promise.all([
+        import("sql.js"),
+        import("@/lib/plays-dataset"),
+      ]);
+      const res = await fetch(playsMod.PLAYS_URL);
+      if (!res.ok) throw new Error("The play file didn't load.");
+      const SQL = await initSqlJs({ locateFile: () => "/sql-wasm.wasm" });
+      const database = new SQL.Database();
+      playsMod.seedPlays(database, await res.json());
+      setGrid(execGrid(database, SPARK_REDUCE_SQL));
+      database.close();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The play file didn't reduce.");
+    } finally {
+      setSparkLoading(false);
+    }
   }
 
   function pick(next: RedshiftCheck) {
@@ -146,9 +175,14 @@ export default function RedshiftLab() {
         <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted">Budget</p>
         <p className="mt-2 font-display text-2xl font-bold text-ink">
           ${status.spentUsd.toFixed(2)}{" "}
-          <span className="text-base font-semibold text-ink-soft">of ${status.capUsd} this month</span>
+          <span className="text-base font-semibold text-ink-soft">of ${status.capUsd} for Redshift</span>
         </p>
         <p className="mt-1 text-sm text-ink-soft">Cluster off. {status.reason}</p>
+        <p className="mt-3 font-display text-2xl font-bold text-ink">
+          ${spark.spentUsd.toFixed(2)}{" "}
+          <span className="text-base font-semibold text-ink-soft">of ${spark.capUsd} for Spark</span>
+        </p>
+        <p className="mt-1 text-sm text-ink-soft">Spark cluster off. {spark.reason}</p>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -190,10 +224,28 @@ export default function RedshiftLab() {
         <pre className="mt-3 overflow-x-auto rounded-2xl border border-panel-border bg-night/40 p-4 font-mono text-[12px] leading-relaxed text-ink">
           {CAPSTONE_FACT_SQL}
         </pre>
-        <button type="button" onClick={runFact} disabled={loading} className="btn-turf mt-3 text-sm disabled:opacity-60">
+        <button type="button" onClick={runFact} disabled={loading || sparkLoading} className="btn-turf mt-3 text-sm disabled:opacity-60">
           {loading ? "Loading the files…" : "Run the fact"}
         </button>
         {ran === "fact" && resultTable()}
+      </div>
+
+      <div className="mt-6">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted">The file, not the table</p>
+        <p className="mt-2 text-sm text-ink-soft">
+          The play-by-play is one row per play. A dashboard that scans it on every open is a batch job. Spark reads
+          the file once and keeps one row per passer per week. The cluster is off, so this button does that reduction
+          on the file.
+        </p>
+        <button
+          type="button"
+          onClick={runSpark}
+          disabled={loading || sparkLoading}
+          className="btn-turf mt-3 text-sm disabled:opacity-60"
+        >
+          {sparkLoading ? "Reading the play file…" : "Reduce the play file"}
+        </button>
+        {ran === "spark" && resultTable()}
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -218,13 +270,13 @@ export default function RedshiftLab() {
       <div className="mt-3">
         <CodeEditor value={sql} onChange={setSql} lang="sql" ariaLabel="Warehouse SQL" rows={6} />
       </div>
-      <button type="button" onClick={run} disabled={loading} className="btn-turf mt-3 text-sm disabled:opacity-60">
+      <button type="button" onClick={run} disabled={loading || sparkLoading} className="btn-turf mt-3 text-sm disabled:opacity-60">
         {loading ? "Loading the files…" : "Run on the files"}
       </button>
       <p className="mt-2 text-sm text-ink-soft">
         This result is not from Redshift. The cluster is off, so the statement runs on week_results.csv and games.csv.
       </p>
-      {ran !== "fact" && resultTable()}
+      {ran === "files" && resultTable()}
     </section>
   );
 }

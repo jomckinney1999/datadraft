@@ -1933,6 +1933,26 @@ let courseMapChecked = 0;
     problems.push(`capstone fact grain is ${factRows} rows and ${factKeys} keys against ${sourceRows} source rows`);
   }
 
+  const spark = capstone.sparkLabStatus();
+  if (spark.on || spark.spentUsd !== 0) problems.push("the Spark lab is spending money; the cluster stays off");
+  if (!(spark.capUsd > 0)) problems.push("the Spark lab has no monthly cap");
+  const sparkPy = fsCap.readFileSync(path.join(root, "spark/nfl_capstone/reduce_passes.py"), "utf8");
+  if (!sparkPy.includes("local[*]")) problems.push("the Spark job does not pin local mode");
+  if (!sparkPy.includes('groupBy("passer", "week")')) problems.push("the Spark job does not reduce to passer and week");
+  if (/spark:\/\/|databricks\.com|arn:aws/i.test(sparkPy)) problems.push("the Spark job names a cluster");
+  let reduced;
+  try {
+    reduced = run(capstone.SPARK_REDUCE_SQL);
+  } catch (e) {
+    problems.push(`spark reduction FAILED: ${e.message}`);
+  }
+  const playCount = reduced?.values?.[0]?.[0];
+  const passCount = reduced?.values?.[0]?.[1];
+  const weekCount = reduced?.values?.[0]?.[2];
+  if (!(playCount > passCount && passCount > weekCount && weekCount > 0)) {
+    problems.push(`spark reduction counted plays ${playCount}, passes ${passCount}, passer-weeks ${weekCount}`);
+  }
+
   // The lesson player's navigation reads the index too: each course's unit
   // order, the next lesson in every course and the course that owns a unit.
   const nav = await loadProjectTs(path.join(root, "lib/lesson-nav.ts"), root);

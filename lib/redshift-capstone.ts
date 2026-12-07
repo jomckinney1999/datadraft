@@ -238,6 +238,40 @@ FROM (
 ${CAPSTONE_FACT_SQL}
 )`;
 
+/** Hard stop for a Spark month, in dollars. The job does not cross it. */
+export const SPARK_MONTHLY_CAP_USD = 25;
+
+export type SparkLabStatus = {
+  on: false;
+  spentUsd: 0;
+  capUsd: number;
+  reason: string;
+};
+
+/** No cluster. Nothing here opens a Spark session. */
+export function sparkLabStatus(): SparkLabStatus {
+  return {
+    on: false,
+    spentUsd: 0,
+    capUsd: SPARK_MONTHLY_CAP_USD,
+    reason: "The play file is reduced in the browser. A Spark cluster is not started.",
+  };
+}
+
+/**
+ * One row per passer per week, counted from every play. The dashboard
+ * wants this grain. Scanning the play file on every open is the batch job.
+ */
+export const SPARK_REDUCE_SQL = `SELECT
+  (SELECT COUNT(*) FROM plays) AS plays,
+  (SELECT COUNT(*) FROM plays WHERE play_type = 'pass' AND passer IS NOT NULL) AS pass_plays,
+  (SELECT COUNT(*) FROM (
+    SELECT passer, week
+    FROM plays
+    WHERE play_type = 'pass' AND passer IS NOT NULL
+    GROUP BY passer, week
+  )) AS passer_weeks`;
+
 /** The cluster is off. Nothing in this function opens a connection. */
 export function redshiftLabStatus(): RedshiftLabStatus {
   return {
