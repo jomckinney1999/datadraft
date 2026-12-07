@@ -11,6 +11,7 @@ import AppNav from "@/components/app-nav";
 import ProjectArt from "@/components/project-art";
 import LeagueLab from "@/components/league-lab";
 import DraftValueLab from "@/components/draft-value-lab";
+import RedshiftLab from "@/components/redshift-lab";
 import type { Project } from "@/lib/projects";
 import { projectSkills, skillName } from "@/lib/skills";
 import { REPO_URL } from "@/lib/site";
@@ -131,6 +132,7 @@ export default function ProjectGuide({ project }: { project: Project }) {
 
         {project.id === "my-league-scorecard" && <LeagueLab />}
         {project.id === "adp-vs-outcome" && <DraftValueLab />}
+        {project.id === "nfl-redshift" && <RedshiftLab />}
 
         <section className="mt-10">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -206,11 +208,13 @@ export default function ProjectGuide({ project }: { project: Project }) {
             Questions you&apos;ll answer
           </h2>
           <p className="mt-2 text-sm text-ink-soft">
-            {project.runs
+            {project.graded
               ? "These are graded in the panel above. A miss tells you the shape of your result, not the values."
-              : project.colabUrl
-                ? "Same prompts live in the notebook. Write SQL. Check a hint if you're stuck."
-                : "Write these down before you ship the repo."}
+              : project.runs
+                ? "Run them in the panel above. The panel says which database answered."
+                : project.colabUrl
+                  ? "Same prompts live in the notebook. Write SQL. Check a hint if you're stuck."
+                  : "Write these down before you ship the repo."}
           </p>
           <ul className="mt-4 space-y-2">
             {project.questions.map((q, i) => (

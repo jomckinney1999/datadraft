@@ -548,6 +548,7 @@ const SCENES: Record<string, { tone: Tone; Scene: () => JSX.Element }> = {
   "red-zone-look": { tone: "turf", Scene: RedZoneLook },
   "waiver-edge": { tone: "turf", Scene: WaiverEdge },
   "adp-vs-outcome": { tone: "gold", Scene: AdpVsOutcome },
+  "nfl-redshift": { tone: "gold", Scene: NflWarehouse },
   "start-sit-backtest": { tone: "turf", Scene: StartSitBacktest },
 };
 
@@ -601,6 +602,25 @@ function AdpVsOutcome() {
         );
       })}
       <Sparkle x={100} y={20} r={4} fill={c("gold")} />
+    </g>
+  );
+}
+
+/** The NFL warehouse — a building, a file, and a meter sitting on zero. */
+function NflWarehouse() {
+  return (
+    <g>
+      <Shadow y={138} rx={64} />
+      <rect x="28" y="48" width="88" height="72" rx="4" fill={c("panel")} stroke={N} strokeWidth="2.4" />
+      <path d="M22 52 L72 22 L122 52" fill={c("turf")} stroke={N} strokeWidth="2.4" strokeLinejoin="round" />
+      <rect x="58" y="78" width="28" height="42" rx="2" fill={c("night-100")} stroke={N} strokeWidth="2" />
+      <rect x="138" y="36" width="36" height="84" rx="6" fill={c("night-100")} stroke={N} strokeWidth="2.2" />
+      <rect x="146" y="48" width="20" height="56" rx="3" fill={c("panel")} stroke={N} strokeWidth="1.6" />
+      <rect x="146" y="88" width="20" height="16" rx="2" fill={c("gold")} />
+      <text x="156" y="80" textAnchor="middle" fontSize="9" fontWeight="900" fill={c("gold")} fontFamily={MONO}>
+        $0
+      </text>
+      <Sparkle x={168} y={28} r={4} fill={c("gold")} />
     </g>
   );
 }
