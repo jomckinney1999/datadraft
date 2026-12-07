@@ -34,6 +34,13 @@ import { weekCaveat, type LiveBoard, type LivePerformer, type LiveWeek } from "@
 import type { Question } from "@/lib/questions";
 import UseCases, { type UseCaseArts } from "@/components/use-cases";
 import { analystPath, currentStep, readPathInputs, type PathCatalog } from "@/lib/analyst-path";
+import {
+  buildStudyPath,
+  currentStudyStep,
+  readStudyPathId,
+  studyPathById,
+  type StudyPathId,
+} from "@/lib/study-paths";
 import QotdCard from "@/components/qotd-card";
 import SportPicker, { SportOnly } from "@/components/sport-picker";
 import { SPORT_IDS, type Sport } from "@/lib/sport";
@@ -80,9 +87,13 @@ export default function Dashboard({
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [hydrated, setHydrated] = useState(false);
   const [path, setPath] = useState<{ step: number; of: number; title: string } | "done" | null>(null);
+  const [studyId, setStudyId] = useState<StudyPathId>("analyst");
+  const [leagueLoaded, setLeagueLoaded] = useState(false);
 
   useEffect(() => {
     setProgress(loadProgress());
+    setStudyId(readStudyPathId());
+    setLeagueLoaded(Boolean(readPathInputs().marks.leagueLoaded));
     setHydrated(true);
     const steps = analystPath(readPathInputs(), catalog);
     const now = currentStep(steps);
@@ -108,9 +119,17 @@ export default function Dashboard({
     })
     .filter((c) => c.total > 0);
 
-  const started = courses.filter((c) => c.done > 0 && c.done < c.total);
-  const upNext = started.sort((a, b) => b.done - a.done)[0] ?? courses.find((c) => c.done === 0) ?? null;
+  const studySteps = buildStudyPath(
+    studyPathById(studyId),
+    hydrated ? progress.completedLessons : [],
+    LIVE_LESSONS,
+    (id) => COURSES.find((c) => c.moduleId === id)?.title,
+    (id) => id === "my-league-scorecard" && leagueLoaded,
+  );
+  const upNext = currentStudyStep(studySteps);
   const upNextLesson = upNext?.nextLessonId ? LESSON_INFO[upNext.nextLessonId] : undefined;
+  const upNextCourse = upNext ? courses.find((c) => c.moduleId === upNext.key) : undefined;
+  const started = courses.filter((c) => c.done > 0 && c.done < c.total).sort((a, b) => b.done - a.done);
 
   const earned = BADGES.filter((b) => isEarned(b, stats)).length;
   const nextBadge = nextEnshrinement(stats);
@@ -202,21 +221,24 @@ export default function Dashboard({
             </div>
           </div>
 
-          {hydrated && upNextLesson && upNext && (
+          {hydrated && upNext && (upNextLesson || !upNext.nextLessonId) && (
             <div className="mt-5 flex gap-3 overflow-hidden rounded-xl border border-turf/40 bg-turf/5 p-3 sm:p-4">
-              <span className="hidden h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/50 sm:block">
-                {arts.courses[upNext.id]}
-              </span>
+              {upNextCourse && (
+                <span className="hidden h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/50 sm:block">
+                  {arts.courses[upNextCourse.id]}
+                </span>
+              )}
               <div className="min-w-0 flex-1">
                 <p className="font-mono text-[10px] uppercase tracking-widest text-turf">Up next · {upNext.title}</p>
-                <p className="mt-1 font-display text-lg font-bold text-ink">{upNextLesson.title}</p>
-                <p className="mt-0.5 line-clamp-2 text-sm text-ink-soft">{upNextLesson.blurb}</p>
+                <p className="mt-1 font-display text-lg font-bold text-ink">{upNextLesson ? upNextLesson.title : upNext.title}</p>
+                <p className="mt-0.5 line-clamp-2 text-sm text-ink-soft">{upNextLesson ? upNextLesson.blurb : upNext.note}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <Link href={`/learn/${upNext.nextLessonId}`} className="press btn-turf rounded-xl px-5 py-2.5 font-display text-sm font-bold text-night">
+                  <Link href={upNext.nextHref} className="press btn-turf rounded-xl px-5 py-2.5 font-display text-sm font-bold text-night">
                     {stats.lessonsDone === 0 ? "Take the first snap" : "Continue"}
                   </Link>
                   <span className="font-mono text-[11px] text-ink-muted">
-                    {upNext.done}/{upNext.total} lessons
+                    {upNext.done}/{upNext.total}
+                    {upNext.nextLessonId ? " lessons" : ""}
                   </span>
                 </div>
               </div>
@@ -275,8 +297,8 @@ export default function Dashboard({
             qotdId={qotd.id}
             path={path}
             course={
-              hydrated && upNext?.nextLessonId && stats.lessonsDone > 0
-                ? { href: `/learn/${upNext.nextLessonId}`, label: `Continue ${upNext.title}` }
+              hydrated && upNext
+                ? { href: upNext.nextHref, label: upNext.nextLabel }
                 : { href: "/learn/track/sql-fundamentals", label: "Start SQL Fundamentals" }
             }
           />

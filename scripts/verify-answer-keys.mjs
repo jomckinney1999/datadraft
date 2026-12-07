@@ -1782,6 +1782,7 @@ let courseMapChecked = 0;
   for (const topic of topicLib.TOPICS) {
     if (!skillLib.SKILLS.some((s) => s.id === topic.id)) problems.push(`topic ${topic.id} is not a shared skill`);
   }
+  const li = await loadProjectTs(path.join(root, "lib/lesson-index.generated.ts"), root);
   const joinLessons = skillLib.lessonsForSkill("joins", expectedSkills);
   const reused = joinLessons.filter(
     (id) =>
@@ -1790,9 +1791,50 @@ let courseMapChecked = 0;
   );
   if (!reused.length) problems.push("no joins lesson is shared by SQL Fundamentals and the all-in-one path");
 
+  const studyPaths = await loadProjectTs(path.join(root, "lib/study-paths.ts"), root);
+  const courseLib = await loadProjectTs(path.join(root, "lib/courses.ts"), root);
+  const analystPathView = studyPaths.STUDY_PATHS.find((p) => p.id === "analyst");
+  const engineerPathView = studyPaths.STUDY_PATHS.find((p) => p.id === "engineer");
+  if (!analystPathView || !engineerPathView) problems.push("study paths are missing the analyst or engineer view");
+  const courseStepIds = (view) => (view?.steps ?? []).filter((s) => s.kind === "course").map((s) => s.moduleId);
+  if (JSON.stringify(courseStepIds(analystPathView)) !== JSON.stringify(["sql-fundamentals", "excel", "python", "stats"])) {
+    problems.push("the analyst path is not SQL, Excel, Python, then statistics");
+  }
+  if (analystPathView?.steps.at(-1)?.projectId !== "my-league-scorecard") {
+    problems.push("the analyst path does not end on the league scorecard");
+  }
+  if (engineerPathView?.steps.at(-1)?.projectId !== "nflverse-dbt-warehouse") {
+    problems.push("the engineer path does not end on the warehouse project");
+  }
+  if (!courseStepIds(engineerPathView).includes("sql-fundamentals") || !courseStepIds(analystPathView).includes("sql-fundamentals")) {
+    problems.push("both paths have to include SQL Fundamentals");
+  }
+  const sqlLessons = li.LIVE_LESSONS["sql-fundamentals"] ?? [];
+  const courseTitle = (moduleId) => courseLib.COURSES.find((c) => c.moduleId === moduleId)?.title;
+  const analystAfterOne = analystPathView
+    ? studyPaths.buildStudyPath(analystPathView, [sqlLessons[0]], li.LIVE_LESSONS, courseTitle, () => false)
+    : [];
+  const engineerAfterOne = engineerPathView
+    ? studyPaths.buildStudyPath(engineerPathView, [sqlLessons[0]], li.LIVE_LESSONS, courseTitle, () => false)
+    : [];
+  if (!sqlLessons[0] || analystAfterOne[0]?.done !== 1 || engineerAfterOne[0]?.done !== 1) {
+    problems.push("a finished SQL lesson does not count on both paths");
+  }
+  for (const view of studyPaths.STUDY_PATHS) {
+    for (const step of view.steps) {
+      if (step.kind === "course") {
+        if ((li.LIVE_LESSONS[step.moduleId] ?? []).length < 1) problems.push(`${view.id} path step ${step.moduleId} has no live lessons`);
+        if (!courseLib.COURSES.some((c) => c.moduleId === step.moduleId && c.status === "live")) {
+          problems.push(`${view.id} path step ${step.moduleId} is not a live course`);
+        }
+      } else if (!projects.PROJECTS.some((p) => p.id === step.projectId && p.status === "live")) {
+        problems.push(`${view.id} path step ${step.projectId} is not a live project`);
+      }
+    }
+  }
+
   // The lesson player's navigation reads the index too: each course's unit
   // order, the next lesson in every course and the course that owns a unit.
-  const li = await loadProjectTs(path.join(root, "lib/lesson-index.generated.ts"), root);
   const nav = await loadProjectTs(path.join(root, "lib/lesson-nav.ts"), root);
   for (const mod of curriculum.MODULES) {
     if (JSON.stringify(li.MODULE_UNIT_IDS[mod.id]) !== JSON.stringify(mod.unitIds)) {

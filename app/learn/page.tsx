@@ -9,8 +9,9 @@
  * wrong bet. Career coaching is a crowded shelf we have no edge on, and the
  * thing people actually came here for was buried two clicks down.
  *
- * So: the ten courses are the page. Pick one, work through it, come back for
- * the day's question in between.
+ * The page leads with one sequence, analyst or engineer, over those courses.
+ * Switching the sequence does not clear a finished lesson. The ten courses
+ * stay underneath. Come back for the day's question in between.
  */
 
 import { useEffect, useState } from "react";
@@ -19,11 +20,12 @@ import { COURSES, type Course } from "@/lib/courses";
 // The lesson index, not the curriculum: this page lists lessons, it never
 // plays one, and the curriculum is ~560 KB of JavaScript.
 import { ALL_MODULE } from "@/lib/all-module";
-import { LESSON_INFO, LIVE_LESSONS } from "@/lib/lesson-index.generated";
+import { LIVE_LESSONS } from "@/lib/lesson-index.generated";
 import { loadProgress, type Progress, EMPTY_PROGRESS } from "@/lib/progress";
 import CourseArt from "@/components/course-art";
 import AppNav from "@/components/app-nav";
 import SportNote from "@/components/sport-note";
+import StudyPathPanel from "@/components/study-path";
 
 function ClockIcon() {
   return (
@@ -146,24 +148,6 @@ export default function CourseCatalogPage() {
   const allLessons = LIVE_LESSONS[ALL_MODULE] ?? [];
   const allDone = allLessons.filter((id) => completed.has(id)).length;
 
-  // The course you are furthest into, so "pick up where you left off" beats
-  // scanning ten cards for the one with a half-full bar on it.
-  const inProgress = COURSES.filter((c) => c.moduleId && c.status === "live")
-    .map((c) => {
-      const lessons = LIVE_LESSONS[c.moduleId!] ?? [];
-      const done = lessons.filter((id) => completed.has(id)).length;
-      return {
-        course: c,
-        done,
-        total: lessons.length,
-        next: lessons.find((id) => !completed.has(id)),
-      };
-    })
-    .filter((c) => c.done > 0 && c.done < c.total)
-    .sort((a, b) => b.done - a.done)[0];
-  const resumeId = inProgress?.next;
-  const resumeLesson = resumeId ? LESSON_INFO[resumeId] : undefined;
-
   return (
     <>
       <AppNav />
@@ -179,26 +163,7 @@ export default function CourseCatalogPage() {
           <SportNote what="The courses" />
         </header>
 
-        {hydrated && inProgress && resumeLesson && resumeId && (
-          <section className="surface mt-6 rounded-2xl border border-turf/40 bg-turf/5 p-5">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-turf">
-                  Pick up where you left off · {inProgress.course.title}
-                </p>
-                <p className="mt-1 font-display text-xl font-bold text-ink">
-                  {resumeLesson.title}
-                </p>
-                <p className="mt-1 text-sm text-ink-soft">
-                  {inProgress.done}/{inProgress.total} lessons done
-                </p>
-              </div>
-              <Link href={`/learn/${resumeId}`} className="press btn-turf">
-                Continue
-              </Link>
-            </div>
-          </section>
-        )}
+        <StudyPathPanel />
 
         {/* The cards' titles are h3s; this keeps the outline h1 → h2 → h3. */}
         <h2 className="sr-only">All courses</h2>
