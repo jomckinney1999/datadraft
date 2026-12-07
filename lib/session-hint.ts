@@ -16,21 +16,42 @@ export function hasSessionCookie(): boolean {
     });
 }
 
-const SYNCED_KEY = "sqlsports.synced.v1";
+/** How long an in-app visit trusts its last pull before asking again. */
+const PULL_EVERY_MS = 60_000;
+let lastPull = 0;
 
 /**
- * Pull and merge the account's progress once per browser session, so a solve
- * made on another device shows up here without a visit to /account.
+ * Pull the account's progress and merge it in, so work done on another
+ * device shows up here. The first call on every page load always pulls
+ * (lastPull lives in memory, so a reload resets it); after that, moving
+ * between pages or coming back to the tab pulls at most once a minute.
+ * It used to be once per tab session, which meant reloading a tab that was
+ * already open never saw the other device (2026-12-07).
  */
-export function syncOncePerSession(): void {
+export function pullIfSignedIn(): void {
   if (!hasSessionCookie()) return;
-  try {
-    if (sessionStorage.getItem(SYNCED_KEY)) return;
-    sessionStorage.setItem(SYNCED_KEY, "1");
-  } catch {
-    /* storage blocked: sync anyway, it's idempotent */
-  }
+  const now = Date.now();
+  if (lastPull && now - lastPull < PULL_EVERY_MS) return;
+  lastPull = now;
   void import("@/lib/progress-sync").then((m) => m.syncProgress()).catch(() => {});
+}
+
+const PUSH_AFTER_MS = 1500;
+let pushTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Upload progress shortly after it changes. Debounced, because finishing a
+ * lesson writes several times in a row (XP, streak, badges). The session is
+ * checked when it fires, so a sign-out in between sends nothing.
+ */
+export function schedulePush(): void {
+  if (typeof window === "undefined") return;
+  if (pushTimer) clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    pushTimer = undefined;
+    if (!hasSessionCookie()) return;
+    void import("@/lib/progress-sync").then((m) => m.pushProgress()).catch(() => {});
+  }, PUSH_AFTER_MS);
 }
 
 /** Push this device's progress up after a change, if signed in. */

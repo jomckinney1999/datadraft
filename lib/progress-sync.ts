@@ -218,7 +218,7 @@ export async function syncProgress(): Promise<Progress | null> {
   }
 
   // Local first, so the learner sees the merged state even if the write fails.
-  saveProgress(merged);
+  saveProgress(merged, { push: false });
   if (PAYWALL_LIVE) window.dispatchEvent(new Event(PASS_EVENT));
   if (remote?.module_id) {
     try {

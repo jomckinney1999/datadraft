@@ -65,7 +65,7 @@ import type { Question } from "@/lib/questions";
 import { DIFFICULTY_XP, LANG_LABEL, LANG_WEIGHT } from "@/lib/question-meta";
 import { resultsMatch } from "@/lib/sql-grade";
 import { runSqlTimed, warmSql, isSqlTimeout } from "@/lib/sql-timed";
-import { solveQuestion, loadProgress, setCallSign } from "@/lib/progress";
+import { solveQuestion, loadProgress, onProgressChange, setCallSign } from "@/lib/progress";
 import { loadSolveLog, logSolve, milestoneCrossed, solveStreak } from "@/lib/solve-log";
 import { attemptTally, logAttempt, type AttemptKind } from "@/lib/attempt-log";
 import { SHORT_CREDIT } from "@/lib/data-source";
@@ -358,6 +358,12 @@ export default function QuestionWorkspace({
   /** SQL only: the query behind the result on screen, for the Film Room. */
   const [ranSql, setRanSql] = useState<string | null>(null);
   const getDb = useCallback(() => dbRef.current, []);
+
+  // Redraw when progress changes, including a pull from another device.
+  useEffect(
+    () => onProgressChange(() => setAlreadySolved(loadProgress().solvedQuestions.includes(question.id))),
+    [question.id],
+  );
 
   useEffect(() => {
     setAlreadySolved(loadProgress().solvedQuestions.includes(question.id));
