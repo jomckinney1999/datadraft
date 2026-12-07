@@ -129,8 +129,14 @@ export function hasPass(feature: PassFeature, progress?: Pick<Progress, "seasonP
  * continues only until the period already paid for. After that date, or
  * with no date on file, it does not.
  */
+function periodStillOpen(periodEnd: string | null | undefined, now: number): boolean {
+  if (typeof periodEnd !== "string" || periodEnd.length === 0) return false;
+  const end = Date.parse(periodEnd);
+  return Number.isFinite(end) && end > now;
+}
+
 export function passIsActive(status: string | null | undefined, periodEnd: string | null | undefined, now = Date.now()): boolean {
-  if (status === "active") return !periodEnd || Date.parse(periodEnd) > now;
-  if (status === "past_due") return Boolean(periodEnd) && Date.parse(periodEnd) > now;
+  if (status === "active") return !periodEnd || periodStillOpen(periodEnd, now);
+  if (status === "past_due") return periodStillOpen(periodEnd, now);
   return false;
 }
