@@ -1,0 +1,16 @@
+name: nfl_capstone
+version: "1.0.0"
+config-version: 2
+
+profile: nfl_capstone
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  nfl_capstone:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

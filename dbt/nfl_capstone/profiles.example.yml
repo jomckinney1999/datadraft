@@ -1,0 +1,11 @@
+# Copy to ~/.dbt/profiles.yml, or set DBT_PROFILES_DIR to this folder.
+#
+# DuckDB on purpose. These are the models for the NFL warehouse capstone.
+# The Redshift cluster is off, so this file names no account, host, or role.
+nfl_capstone:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: capstone.duckdb
+      threads: 1

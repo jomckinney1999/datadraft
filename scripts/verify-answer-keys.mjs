@@ -1905,6 +1905,34 @@ let courseMapChecked = 0;
     }
   }
 
+  const factPath = path.join(root, "dbt/nfl_capstone/models/marts/fct_player_week.sql");
+  const factYml = path.join(root, "dbt/nfl_capstone/models/marts/schema.yml");
+  const profilePath = path.join(root, "dbt/nfl_capstone/profiles.example.yml");
+  const factModel = fsCap.readFileSync(factPath, "utf8");
+  const factTests = fsCap.readFileSync(factYml, "utf8");
+  const factProfile = fsCap.readFileSync(profilePath, "utf8");
+  if (!factModel.includes("stg_week_results") || !factModel.includes("stg_games") || !factModel.includes("player_week_key")) {
+    problems.push("fct_player_week does not join the two staging models on a grain column");
+  }
+  if (!factTests.includes("player_week_key") || !factTests.includes("tests: [not_null, unique]")) {
+    problems.push("fct_player_week does not test player_week_key unique and not null");
+  }
+  if (/arn:aws:iam::\d{12}|redshift:\/\//i.test(factProfile)) {
+    problems.push("the capstone dbt profile names a real warehouse");
+  }
+  let fact;
+  try {
+    fact = fileDb.exec(capstone.CAPSTONE_FACT_CHECK)[0];
+  } catch (e) {
+    problems.push(`capstone fact FAILED: ${e.message}`);
+  }
+  const factRows = fact?.values?.[0]?.[0];
+  const factKeys = fact?.values?.[0]?.[1];
+  const sourceRows = fileDb.exec("SELECT COUNT(*) FROM week_results")[0]?.values?.[0]?.[0];
+  if (factRows == null || factRows !== factKeys || factRows !== sourceRows) {
+    problems.push(`capstone fact grain is ${factRows} rows and ${factKeys} keys against ${sourceRows} source rows`);
+  }
+
   // The lesson player's navigation reads the index too: each course's unit
   // order, the next lesson in every course and the course that owns a unit.
   const nav = await loadProjectTs(path.join(root, "lib/lesson-nav.ts"), root);

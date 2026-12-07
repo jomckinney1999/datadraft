@@ -269,8 +269,8 @@ export const PROJECTS: Project[] = [
     accent: "gold",
     status: "live",
     pairsWith: "Advanced SQL",
-    artifact: "The COPY, the keys, and a budget that reads $0 while the cluster is off",
-    skills: ["COPY", "Distribution", "Sort key", "Workload"],
+    artifact: "The COPY, the keys, a tested fact table, and a budget that reads $0 while the cluster is off",
+    skills: ["COPY", "Distribution", "Sort key", "Workload", "dbt", "Testing"],
     runs: "The cluster is off. A run on this page loads the two CSVs and says the result is not from Redshift. Spend stays at $0.",
     steps: [
       {
@@ -289,6 +289,15 @@ export const PROJECTS: Project[] = [
         body: "The statement names a bucket and a role. Neither exists yet. The cluster stays off until the Season Pass is for sale, so this page does not create them.",
       },
       {
+        id: "models",
+        title: "Turn the files into one fact table",
+        body: "stg_week_results and stg_games are the two files with a grain column. fct_player_week joins a player-week to the one game his team played. The unique test on player_week_key fails if that join doubles a row. The models run on DuckDB, on these files. Redshift is the same models and a different profile, and that profile is empty.",
+        cta: {
+          label: "dbt project on GitHub",
+          href: `https://github.com/${REPO}/tree/${BRANCH}/dbt/nfl_capstone`,
+        },
+      },
+      {
         id: "checks",
         title: "Run the checks you already know",
         body: "Width of the key, the grain against the row count, and one week beside the whole table. The SQL is the same statement Redshift will get. On this page it runs on the two CSVs, and the page says so.",
@@ -302,6 +311,7 @@ export const PROJECTS: Project[] = [
     deliverables: [
       "The two table definitions, with the distribution and the sort written down",
       "The COPY for each file, with the bucket still a placeholder",
+      "A fact table whose row count matches the file",
       "A budget that shows the cap and $0 spent",
     ],
   },
