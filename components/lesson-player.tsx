@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { resultsMatch } from "@/lib/sql-grade";
 import HofTrophy from "@/components/hof-trophy";
 import type { Database, QueryExecResult } from "sql.js";
 // One lesson comes in as props (app/learn/[lessonId]/page.tsx), never the
@@ -931,9 +932,9 @@ export default function LessonPlayer({
     setRunResult(learner ?? { columns: [], values: [] });
     const expected = runQuery(ex.expected);
     return {
-      correct:
-        normalizeResult(learner, ex.orderMatters) ===
-        normalizeResult(expected, ex.orderMatters),
+      // Shared with the question bank: columns may come in any order when
+      // their names match.
+      correct: resultsMatch(learner, expected, ex.orderMatters ?? false),
       solution: ex.expected,
     };
   }
