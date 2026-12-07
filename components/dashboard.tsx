@@ -20,6 +20,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Coach from "@/components/coach";
+import FeedbackLink from "@/components/feedback-link";
 import AppNav from "@/components/app-nav";
 import TeamLogo from "@/components/team-logo";
 import Headshot from "@/components/headshot";
@@ -431,6 +432,11 @@ export default function Dashboard({
             <p className="mt-3 border-t border-panel-border pt-2 font-mono text-[10px] text-ink-muted">{SHORT_CREDIT}</p>
           </section>
         )}
+
+        <p className="mt-10 text-center text-sm text-ink-muted">
+          DataDraft is in beta. Something off?{" "}
+          <FeedbackLink className="text-turf underline" label="Send feedback" />
+        </p>
       </main>
     </>
   );

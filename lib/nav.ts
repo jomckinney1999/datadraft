@@ -120,8 +120,8 @@ export const NAV: NavSection[] = [
         items: [
           { href: "/field", label: "Practice Field", blurb: "Free-play SQL on this season's real stats", badge: "Free", nflOnly: true },
           { href: "/excel", label: "Spreadsheet", blurb: "Real formulas on a real workbook", badge: "Free" },
-          { href: "/viz", label: "Viz Builder", blurb: "Build charts the way Tableau does, free", badge: "Free" },
-          { href: "/dax", label: "DAX Lab", blurb: "Practise Power BI formulas (DAX) and see them work", badge: "Free" },
+          { href: "/viz", label: "Viz Builder", blurb: "A Tableau-style chart builder. Not Tableau itself", badge: "Free" },
+          { href: "/dax", label: "DAX Lab", blurb: "Practise DAX measures in our own evaluator. Not Power BI itself", badge: "Free" },
           { href: "/data", label: "The data", blurb: "Where every row comes from, with free downloads" },
         ],
       },

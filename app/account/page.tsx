@@ -24,6 +24,8 @@ import Coach from "@/components/coach";
 import AppNav from "@/components/app-nav";
 import LockerCard from "@/components/locker-card";
 import WaitlistForm from "@/components/waitlist-form";
+import FeedbackLink from "@/components/feedback-link";
+import { SUPPORT_EMAIL } from "@/lib/site";
 import TeamDraftScene from "@/components/team-draft-scene";
 import type { NflTeamAbbr } from "@/lib/nfl-team-avatars";
 
@@ -199,67 +201,10 @@ export default function AccountPage() {
     }
   }
 
-  return (
-    <>
-      <AppNav />
-      <TeamDraftScene
-        open={teamDraftOpen}
-        initialTeam={progress.favoriteTeam}
-        required={teamDraftRequired}
-        onConfirm={confirmTeam}
-        onClose={teamDraftRequired ? undefined : () => setTeamDraftOpen(false)}
-      />
-      <main className="mx-auto min-h-screen w-full max-w-2xl px-4 pb-24 pt-6 sm:px-6">
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 border border-gold/50 bg-gold/10 px-4 py-3 font-mono text-[12px] leading-relaxed text-gold"
-          >
-            {error}
-          </p>
-        )}
-
-        <div className="mb-6">
-          <LockerCard
-            progress={progress}
-            onChange={setProgress}
-            onChooseTeam={() => {
-              setTeamDraftRequired(false);
-              setTeamDraftOpen(true);
-            }}
-          />
-        </div>
-
-        {!PAYWALL_LIVE && (
-          <section className="surface mb-6 rounded-2xl border border-gold/40 bg-gold/5 p-5">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">
-              ★ Season Pass · early access
-            </p>
-            <h2 className="mt-1 font-display text-lg font-bold text-ink">
-              Every Pass feature is open right now
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-              Founding members pay {PASS_PLANS.founding.price}/yr locked in. Get on the list for the
-              head start when it opens — early-access users hear first.
-            </p>
-            <div className="mt-3 max-w-md">
-              <WaitlistForm
-                interest="season-pass"
-                source={state === "signed-in" ? "account-signed-in" : "account"}
-                label="Notify me"
-                compact
-              />
-            </div>
-            <Link
-              href="/pricing"
-              className="mt-3 inline-block font-mono text-[11px] font-bold uppercase tracking-wider text-gold hover:underline"
-            >
-              See the full offer →
-            </Link>
-          </section>
-        )}
-
-        <section className="surface border border-panel-border bg-panel/80 p-6">
+  // Signed out, the sign-in form comes first: the header's "Sign in" lands here,
+  // and it sat below the player card and a waitlist box that also asks for an email.
+  const accountSection = (
+        <section className="surface mb-6 border border-panel-border bg-panel/80 p-6">
           {state === "loading" && (
             <p className="font-mono text-xs text-ink-muted">Checking your account…</p>
           )}
@@ -457,6 +402,84 @@ export default function AccountPage() {
               </div>
             </>
           )}
+        </section>
+  );
+
+  return (
+    <>
+      <AppNav />
+      <TeamDraftScene
+        open={teamDraftOpen}
+        initialTeam={progress.favoriteTeam}
+        required={teamDraftRequired}
+        onConfirm={confirmTeam}
+        onClose={teamDraftRequired ? undefined : () => setTeamDraftOpen(false)}
+      />
+      <main className="mx-auto min-h-screen w-full max-w-2xl px-4 pb-24 pt-6 sm:px-6">
+        {error && (
+          <p
+            role="alert"
+            className="mb-4 border border-gold/50 bg-gold/10 px-4 py-3 font-mono text-[12px] leading-relaxed text-gold"
+          >
+            {error}
+          </p>
+        )}
+
+        {state !== "signed-in" && accountSection}
+
+        <div className="mb-6">
+          <LockerCard
+            progress={progress}
+            onChange={setProgress}
+            onChooseTeam={() => {
+              setTeamDraftRequired(false);
+              setTeamDraftOpen(true);
+            }}
+          />
+        </div>
+
+        {!PAYWALL_LIVE && (
+          <section className="surface mb-6 rounded-2xl border border-gold/40 bg-gold/5 p-5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">
+              ★ Season Pass · early access
+            </p>
+            <h2 className="mt-1 font-display text-lg font-bold text-ink">
+              Every Pass feature is open right now
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+              Founding members pay {PASS_PLANS.founding.price}/yr locked in. Get on the list for the
+              head start when it opens — early-access users hear first.
+            </p>
+            <div className="mt-3 max-w-md">
+              <WaitlistForm
+                interest="season-pass"
+                source={state === "signed-in" ? "account-signed-in" : "account"}
+                label="Notify me"
+                compact
+              />
+            </div>
+            <Link
+              href="/pricing"
+              className="mt-3 inline-block font-mono text-[11px] font-bold uppercase tracking-wider text-gold hover:underline"
+            >
+              See the full offer →
+            </Link>
+          </section>
+        )}
+
+
+        {state === "signed-in" && accountSection}
+
+        <section className="mb-2 rounded-2xl border border-panel-border bg-panel/60 p-5">
+          <h2 className="font-display text-lg font-bold text-ink">Help and feedback</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+            Something broken, confusing or missing? It&apos;s a beta, so we want to hear it. Write to{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-turf underline">
+              {SUPPORT_EMAIL}
+            </a>
+            , or use the button and the page you were on comes with it. To delete your data, use Delete account above, or email us.
+          </p>
+          <FeedbackLink className="press btn-turf mt-3 inline-block !px-4 !py-2 text-sm" />
         </section>
 
         <p className="mt-6 font-mono text-[10px] uppercase tracking-widest text-ink-muted">

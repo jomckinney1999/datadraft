@@ -4862,7 +4862,7 @@ html[data-look="minimal"] .sports-backdrop,
 html[data-look="minimal"] .field-layer,
 html[data-look="minimal"] .hl-tiles,
 html[data-look="minimal"] .qotd-sheen,
-html[data-look="minimal"] .cutscene-bubble > [aria-hidden] {
+html[data-look="minimal"] .cutscene-bubble > span[aria-hidden] {
   display: none !important;
 }
 

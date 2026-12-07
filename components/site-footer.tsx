@@ -8,7 +8,7 @@
  */
 
 import Link from "next/link";
-import { REPO_URL } from "@/lib/site";
+import { REPO_URL, SUPPORT_EMAIL, feedbackHref } from "@/lib/site";
 
 const COLUMNS = [
   {
@@ -114,7 +114,10 @@ export default function SiteFooter() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-panel-border pt-6 sm:flex-row sm:items-center">
           <p className="font-mono text-[11px] text-ink-muted">
-            © {new Date().getFullYear()} DataDraft · free beta
+            © {new Date().getFullYear()} DataDraft · free beta ·{" "}
+            <a href={feedbackHref()} className="underline hover:text-turf">
+              Feedback &amp; support: {SUPPORT_EMAIL}
+            </a>
           </p>
           <p className="font-mono text-[11px] text-ink-muted">
             Real NFL data from nflverse. No logos, no likenesses, no invented
