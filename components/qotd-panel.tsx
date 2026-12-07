@@ -23,7 +23,8 @@ import { sportOfTables } from "@/lib/sport";
 import Link from "next/link";
 import type { Database, QueryExecResult } from "sql.js";
 import type { Question } from "@/lib/questions";
-import { resultsMatch, execGrid } from "@/lib/sql-grade";
+import { resultsMatch } from "@/lib/sql-grade";
+import { runSqlTimed } from "@/lib/sql-timed";
 import CodeEditor from "@/components/code-editor";
 import TablePreview from "@/components/table-preview";
 import DifficultyChip from "@/components/difficulty-chip";
@@ -136,12 +137,12 @@ export default function QotdPanel({
     };
   }, [wanted, sport]);
 
-  function attempt(grade: boolean) {
+  async function attempt(grade: boolean) {
     const db = dbRef.current;
     if (!db) return;
     let mine: QueryExecResult | undefined;
     try {
-      mine = execGrid(db, sql);
+      mine = await runSqlTimed(db, sql);
     } catch (e) {
       setResult(null);
       setVerdict(null);

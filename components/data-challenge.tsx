@@ -21,7 +21,8 @@ import PassTag from "@/components/pass-tag";
 import PassOffer from "@/components/pass-offer";
 import PrepArt from "@/components/prep-art";
 import { usePass } from "@/lib/use-pass";
-import { resultsMatch, execGrid } from "@/lib/sql-grade";
+import { resultsMatch } from "@/lib/sql-grade";
+import { runSqlTimed } from "@/lib/sql-timed";
 import { DATA_CHALLENGE, challengeTasks, type ChallengeTask } from "@/lib/data-challenge";
 import EmptyRows from "./empty-rows";
 
@@ -207,11 +208,11 @@ function Workspace({ saved, setSaved }: { saved: Saved; setSaved: (fn: (s: Saved
     setSaved((s) => ({ ...s, drafts: { ...s.drafts, [task.id]: next } }));
   }
 
-  function run(grade: boolean) {
+  async function run(grade: boolean) {
     if (!db || task.kind !== "sql") return;
     let mine: QueryExecResult | undefined;
     try {
-      mine = execGrid(db, text);
+      mine = await runSqlTimed(db, text);
     } catch (e) {
       setResult({ error: e instanceof Error ? e.message : String(e) });
       return;
