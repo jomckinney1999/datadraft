@@ -126,9 +126,9 @@ export function capAttemptBook(book: AttemptBook): AttemptBook {
 
 /** Union two books. The same graded try on two devices is one try. */
 export function mergeAttemptBooks(local: AttemptBook, remote: AttemptBook): AttemptBook {
-  const ids = new Set([...Object.keys(local), ...Object.keys(remote)]);
   const merged: AttemptBook = {};
-  for (const id of ids) merged[id] = [...(local[id] ?? []), ...(remote[id] ?? [])];
+  for (const id of Object.keys(local)) merged[id] = [...(local[id] ?? [])];
+  for (const id of Object.keys(remote)) merged[id] = [...(merged[id] ?? []), ...(remote[id] ?? [])];
   return capAttemptBook(merged);
 }
 
