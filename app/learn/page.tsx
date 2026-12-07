@@ -21,7 +21,7 @@ import { COURSES, type Course } from "@/lib/courses";
 // plays one, and the curriculum is ~560 KB of JavaScript.
 import { ALL_MODULE } from "@/lib/all-module";
 import { LIVE_LESSONS } from "@/lib/lesson-index.generated";
-import { loadProgress, type Progress, EMPTY_PROGRESS } from "@/lib/progress";
+import { loadProgress, onProgressChange, type Progress, EMPTY_PROGRESS } from "@/lib/progress";
 import CourseArt from "@/components/course-art";
 import AppNav from "@/components/app-nav";
 import SportNote from "@/components/sport-note";
@@ -138,6 +138,9 @@ function CourseCard({
 export default function CourseCatalogPage() {
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [hydrated, setHydrated] = useState(false);
+
+  // Redraw when progress changes, including a pull from another device.
+  useEffect(() => onProgressChange(() => setProgress(loadProgress())), []);
 
   useEffect(() => {
     setProgress(loadProgress());

@@ -2,6 +2,7 @@
 // Deliberately no backend yet — swaps for Supabase `progress` later.
 
 import { isNflTeam, type NflTeamAbbr } from "@/lib/nfl-team-avatars";
+import { schedulePush } from "@/lib/session-hint";
 
 /** Jersey / helmet accent on the learner avatar (kept here to avoid a cycle with tenure). */
 export type KitAccent = "turf" | "ice" | "gold";
@@ -270,15 +271,28 @@ export function setKit(patch: {
   return next;
 }
 
-/** Exported so progress-sync can write a merged remote+local state back. */
-export function saveProgress(progress: Progress) {
-  save(progress);
+/**
+ * Exported so progress-sync can write a merged remote+local state back.
+ * `push: false` is for that merge, which uploads the result itself.
+ */
+export function saveProgress(progress: Progress, opts: { push?: boolean } = {}) {
+  save(progress, opts.push ?? true);
 }
 
 /** Fired after every local write so the nav chip can stay live. */
 export const PROGRESS_EVENT = "sqlsports:progress";
 
-function save(progress: Progress) {
+/**
+ * Run `refresh` whenever progress changes in this tab: a lesson, a solve, or
+ * a pull that brought another device's work in. Returns the unsubscribe, so
+ * a component can `useEffect(() => onProgressChange(...), [])`.
+ */
+export function onProgressChange(refresh: () => void): () => void {
+  window.addEventListener(PROGRESS_EVENT, refresh);
+  return () => window.removeEventListener(PROGRESS_EVENT, refresh);
+}
+
+function save(progress: Progress, push = true) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(progress));
     if (typeof window !== "undefined") {
@@ -287,6 +301,10 @@ function save(progress: Progress) {
   } catch {
     // storage full or blocked — progress just won't persist
   }
+  // Every write goes up to the account (debounced, signed-in only), so a
+  // lesson, a badge or a team pick reaches another device without each
+  // caller remembering to push. Before 2026-12-07 only a question solve did.
+  if (push) schedulePush();
 }
 
 /** Count a new active day when the calendar day of activity advances. */

@@ -26,7 +26,7 @@
  * cost you a drive by accident.
  */
 
-import { syncOncePerSession } from "@/lib/session-hint";
+import { pullIfSignedIn } from "@/lib/session-hint";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -82,10 +82,16 @@ export default function AppNav({
     void import("@/lib/progress-sync").then((m) => m.refreshPass());
   }, []);
 
-  // A signed-in member's progress, merged from the account once per visit,
-  // so a question solved on a phone is solved here too.
+  // A signed-in member's progress, merged from the account on every page
+  // load and when the tab comes back into view, so a question solved on a
+  // phone is solved here too.
   useEffect(() => {
-    syncOncePerSession();
+    pullIfSignedIn();
+    const onShow = () => {
+      if (document.visibilityState === "visible") pullIfSignedIn();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
   }, []);
 
   // Escape closes the drawer, as it does every other overlay on the web.

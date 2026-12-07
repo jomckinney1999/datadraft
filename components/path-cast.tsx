@@ -32,7 +32,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Coach, { celebrationFor, type CoachMood } from "@/components/coach";
 import SidelineCast, { type CastKind } from "@/components/sideline-cast";
-import { displayStreak, loadProgress, type Progress } from "@/lib/progress";
+import { displayStreak, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
 import styles from "./cast.module.css";
 
 const GAP = 10;
@@ -125,6 +125,9 @@ export default function PathCast({
   const [bubbleOn, setBubbleOn] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
   const [poke, setPoke] = useState(false);
+
+  // Redraw when progress changes, including a pull from another device.
+  useEffect(() => onProgressChange(() => setProgress(loadProgress())), []);
 
   useEffect(() => {
     setProgress(loadProgress());

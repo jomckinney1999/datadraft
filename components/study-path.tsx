@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { COURSES } from "@/lib/courses";
 import { LIVE_LESSONS } from "@/lib/lesson-index.generated";
-import { loadProgress } from "@/lib/progress";
+import { loadProgress, PROGRESS_EVENT } from "@/lib/progress";
 import { readPathInputs } from "@/lib/analyst-path";
 import {
   STUDY_PATHS,
@@ -37,7 +37,9 @@ export default function StudyPathPanel() {
     sync();
     window.addEventListener("sqlsports:study-path", sync);
     window.addEventListener("sqlsports:path", sync);
+    window.addEventListener(PROGRESS_EVENT, sync);
     return () => {
+      window.removeEventListener(PROGRESS_EVENT, sync);
       window.removeEventListener("sqlsports:study-path", sync);
       window.removeEventListener("sqlsports:path", sync);
     };

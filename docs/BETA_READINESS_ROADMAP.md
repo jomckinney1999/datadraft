@@ -170,7 +170,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 6 | Core Experience | Login and session management | **Now** |
 | 7 | Core Experience | Password recovery and account security | Later |
 | 8 | Core Experience | Profiles and account settings | Later |
-| 9 | Core Experience | Cross-device progress sync | Next |
+| 9 | Core Experience | Cross-device progress sync | **Now** |
 | 10 | Core Experience | Course catalogue and discovery | Later |
 | 11 | Core Experience | Lesson experience | Later |
 | 12 | Core Experience | Coding workspace and execution | Later |
@@ -191,7 +191,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Later |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 2 Done · 1 Now · 2 Next · 23 Later (updated 2026-12-07, evening).
+Counts: 2 Done · 2 Now · 1 Next · 23 Later (updated 2026-12-07, evening).
 
 ### Foundation
 
@@ -313,7 +313,16 @@ Counts: 2 Done · 1 Now · 2 Next · 23 Later (updated 2026-12-07, evening).
 - **Acceptance:** profile edits survive sign out and in, and deleting an account removes its rows.
 - **Testing:** manual plus a database check.
 
-**9. Cross-device progress sync · Next · M** (the push half is verified: the first production sign-in uploaded local progress and attempts. The pull on a second device isn't verified yet.)
+**9. Cross-device progress sync · Now (built, waiting on the owner's two-browser check) · M** (the push half is verified: the first production sign-in uploaded local progress and attempts.)
+- **Found on reading the code (2026-12-07), three gaps that would have failed the acceptance:**
+  - Lessons never uploaded. Only a question solve called a push, so a lesson finished on browser A never reached the account.
+  - The pull ran once per tab session (a sessionStorage marker), so reloading a tab that was already open on browser B never fetched.
+  - Pages read progress once on mount. A pull lands after that, and only the nav redrew, so even a fetched lesson didn't show on the dashboard, the course pages or the question bank.
+- **Fixed:**
+  - Every progress write uploads itself (`save()` → `schedulePush`, debounced 1.5 s, signed-in only, checked again when it fires).
+  - The pull runs on every page load and when the tab comes back into view (at most once a minute between full loads).
+  - The dashboard, `/learn`, a course roadmap, the lesson outline, the study path, the Hall of Fame, the path cast, the question bank and a question page redraw on `onProgressChange`.
+- **Verified (local production build, two separate Playwright browsers against a stand-in Supabase that keeps one shared row):** B opened `/learn` with nothing. A marked SQL Fundamentals complete and uploaded 36 lessons with no other action. B reloaded the same tab, pulled, and its course card read "36/36" and "36/184 lessons cleared". Type-check and lint are clean.
 - **Evidence:**
   - Code: union and max merge, a push after a lesson or solve, a pull once per visit.
   - Verified: production has 0 progress rows, and the attempts column (0010) is missing.

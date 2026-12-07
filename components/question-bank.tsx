@@ -37,7 +37,7 @@ import {
   type QuestionDifficulty,
   type QuestionLang,
 } from "@/lib/question-meta";
-import { EMPTY_PROGRESS, loadProgress, type Progress } from "@/lib/progress";
+import { EMPTY_PROGRESS, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
 import QuestionArt from "@/components/question-art";
 import DifficultyChip from "@/components/difficulty-chip";
 import AppNav from "@/components/app-nav";
@@ -241,6 +241,9 @@ export default function QuestionBank({
     window.addEventListener("datadraft:sport", on);
     return () => window.removeEventListener("datadraft:sport", on);
   }, []);
+
+  // Redraw when progress changes, including a pull from another device.
+  useEffect(() => onProgressChange(() => setProgress(loadProgress())), []);
 
   useEffect(() => {
     setProgress(loadProgress());

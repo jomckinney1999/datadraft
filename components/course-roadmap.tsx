@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Unit } from "@/lib/curriculum";
 import { useModule } from "@/lib/use-module";
-import { type Progress, EMPTY_PROGRESS } from "@/lib/progress";
+import { type Progress, EMPTY_PROGRESS, onProgressChange } from "@/lib/progress";
 import { loadEconomy } from "@/lib/economy";
 import { getTrack, normalizeTrackId } from "@/lib/draft";
 import { introFor } from "@/lib/course-intros";
@@ -99,6 +99,9 @@ export default function CourseRoadmap({
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  // Redraw when progress changes, including a pull from another device.
+  useEffect(() => onProgressChange(() => setProgress(loadEconomy())), []);
 
   useEffect(() => {
     setProgress(loadEconomy());

@@ -28,7 +28,7 @@ import { COURSES } from "@/lib/courses";
 // The lesson index, not the curriculum (~560 KB): the dashboard lists
 // lessons, it never plays one.
 import { LESSON_INFO, LIVE_LESSONS } from "@/lib/lesson-index.generated";
-import { displayStreak, EMPTY_PROGRESS, loadProgress, type Progress } from "@/lib/progress";
+import { displayStreak, EMPTY_PROGRESS, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
 import { BADGES, isEarned, nextEnshrinement, statsFrom } from "@/lib/achievements";
 import { SHORT_CREDIT } from "@/lib/data-source";
 import { weekCaveat, type LiveBoard, type LivePerformer, type LiveWeek } from "@/lib/live-nfl";
@@ -90,6 +90,9 @@ export default function Dashboard({
   const [path, setPath] = useState<{ step: number; of: number; title: string } | "done" | null>(null);
   const [studyId, setStudyId] = useState<StudyPathId>("analyst");
   const [leagueLoaded, setLeagueLoaded] = useState(false);
+
+  // Redraw when progress changes, including a pull from another device.
+  useEffect(() => onProgressChange(() => setProgress(loadProgress())), []);
 
   useEffect(() => {
     setProgress(loadProgress());
