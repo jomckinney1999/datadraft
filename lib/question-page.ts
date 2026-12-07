@@ -10,6 +10,7 @@ import { QUESTIONS, isDailyQuestion, leagueDay, questionOfTheDay, questionsIn, s
 import { SPORT_IDS, sportOfTables, type Sport } from "@/lib/sport";
 import { TOPICS, topicsOf } from "@/lib/topics";
 import { questionIsFree } from "@/lib/pass-gates";
+import { hintLadder } from "@/lib/hint-ladder";
 import QuestionArt from "@/components/question-art";
 
 /** The day before `day`, for the streak check. */
@@ -72,6 +73,9 @@ export function workspaceProps(question: Question) {
     // workspace, so the page doesn't ship every drawing in the bank (~40 kB
     // gzipped) to show one (2026-10-06).
     solveContext: solveContext(question),
+    // Three hints, from the approach to the shape of the answer, worked out
+    // here so the browser never gets the key to derive them from early.
+    hintSteps: hintLadder(question, topicsOf(question)),
     art: createElement(QuestionArt, { art: question.art, align: "left", className: "absolute inset-0 h-full w-full" }),
   };
 }

@@ -161,7 +161,8 @@ const RULES: (Topic & Rule)[] = [
     name: "Missing data & cleaning",
     blurb: "NULLs, blanks, duplicates and dirty values",
     tags: /^(NULL|COALESCE|Data quality|Dedup|Blank cells|Missing rows|duplicated|VALUE|TRIM|Integer division)$/,
-    sql: /\bIS\s+(NOT\s+)?NULL\b|COALESCE\(|IFNULL\(|NULLIF\(/i,
+    // IS NULL finds the gaps; IS NOT NULL is usually a guard before the real work.
+    sql: /\bIS\s+NULL\b|COALESCE\(|IFNULL\(|NULLIF\(/i,
     python: /isna\(|isnull\(|fillna\(|dropna\(|notna\(|duplicated\(|drop_duplicates\(/,
     r: /is\.na\(|na\.rm|coalesce\(|\bdistinct\(|replace_na\(/,
     excel: /ISBLANK\(|COUNTBLANK\(|\bVALUE\(|\bTRIM\(/i,
@@ -179,8 +180,8 @@ const RULES: (Topic & Rule)[] = [
     id: "streaks",
     name: "Streaks & gaps",
     blurb: "Runs in a row, and the holes between them",
-    tags: /^(Gaps and islands|Gap|Missing rows)$/,
-    words: /\bstreak|in a row\b|\bstraight\b/i,
+    tags: /^(Gaps and islands|Missing rows)$/,
+    words: /\bstreaks?\b|in a row\b|\bstraight\b/i,
   },
   {
     id: "statistics",
