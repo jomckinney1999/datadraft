@@ -270,8 +270,8 @@ export const PROJECTS: Project[] = [
     status: "live",
     pairsWith: "Advanced SQL",
     artifact: "The COPY, the keys, a tested fact table, and a budget that reads $0 while the cluster is off",
-    skills: ["COPY", "Distribution", "Sort key", "Workload", "dbt", "Testing"],
-    runs: "The cluster is off. A run on this page loads the two CSVs and says the result is not from Redshift. Spend stays at $0.",
+    skills: ["COPY", "Distribution", "Sort key", "Workload", "dbt", "Testing", "PySpark"],
+    runs: "Both clusters are off. A run on this page loads the two CSVs, or the play file for the reduction, and says so. Spend stays at $0.",
     steps: [
       {
         id: "files",
@@ -302,6 +302,15 @@ export const PROJECTS: Project[] = [
         title: "Run the checks you already know",
         body: "Width of the key, the grain against the row count, and one week beside the whole table. The SQL is the same statement Redshift will get. On this page it runs on the two CSVs, and the page says so.",
       },
+      {
+        id: "spark",
+        title: "Reduce the file the warehouse should not scan",
+        body: "The play-by-play is one row per play. Spark reads it once and keeps one row per passer per week, which is the grain a dashboard can open. The job in spark/nfl_capstone uses local mode. This page runs the same reduction on the file. No cluster is started, and the Spark budget stays at $0.",
+        cta: {
+          label: "Spark job on GitHub",
+          href: `https://github.com/${REPO}/tree/${BRANCH}/spark/nfl_capstone`,
+        },
+      },
     ],
     questions: REDSHIFT_CHECKS.map((check) => ({
       id: check.id,
@@ -312,7 +321,8 @@ export const PROJECTS: Project[] = [
       "The two table definitions, with the distribution and the sort written down",
       "The COPY for each file, with the bucket still a placeholder",
       "A fact table whose row count matches the file",
-      "A budget that shows the cap and $0 spent",
+      "A play file reduced to one row per passer per week",
+      "A budget that shows both caps and $0 spent",
     ],
   },
 
