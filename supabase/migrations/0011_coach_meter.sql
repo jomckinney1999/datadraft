@@ -3,17 +3,27 @@
 -- The gateway budget on the project is still the hard stop. This is the
 -- per-person stop: eight questions a day without a Season Pass once the
 -- paywall is on, forty with a Pass (and while the paywall is off).
--- The route writes these columns itself. If this migration is not applied,
--- that write fails alone and Coach falls back to the in-memory hourly cap.
 --
--- Additive and safe to re-run.
+-- Its own table, not columns on learner_progress. The signed-in browser holds
+-- a table-level UPDATE grant on learner_progress, and in Postgres revoking a
+-- column privilege does not override a table-level grant, so a count kept
+-- there could be reset from the browser. This table has RLS on, no policies
+-- and no grants for anon or authenticated: only the service role (the coach
+-- route) reads or writes it.
 --
--- The signed-in browser can update its own progress row, so these two
--- columns are taken out of that grant. The coach route writes them with
--- the service role, which is the only way the cap stays a cap.
+-- Additive and safe to re-run. If it is not applied, the route's meter read
+-- fails alone and Coach falls back to the in-memory caps.
 
-alter table public.learner_progress
-  add column if not exists coach_day text not null default '',
-  add column if not exists coach_asks integer not null default 0;
+create table if not exists public.coach_usage (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  day text not null default '',
+  asks integer not null default 0 check (asks >= 0),
+  updated_at timestamptz not null default now()
+);
 
-revoke update (coach_day, coach_asks) on public.learner_progress from anon, authenticated;
+alter table public.coach_usage enable row level security;
+revoke all on public.coach_usage from anon, authenticated;
+
+-- An earlier draft of this migration put the count on learner_progress.
+alter table public.learner_progress drop column if exists coach_day;
+alter table public.learner_progress drop column if exists coach_asks;

@@ -6,5 +6,6 @@ Real problems found and not yet fixed. Give each one where it lives, why it matt
 - **The verifier can't run R keys in Node** (long-standing). `node scripts/check-r-keys.mjs` runs them in local R by hand.
 - **Locally, the verifier reports pandas download failures** in a cloud session, where Pyodide can't fetch its packages. CI on GitHub runs it in full.
 - **The Season Pass paths that only run with `PAYWALL_LIVE` on have never been tested end to end:** the gates, checkout, the portal and the founding count. See `CLAUDE.md`.
-- **Production sign-in is unproven, and migrations 0010 and 0011 aren't applied in production.** 0011's column revoke doesn't override the table-level UPDATE grant. See `docs/BETA_READINESS_ROADMAP.md` A1–A3 (found 2026-12-07, Claude Code).
+- **Production sign-in is unproven** (beta roadmap A1). Migrations 0010 and 0011 were applied on 2026-12-07; 0011 was rewritten as a `coach_usage` table the browser can't write.
+- **Supabase's built-in mailer** sends only a few emails an hour. It's kept for the beta on the owner's call; custom SMTP is needed before a larger cohort.
 - **No feedback path, no error reporting, no published policies.** See the beta roadmap, A5–A7.

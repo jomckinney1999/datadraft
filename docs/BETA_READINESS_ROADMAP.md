@@ -125,8 +125,8 @@ Classifications:
 | ID | Sev | Issue | Evidence | Stage |
 |---|---|---|---|---|
 | A1 | P0 | Production sign-in has never been completed, and progress has never synced there | 1 user, `last_sign_in_at` null, 0 `learner_progress` rows (verified, read-only) | 6, 9 |
-| A2 | P1 | Migration 0010 (attempts on the account) isn't applied | `list_migrations` (verified) | 9 |
-| A3 | P1 | Migration 0011 isn't applied. As written it doesn't stop a user resetting their Coach count | Table-level UPDATE for `authenticated` (verified). Postgres semantics | 19, 22 |
+| A2 | P1 | ~~Migration 0010 (attempts on the account) isn't applied~~ **Applied to production 2026-12-07** (the owner's go-ahead; the `attempts` column was checked present) | `list_migrations` (verified) | 9 |
+| A3 | P1 | ~~Migration 0011 isn't applied, and as written it can't stop a user resetting their Coach count~~ **Rewritten and applied 2026-12-07:** the count lives in `public.coach_usage` (RLS on, no grants to anon or authenticated, checked with `has_table_privilege`). The coach route reads and writes it with the service role. **It takes effect in production when this branch is merged** | Table-level UPDATE for `authenticated` (verified). Postgres semantics | 19, 22 |
 | A4 | P1 | ~~Sign-in on `/account` sits 1,680 px down on a phone, after a second, unrelated email field~~ **Fixed 2026-12-07:** the sign-in card comes first while signed out (263 px on a phone, 240 on a laptop, verified) | Measured (verified) | 1, 6 |
 | A5 | P1 | No support contact, feedback form or bug report path | Code search, no route (verified) | 18 |
 | A6 | P1 | No frontend or backend error reporting, so real users' failures are invisible | Code search (verified) | 26 |
@@ -142,7 +142,7 @@ Classifications:
 - **P2:** Result tables are drawn by six components with slightly different spacing (earlier audit).
 - **P2:** No repeatable end-to-end test in the repo for sign-in, a solve and sync.
 - **P2:** It's unknown whether Vercel Web Analytics is enabled, and the free plan can't see custom events, so signup or first-solve conversion can't be measured.
-- **P2:** Supabase's built-in mailer sends only a few emails an hour, so custom SMTP is needed before inviting 100 people.
+- **P2, flagged for later (the owner's call, 2026-12-07):** the beta uses Supabase's built-in mailer for now. It sends only a few emails an hour, so set up custom SMTP before the cohort grows past a handful of sign-ins a day.
 - **P3:** Billing portal returns 500 instead of 503 when Supabase isn't configured.
 - **P3:** `authenticated` holds Supabase's default TRUNCATE and REFERENCES grants on public tables. PostgREST doesn't expose them, but the grants could be tightened.
 - **P3:** Supabase advisor: leaked-password protection is off. It doesn't apply to magic links, so it's harmless while passwords aren't used.

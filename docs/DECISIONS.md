@@ -2,6 +2,8 @@
 
 A short log of architectural and product decisions that both AIs must respect. `CLAUDE.md` holds the full reasoning for most of them. This file is the index, so a decision isn't silently overturned. Add new decisions at the top, with the date and who decided.
 
+- **2026-12-07, owner:** apply migrations 0010 and 0011 to production. Keep Supabase's built-in mailer for the beta, and revisit SMTP later.
+- **2026-12-07, Claude Code:** Coach's daily count lives in its own table, `coach_usage`, with no client grants. Never put a limit or an entitlement in a column the browser can update.
 - **2026-12-07, owner:** the 13-stage roadmap in `docs/ROADMAP.md` is the plan. Only the owner changes a status.
 - **2026-12-07, owner:** no Redshift, Spark or other recurring cloud or AI cost until the Season Pass is selling.
 - **2026-12-07, owner (`437b666`):** courses say what runs. `liveCode` and `runs` in `lib/courses.ts`, `LESSON_ONLY_UNITS` for views, temp tables, triggers and indexes, and the verifier enforces both.

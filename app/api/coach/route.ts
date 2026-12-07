@@ -109,8 +109,8 @@ function attemptLine(raw: CoachBody["attempts"]): string | null {
   return `Graded tries so far: ${tries}. Last result: ${lastKind}. Hint steps open on that try: ${hints}.`;
 }
 
-function missingCoachColumns(message: string): boolean {
-  return /coach_day|coach_asks/i.test(message) && /column|schema cache/i.test(message);
+function missingCoachTable(message: string): boolean {
+  return /coach_usage/i.test(message) && /relation|table|schema cache/i.test(message);
 }
 
 function serviceRoleConfigured(): boolean {
@@ -119,11 +119,11 @@ function serviceRoleConfigured(): boolean {
 
 /**
  * Signed-in daily allowance. "limited" is a real stop. null means there is
- * no account meter (signed out, no service role, or the columns are not
- * migrated yet) and the caller uses the unsigned daily cap instead.
- * The count is written with the service role, after the model answers,
- * because a learner can update their own progress row and those two
- * columns are revoked from that grant.
+ * no account meter (signed out, no service role, or migration 0011 is not
+ * applied yet) and the caller uses the unsigned daily cap instead.
+ * The count lives in public.coach_usage, which the browser can neither read
+ * nor write; it is written here with the service role, after the model
+ * answers.
  */
 async function accountAllowance(): Promise<{ stop: true } | { stop: false; spend: () => Promise<void> } | null> {
   if (!supabaseConfigured() || !serviceRoleConfigured()) return null;
@@ -137,12 +137,12 @@ async function accountAllowance(): Promise<{ stop: true } | { stop: false; spend
     const admin = createAdminClient();
     const day = leagueDay();
     const { data, error } = await admin
-      .from("learner_progress")
-      .select("coach_day, coach_asks")
+      .from("coach_usage")
+      .select("day, asks")
       .eq("user_id", user.id)
       .maybeSingle();
     if (error) {
-      if (!missingCoachColumns(error.message)) console.error("[coach] meter read failed", error.message);
+      if (!missingCoachTable(error.message)) console.error("[coach] meter read failed", error.message);
       return null;
     }
 
@@ -157,29 +157,20 @@ async function accountAllowance(): Promise<{ stop: true } | { stop: false; spend
       pass = passIsActive(sub?.status as string | null, sub?.current_period_end as string | null);
     }
     const limit = pass ? PASS_COACH_PER_DAY : FREE_ALLOWANCE.coachPerDay;
-    const row = data as { coach_day?: string; coach_asks?: number } | null;
-    const used = row?.coach_day === day ? Number(row.coach_asks) || 0 : 0;
+    const row = data as { day?: string; asks?: number } | null;
+    const used = row?.day === day ? Number(row.asks) || 0 : 0;
     if (used >= limit) return { stop: true };
 
     return {
       stop: false,
       spend: async () => {
-        if (!row) {
-          const { error: insertError } = await admin.from("learner_progress").insert({
-            user_id: user.id,
-            coach_day: day,
-            coach_asks: 1,
-          });
-          if (insertError && !/duplicate|unique/i.test(insertError.message) && !missingCoachColumns(insertError.message)) {
-            console.error("[coach] meter insert failed", insertError.message);
-          }
-          return;
-        }
         const { error: writeError } = await admin
-          .from("learner_progress")
-          .update({ coach_day: day, coach_asks: used + 1 })
-          .eq("user_id", user.id);
-        if (writeError && !missingCoachColumns(writeError.message)) {
+          .from("coach_usage")
+          .upsert(
+            { user_id: user.id, day, asks: used + 1, updated_at: new Date().toISOString() },
+            { onConflict: "user_id" },
+          );
+        if (writeError && !missingCoachTable(writeError.message)) {
           console.error("[coach] meter write failed", writeError.message);
         }
       },
