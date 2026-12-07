@@ -27,7 +27,7 @@
  * did is how people debug, and hiding it behind a grade would teach guessing.
  */
 
-import { pushIfSignedIn } from "@/lib/session-hint";
+import { pushAttemptsIfSignedIn, pushIfSignedIn } from "@/lib/session-hint";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -491,6 +491,7 @@ export default function QuestionWorkspace({
             ? `Accepted on attempt ${tally.tries}.${hint}`
             : `Attempt ${tally.tries}. Not accepted yet.${hint}`,
         );
+        pushAttemptsIfSignedIn();
       };
 
       if (isSql) {

@@ -38,3 +38,9 @@ export function pushIfSignedIn(): void {
   if (!hasSessionCookie()) return;
   void import("@/lib/progress-sync").then((m) => m.pushProgress()).catch(() => {});
 }
+
+/** Push the graded-attempt book after a Submit, if signed in. */
+export function pushAttemptsIfSignedIn(): void {
+  if (!hasSessionCookie()) return;
+  void import("@/lib/progress-sync").then((m) => m.syncAttempts()).catch(() => {});
+}

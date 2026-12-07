@@ -6,9 +6,11 @@
  * graded tries, whether the last one was accepted, how long it took, and
  * whether a hint was already open. Run (ungraded) is not an attempt.
  *
- * Per browser, like the solve log. The code itself is not stored — a solved
- * question already keeps the accepted answer in the workbench, and a miss
- * must not keep a copy of the expected result.
+ * The code itself is not stored — a solved question already keeps the
+ * accepted answer in the workbench, and a miss must not keep a copy of the
+ * expected result. Signed-in learners also keep this book on
+ * learner_progress.attempts (lib/progress-sync.ts). The browser copy is what
+ * the question page reads; the account copy is what another device merges in.
  */
 
 const KEY = "sqlsports.attempts.v1";
@@ -92,4 +94,60 @@ export function logAttempt(questionId: string, attempt: Omit<Attempt, "t"> & { t
 /** Tries on this device, and whether any of them was accepted. */
 export function attemptTally(rows: Attempt[]): { tries: number; accepted: boolean } {
   return { tries: rows.length, accepted: rows.some((r) => r.ok) };
+}
+
+function attemptKey(a: Attempt): string {
+  return `${a.t}:${a.kind}:${a.ok}:${a.hints}:${a.ms}`;
+}
+
+/** Keep a book inside the same caps as the browser log. */
+export function capAttemptBook(book: AttemptBook): AttemptBook {
+  const capped: AttemptBook = {};
+  for (const [id, rows] of Object.entries(book)) {
+    const seen = new Set<string>();
+    const unique = rows.filter((row) => {
+      const key = attemptKey(row);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    unique.sort((a, b) => a.t - b.t);
+    const kept = unique.slice(-MAX_PER_QUESTION);
+    if (kept.length) capped[id] = kept;
+  }
+  const ids = Object.keys(capped);
+  if (ids.length <= MAX_QUESTIONS) return capped;
+  const oldest = ids
+    .map((id) => ({ id, t: capped[id][capped[id].length - 1]?.t ?? 0 }))
+    .sort((a, b) => a.t - b.t);
+  for (const drop of oldest.slice(0, ids.length - MAX_QUESTIONS)) delete capped[drop.id];
+  return capped;
+}
+
+/** Union two books. The same graded try on two devices is one try. */
+export function mergeAttemptBooks(local: AttemptBook, remote: AttemptBook): AttemptBook {
+  const ids = new Set([...Object.keys(local), ...Object.keys(remote)]);
+  const merged: AttemptBook = {};
+  for (const id of ids) merged[id] = [...(local[id] ?? []), ...(remote[id] ?? [])];
+  return capAttemptBook(merged);
+}
+
+/** A jsonb value from the account, or anything else, as a book. */
+export function attemptsFromJson(value: unknown): AttemptBook {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out: AttemptBook = {};
+  for (const [id, rows] of Object.entries(value as Record<string, unknown>)) {
+    if (!Array.isArray(rows)) continue;
+    const kept = rows.filter(isAttempt);
+    if (kept.length) out[id] = kept;
+  }
+  return capAttemptBook(out);
+}
+
+export function saveAttemptBook(book: AttemptBook): void {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(capAttemptBook(book)));
+  } catch {
+    /* storage full or blocked */
+  }
 }
