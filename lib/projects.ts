@@ -15,6 +15,7 @@
  */
 
 import { REPO } from "@/lib/site";
+import { DRAFT_VALUE } from "@/lib/draft-value";
 
 export type ProjectStep = {
   id: string;
@@ -57,6 +58,8 @@ export type Project = {
   questions: ProjectQuestion[];
   /** What they walk away with. */
   deliverables: string[];
+  /** One line under the buttons: where this project actually runs. */
+  runs?: string;
 };
 
 const BRANCH = "main";
@@ -399,51 +402,44 @@ export const PROJECTS: Project[] = [
     id: "adp-vs-outcome",
     title: "ADP vs Outcome",
     blurb:
-      "Compare preseason fantasy ADP to end-of-season points: steals, busts, and hit rates by round — on a real draft board, not a toy table.",
-    pitch: "Prove whether your draft room beat the market.",
-    hours: "2–3h",
+      "Grade three queries on the real 2024 draft board: who scored, who beat his ADP, and who the first three rounds got wrong.",
+    pitch: "A steals-and-busts table you can put next to your league scorecard.",
+    hours: "30–45 min",
     level: "After SQL Fundamentals",
     accent: "gold",
-    status: "building",
+    status: "live",
     pairsWith: "SQL Fundamentals",
-    artifact: "A notebook: steals/busts table + round hit-rate chart",
-    skills: ["Joins", "Percentiles", "Sleeper ADP", "nflverse"],
+    artifact: "Three graded tables from the 2024 board, and a chart of one of them",
+    skills: ["Joins", "Window functions", "Sleeper ADP", "nflverse"],
+    runs: "Your SQL runs on this page, on the pinned 2024 draft board.",
     steps: [
       {
         id: "board",
-        title: "Freeze a draft board",
-        body: "Use a real preseason ADP (Sleeper PPR) and a finished season of points. Pick one season so the story doesn't smear across rule changes.",
+        title: "Load the 2024 board",
+        body: "Press the button in the panel. It fetches the same file the Draft Room uses: preseason ADP, and the points those players actually scored.",
       },
       {
-        id: "join",
-        title: "Join ADP to outcomes",
-        body: "Match players carefully (suffixes, team changes). One row per drafted name with adp_rank and season_points.",
+        id: "scoreboard",
+        title: "Score the season",
+        body: "Sum each player's points and keep the top five. Submit grades the rows, not the wording of the query.",
       },
       {
-        id: "labels",
-        title: "Define steal and bust",
-        body: "Write the rules down — e.g. finished 24+ spots above ADP = steal. No mystery thresholds.",
+        id: "steals",
+        title: "Name the steals",
+        body: "Rank the whole board by ADP and by points. The biggest gap, points finishing ahead of ADP, is a steal.",
       },
       {
-        id: "ship",
-        title: "Round hit rates + the hall of shame/fame",
-        body: "Hit rate by draft round, top steals, top busts. Chart it. README with the season and the definitions.",
+        id: "busts",
+        title: "Name the first-three-rounds busts",
+        body: "Same ranks. Keep ADP 36 or earlier, and take the five who fell the furthest. Then chart one of the tables.",
       },
     ],
-    questions: [
-      {
-        id: "q1",
-        prompt: "Which round had the highest hit rate under your definition?",
-      },
-      {
-        id: "q2",
-        prompt: "Who was the biggest steal — and was it skill or injury luck on the board around them?",
-      },
-    ],
+    questions: DRAFT_VALUE.map((q) => ({ id: q.id, prompt: q.prompt, tip: q.hint })),
     deliverables: [
-      "ADP-to-points join with clear player matching",
-      "Steal/bust table and round hit rates",
-      "Chart + short README",
+      "The 2024 scoring leaders, graded",
+      "The five biggest steals, graded",
+      "The five biggest falls inside ADP 36, graded",
+      "A chart of one of those tables",
     ],
   },
 

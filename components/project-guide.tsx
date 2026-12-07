@@ -10,6 +10,7 @@ import Link from "next/link";
 import AppNav from "@/components/app-nav";
 import ProjectArt from "@/components/project-art";
 import LeagueLab from "@/components/league-lab";
+import DraftValueLab from "@/components/draft-value-lab";
 import type { Project } from "@/lib/projects";
 import { projectSkills, skillName } from "@/lib/skills";
 import { REPO_URL } from "@/lib/site";
@@ -120,13 +121,16 @@ export default function ProjectGuide({ project }: { project: Project }) {
             )}
           </div>
           <p className="mt-2 font-mono text-[10px] text-ink-muted">
-            {project.colabUrl
-              ? "Runs in the browser. Free Google account. No install. If Colab can't open it, download it and use File → Upload notebook."
-              : "Runs locally on DuckDB. No cloud warehouse, no card."}
+            {project.runs
+              ? project.runs
+              : project.colabUrl
+                ? "Runs in the browser. Free Google account. No install. If Colab can't open it, download it and use File → Upload notebook."
+                : "Runs locally on DuckDB. No cloud warehouse, no card."}
           </p>
         </section>
 
         {project.id === "my-league-scorecard" && <LeagueLab />}
+        {project.id === "adp-vs-outcome" && <DraftValueLab />}
 
         <section className="mt-10">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -202,8 +206,11 @@ export default function ProjectGuide({ project }: { project: Project }) {
             Questions you&apos;ll answer
           </h2>
           <p className="mt-2 text-sm text-ink-soft">
-            Same prompts live in the notebook. Write SQL. Check a hint if
-            you&apos;re stuck.
+            {project.runs
+              ? "These are graded in the panel above. A miss tells you the shape of your result, not the values."
+              : project.colabUrl
+                ? "Same prompts live in the notebook. Write SQL. Check a hint if you're stuck."
+                : "Write these down before you ship the repo."}
           </p>
           <ul className="mt-4 space-y-2">
             {project.questions.map((q, i) => (

@@ -59,7 +59,9 @@ export default function ChartIt({
   const shape = grid.columns.join("|");
   const presetKey = JSON.stringify(preset ?? {});
   const [open, setOpen] = useState(false);
-  const [spec, setSpec] = useState<ChartSpec | null>(null);
+  const [spec, setSpec] = useState<ChartSpec | null>(() =>
+    suggestSpec(grid, { title, subtitle, credit }),
+  );
   const [note, setNote] = useState<string | null>(null);
   const [logoReady, setLogoReady] = useState(false);
   const [crestsIn, setCrestsIn] = useState(0);
