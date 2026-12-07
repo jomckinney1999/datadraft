@@ -7,11 +7,14 @@
  */
 
 import { useState } from "react";
+import ChartIt from "@/components/chart-it";
 import CodeEditor from "@/components/code-editor";
 import {
   CAPSTONE_FACT_CHECK,
   CAPSTONE_FACT_SQL,
   CAPSTONE_LINEAGE,
+  CAPSTONE_MODEL_CHART,
+  CAPSTONE_MODEL_SCORE,
   REDSHIFT_CHECKS,
   REDSHIFT_DDL,
   REDSHIFT_FILES,
@@ -21,6 +24,7 @@ import {
   sparkLabStatus,
   type RedshiftCheck,
 } from "@/lib/redshift-capstone";
+import { NFLVERSE_CREDIT } from "@/lib/chart";
 import { execGrid } from "@/lib/sql-grade";
 import type { Database, QueryExecResult } from "sql.js";
 
@@ -37,6 +41,10 @@ export default function RedshiftLab() {
   const [error, setError] = useState<string | null>(null);
   const [ran, setRan] = useState<"fact" | "files" | "spark" | null>(null);
   const [sparkLoading, setSparkLoading] = useState(false);
+  const [modelChart, setModelChart] = useState<QueryExecResult | null>(null);
+  const [modelMae, setModelMae] = useState<string | null>(null);
+  const [modelScored, setModelScored] = useState<string | null>(null);
+  const [modelError, setModelError] = useState<string | null>(null);
 
   async function ensureDb(): Promise<Database> {
     if (db) return db;
@@ -111,6 +119,24 @@ export default function RedshiftLab() {
       setError(err instanceof Error ? err.message : "The play file didn't reduce.");
     } finally {
       setSparkLoading(false);
+    }
+  }
+
+  async function runModel() {
+    setModelError(null);
+    setModelChart(null);
+    setModelMae(null);
+    setModelScored(null);
+    try {
+      const database = await ensureDb();
+      const score = execGrid(database, CAPSTONE_MODEL_SCORE);
+      const chart = execGrid(database, CAPSTONE_MODEL_CHART);
+      const row = score.values[0];
+      setModelMae(row ? String(row[0]) : null);
+      setModelScored(row ? String(row[1]) : null);
+      setModelChart(chart.values.length ? chart : null);
+    } catch (err) {
+      setModelError(err instanceof Error ? err.message : "The model didn't run.");
     }
   }
 
@@ -246,6 +272,41 @@ export default function RedshiftLab() {
           {sparkLoading ? "Reading the play file…" : "Reduce the play file"}
         </button>
         {ran === "spark" && resultTable()}
+      </div>
+
+      <div className="mt-6">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted">The guess</p>
+        <p className="mt-2 text-sm text-ink-soft">
+          Predict a week with the player&apos;s own previous three. The current week stays out of the average. The
+          chart is the 2024 roster, week by week: the guess, and what happened.
+        </p>
+        <button
+          type="button"
+          onClick={runModel}
+          disabled={loading || sparkLoading}
+          className="btn-turf mt-3 text-sm disabled:opacity-60"
+        >
+          {loading ? "Loading the files…" : "Run the model"}
+        </button>
+        {modelMae && modelScored && (
+          <p className="mt-3 text-sm text-ink">
+            Off by <span className="font-mono font-bold text-gold">{modelMae}</span> points a week, across{" "}
+            {modelScored} player-weeks. That is the whole model.
+          </p>
+        )}
+        {modelChart && (
+          <div className="mt-3">
+            <ChartIt
+              grid={modelChart}
+              title="Last three weeks, against what happened"
+              subtitle="2024 roster average by week"
+              credit={NFLVERSE_CREDIT}
+              shareUrl="/projects/nfl-redshift"
+              shareText="Last three weeks against what happened, on DataDraft."
+            />
+          </div>
+        )}
+        {modelError && <p className="mt-2 text-sm text-gold">{modelError}</p>}
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">

@@ -1953,6 +1953,26 @@ let courseMapChecked = 0;
     problems.push(`spark reduction counted plays ${playCount}, passes ${passCount}, passer-weeks ${weekCount}`);
   }
 
+  if (!capstone.CAPSTONE_MODEL_SCORE.includes("1 PRECEDING")) {
+    problems.push("the capstone model can see the week it is scoring");
+  }
+  let modelScore;
+  let modelChart;
+  try {
+    modelScore = fileDb.exec(capstone.CAPSTONE_MODEL_SCORE)[0];
+    modelChart = fileDb.exec(capstone.CAPSTONE_MODEL_CHART)[0];
+  } catch (e) {
+    problems.push(`capstone model FAILED: ${e.message}`);
+  }
+  const mae = modelScore?.values?.[0]?.[0];
+  const scored = modelScore?.values?.[0]?.[1];
+  if (!(mae > 0) || !(scored > 0)) problems.push(`capstone model score is mae ${mae} on ${scored} rows`);
+  const series = new Set((modelChart?.values ?? []).map((row) => row[1]));
+  if (!series.has("actual") || !series.has("predicted")) {
+    problems.push("capstone model chart is missing the actual or predicted line");
+  }
+  if ((modelChart?.values ?? []).length < 4) problems.push("capstone model chart has fewer than two weeks on each line");
+
   // The lesson player's navigation reads the index too: each course's unit
   // order, the next lesson in every course and the course that owns a unit.
   const nav = await loadProjectTs(path.join(root, "lib/lesson-nav.ts"), root);

@@ -238,6 +238,42 @@ FROM (
 ${CAPSTONE_FACT_SQL}
 )`;
 
+/**
+ * Each player-week, and the average of the three weeks before it.
+ * The current week is not in the average.
+ */
+const CAPSTONE_PRIOR = `SELECT player, season, week, fantasy_pts,
+       AVG(fantasy_pts) OVER (
+         PARTITION BY player
+         ORDER BY season, week
+         ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING
+       ) AS prior_avg
+FROM week_results`;
+
+/** How far the last-three average sat from the week that actually happened. */
+export const CAPSTONE_MODEL_SCORE = `SELECT ROUND(AVG(ABS(fantasy_pts - prior_avg)), 1) AS mae,
+       COUNT(*) AS scored
+FROM (
+${CAPSTONE_PRIOR}
+)
+WHERE season = 2024 AND prior_avg IS NOT NULL`;
+
+/** One line for the guess, one line for what happened. Week is the x-axis. */
+export const CAPSTONE_MODEL_CHART = `SELECT week, 'actual' AS series, ROUND(AVG(fantasy_pts), 1) AS points
+FROM (
+${CAPSTONE_PRIOR}
+)
+WHERE season = 2024 AND prior_avg IS NOT NULL
+GROUP BY week
+UNION ALL
+SELECT week, 'predicted' AS series, ROUND(AVG(prior_avg), 1) AS points
+FROM (
+${CAPSTONE_PRIOR}
+)
+WHERE season = 2024 AND prior_avg IS NOT NULL
+GROUP BY week
+ORDER BY series, week`;
+
 /** Hard stop for a Spark month, in dollars. The job does not cross it. */
 export const SPARK_MONTHLY_CAP_USD = 25;
 
