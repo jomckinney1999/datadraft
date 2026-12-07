@@ -1866,6 +1866,25 @@ let courseMapChecked = 0;
     if (!noteIds.has(id)) problems.push(`warehouse notes are missing ${id}`);
   }
 
+  const capstone = await loadProjectTs(path.join(root, "lib/redshift-capstone.ts"), root);
+  const lab = capstone.redshiftLabStatus();
+  if (lab.on || lab.spentUsd !== 0) problems.push("the Redshift lab is spending money; the cluster stays off until the Pass is for sale");
+  if (!(lab.capUsd > 0)) problems.push("the Redshift lab has no monthly cap");
+  if (!capstone.REDSHIFT_DDL.includes("DISTKEY") || !capstone.REDSHIFT_DDL.includes("SORTKEY") || !capstone.REDSHIFT_DDL.includes("COPY")) {
+    problems.push("the Redshift definition is missing DISTKEY, SORTKEY, or COPY");
+  }
+  if (/arn:aws:iam::\d{12}/.test(capstone.REDSHIFT_DDL)) problems.push("the COPY names a real AWS account");
+  for (const check of capstone.REDSHIFT_CHECKS) {
+    let res;
+    try {
+      res = run(check.sql);
+    } catch (e) {
+      problems.push(`redshift check ${check.id} FAILED: ${e.message}`);
+      continue;
+    }
+    if (!res || res.values.length === 0) problems.push(`redshift check ${check.id} returned no rows`);
+  }
+
   // The lesson player's navigation reads the index too: each course's unit
   // order, the next lesson in every course and the course that owns a unit.
   const nav = await loadProjectTs(path.join(root, "lib/lesson-nav.ts"), root);
