@@ -86,6 +86,7 @@ import PassOffer from "@/components/pass-offer";
 import PassTag from "@/components/pass-tag";
 import { usePass } from "@/lib/use-pass";
 import { diagnoseSql, type Finding } from "@/lib/query-doctor";
+import type { HintStep } from "@/lib/hint-ladder";
 
 /** The day the after-daily Season Pass offer was last dismissed. */
 const AFTER_DAILY_KEY = "sqlsports.pass.afterDaily";
@@ -218,7 +219,10 @@ export default function QuestionWorkspace({
   free = true,
   art,
   solveContext = null,
+  hintSteps = null,
 }: {
+  /** The hint ladder (lib/hint-ladder.ts): approach, method, shape. */
+  hintSteps?: HintStep[] | null;
   /** The bank by difficulty and this question's topic, for the Accepted panel. */
   solveContext?: {
     bank: Record<"easy" | "medium" | "hard", string[]>;
@@ -279,7 +283,9 @@ export default function QuestionWorkspace({
   const [diag, setDiag] = useState<string | null>(null);
   /** SQL only: Query Doctor's findings on the last wrong or broken query. */
   const [findings, setFindings] = useState<Finding[] | null>(null);
-  const [hintOpen, setHintOpen] = useState(false);
+  // How many rungs of the hint ladder are showing (0 = none).
+  const [hintsShown, setHintsShown] = useState(0);
+  const ladder: HintStep[] = hintSteps?.length ? hintSteps : question.hint ? [{ label: "Hint", text: question.hint }] : [];
   const [solutionOpen, setSolutionOpen] = useState(false);
   const [alreadySolved, setAlreadySolved] = useState(false);
   const [reward, setReward] = useState<{ xp: number; tickets: number } | null>(
@@ -748,17 +754,31 @@ export default function QuestionWorkspace({
             )}
 
             <div className="mt-3 space-y-2">
-              <button
-                type="button"
-                onClick={() => setHintOpen((v) => !v)}
-                className="w-full rounded-xl border border-panel-border px-4 py-2.5 text-left font-mono text-[11px] font-bold uppercase tracking-wider text-ink-soft transition-colors hover:border-ice/40 hover:text-ice"
-              >
-                {hintOpen ? "Hide hint" : "Need a hint?"}
-              </button>
-              {hintOpen && (
-                <p className="rounded-xl border border-ice/30 bg-ice/5 px-4 py-3 text-sm leading-relaxed text-ink-soft">
-                  {question.hint}
-                </p>
+              {ladder.slice(0, hintsShown).map((step, i) => (
+                <div key={i} className="rounded-xl border border-ice/30 bg-ice/5 px-4 py-3 text-sm leading-relaxed text-ink-soft">
+                  <p className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ice">
+                    Hint {i + 1} of {ladder.length} · {step.label}
+                  </p>
+                  <p>{step.text}</p>
+                  {step.code && (
+                    <pre className="mt-2 overflow-x-auto whitespace-pre rounded-lg bg-night/60 px-3 py-2 font-mono text-[12px] leading-relaxed text-ink-soft">
+                      {step.code}
+                    </pre>
+                  )}
+                </div>
+              ))}
+              {ladder.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setHintsShown((n) => (n >= ladder.length ? 0 : n + 1))}
+                  className="w-full rounded-xl border border-panel-border px-4 py-2.5 text-left font-mono text-[11px] font-bold uppercase tracking-wider text-ink-soft transition-colors hover:border-ice/40 hover:text-ice"
+                >
+                  {hintsShown === 0
+                    ? "Need a hint?"
+                    : hintsShown < ladder.length
+                      ? `Another hint (${hintsShown + 1} of ${ladder.length})`
+                      : "Hide hints"}
+                </button>
               )}
               <button
                 type="button"

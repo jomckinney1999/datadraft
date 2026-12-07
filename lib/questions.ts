@@ -739,7 +739,7 @@ ORDER BY avg_pts DESC;`,
     orderMatters: true,
     hint: "AVG over the group, ROUND on the outside of it.",
     explain:
-      "An average across a whole position hides the shape of it. Quarterbacks win here because every one of them plays every snap, not because the position is deeper.",
+      "Read who's in the table before you read the answer. These are twenty hand-picked stars, so this compares the best quarterbacks with the best tight ends, not the positions. An average is only as fair as the rows behind it.",
     art: "tight-end",
   },
 
@@ -976,7 +976,7 @@ ORDER BY w.week;`,
     tags: ["CASE", "HAVING", "AVG"],
     prompt:
       "Draft boards are built on last year. Find the players whose 2024 points per game beat their 2023 — counting only players who actually played in both seasons.",
-    returns: "player, ppg_2023, ppg_2024 each rounded to one decimal — biggest jump first.",
+    returns: "player, ppg_2023, ppg_2024 each rounded to one decimal — biggest jump first. Compare the real averages, not the rounded ones.",
     tables: ["week_results"],
     expected: `SELECT player,
        ROUND(AVG(CASE WHEN season = 2023 THEN fantasy_pts END), 1) AS ppg_2023,
@@ -984,12 +984,12 @@ ORDER BY w.week;`,
 FROM week_results
 WHERE season IN (2023, 2024)
 GROUP BY player
-HAVING ppg_2024 > ppg_2023
-ORDER BY ppg_2024 - ppg_2023 DESC;`,
+HAVING AVG(CASE WHEN season = 2024 THEN fantasy_pts END) > AVG(CASE WHEN season = 2023 THEN fantasy_pts END)
+ORDER BY AVG(CASE WHEN season = 2024 THEN fantasy_pts END) - AVG(CASE WHEN season = 2023 THEN fantasy_pts END) DESC;`,
     orderMatters: true,
     hint: "One row per player with a column per season. AVG ignores NULLs, so a CASE with no ELSE gives you each season's average cleanly.",
     explain:
-      "AVG skipping NULLs is the whole trick. CASE WHEN season = 2023 leaves every 2024 row NULL, so the average is over 2023 alone without a second pass through the table.",
+      "AVG skipping NULLs is the whole trick: CASE WHEN season = 2023 leaves every 2024 row NULL, so one pass gives both seasons. And compare before you round. Jalen Hurts went from 20.99 to 21.00, which both round to 21.0, so a HAVING on the rounded columns quietly drops a player who did improve.",
     art: "stairs",
   },
   {
@@ -1296,7 +1296,7 @@ ORDER BY streak_weeks DESC, player;`,
     players: ["Christian McCaffrey", "Lamar Jackson"],
     title: "Per Game, Not Per Season",
     ask: "Work out points per game (points ÷ games) for every player in df and print the top five names.",
-    difficulty: "medium",
+    difficulty: "easy",
     lang: "python",
     tags: ["New column", "round", "sort_values"],
     prompt:
@@ -1316,7 +1316,7 @@ ORDER BY streak_weeks DESC, player;`,
     id: "py-filter-threshold",
     title: "The Three Hundred Club",
     ask: "Print the names of every player in df with 300 or more points.",
-    difficulty: "medium",
+    difficulty: "easy",
     lang: "python",
     tags: ["Boolean mask", "Filtering"],
     prompt:
@@ -1336,7 +1336,7 @@ ORDER BY streak_weeks DESC, player;`,
     id: "py-group-mean",
     title: "Which Position Scores",
     ask: "Print the average total points per position in df, rounded to one decimal.",
-    difficulty: "medium",
+    difficulty: "easy",
     lang: "python",
     tags: ["groupby", "mean", "round"],
     prompt:
@@ -1354,13 +1354,13 @@ ORDER BY streak_weeks DESC, player;`,
   },
   {
     id: "py-two-stats",
-    title: "Floor and Ceiling",
+    title: "The Scouting Sheet",
     ask: "For each position in df, print the player count, average points and best single game in one table.",
     difficulty: "hard",
     lang: "python",
     tags: ["agg", "Multiple aggregates"],
     prompt:
-      "For each position, print the number of players, their average total points and their best single game — all in one pass.",
+      "Your draft-day scouting sheet needs one line per position: how many players, their average season total, and the best single game anyone at that position had. Build it in one groupby.",
     returns:
       "Print the resulting DataFrame with columns in this order: players, avg_points, top_game, indexed by position and rounded to one decimal.",
     tables: [],
@@ -1372,14 +1372,14 @@ ORDER BY streak_weeks DESC, player;`,
     hint: "agg() takes keyword arguments: new_name=(column, function). That names the output columns for you.",
     explain:
       "Named aggregation is how you get three summaries out of one pass instead of three merges. The names are yours, so the result is readable without a legend.",
-    art: "floor-ceiling",
+    art: "clipboard",
   },
   {
     id: "py-availability",
     players: ["Christian McCaffrey", "Puka Nacua", "A.J. Brown"],
     title: "The Availability Tax",
     ask: "For players in df with fewer than 16 games, print their games and points per game.",
-    difficulty: "hard",
+    difficulty: "medium",
     lang: "python",
     tags: ["Filtering", "Sorting", "Derived column"],
     prompt:
@@ -1575,14 +1575,14 @@ ORDER BY streak_weeks DESC, player;`,
     tags: ["pd.cut", "value_counts", "Binning"],
     prompt:
       "Sort every game in weekly into three buckets: a bust is under 10 points, solid is 10 up to 20, and a boom is 20 or more. Count each bucket.",
-    returns: "A dict of label to count, most common first, e.g. {'solid': 0, ...}.",
+    returns: "A dict of label to count, most common first, like {'bust': n, 'solid': n, 'boom': n} in whatever order the counts put them.",
     tables: [],
     setup: PY_WEEKLY_SETUP,
     starter: "# pd.cut into bust / solid / boom, then count\n",
-    expected: 'labels = pd.cut(weekly["points"], bins=[0, 10, 20, float("inf")], right=False, labels=["bust", "solid", "boom"])\nprint(labels.value_counts().to_dict())',
+    expected: 'labels = pd.cut(weekly["points"], bins=[float("-inf"), 10, 20, float("inf")], right=False, labels=["bust", "solid", "boom"])\nprint(labels.value_counts().to_dict())',
     hint: "pd.cut takes the edges in bins=. right=False makes each bucket include its left edge, so exactly 20 counts as a boom.",
     explain:
-      "pd.cut is CASE WHEN for numbers. The right=False detail matters: by default the edges belong to the bucket below, and a 20-point game would quietly land in 'solid'.",
+      "pd.cut is CASE WHEN for numbers. The right=False detail matters: by default the edges belong to the bucket below, and a 20-point game would quietly land in 'solid'. Start the first bin at -inf, not 0: fantasy points can go negative, and a value outside every bin becomes NaN and drops out of the count without a word.",
     art: "buckets",
   },
   {
@@ -2022,13 +2022,13 @@ ORDER BY streak_weeks DESC, player;`,
   },
   {
     id: "xl-per-game-average",
-    title: "Average Per Game",
-    ask: "Write a formula that returns the average points (column E) of the quarterbacks only, rounded to one decimal.",
+    title: "Quarterback Average",
+    ask: "Write a formula that returns the average season points (column E) of the quarterbacks only, rounded to one decimal.",
     difficulty: "medium",
     lang: "excel",
     tags: ["AVERAGEIFS", "ROUND"],
     prompt:
-      "Games are in column D and points in column E. Find the average points per season for quarterbacks only (position in column C), rounded to one decimal.",
+      "Before you pay up for a quarterback, know what an average one scores. Positions are in column C and season points in column E. Average the quarterbacks only, rounded to one decimal.",
     returns: "A single number to one decimal place.",
     tables: [],
     sheet: "Roster",
@@ -2542,29 +2542,29 @@ ORDER BY week1_pts DESC, r.player;`,
   },
   {
     id: "have-you-seen-this-running-back",
-    players: ["Christian McCaffrey"],
-    title: "Have You Seen This Running Back?",
-    ask: "List every 2024 week where Christian McCaffrey has no row.",
+    players: ["Christian McCaffrey", "George Kittle"],
+    title: "Have You Seen These 49ers?",
+    ask: "List the 2024 weeks in which neither Christian McCaffrey nor George Kittle has a row.",
     difficulty: "hard",
     lang: "sql",
     added: "2026-10-03",
-    tags: ["CTE", "LEFT JOIN", "NULL", "Anti-join"],
+    tags: ["CTE", "EXCEPT", "Set logic", "Anti-join"],
     prompt:
-      "Christian McCaffrey's 2024 had more empty weeks than full ones. List every week of the 2024 season where he has no row in the table. The table has no row for a game a player missed, so you'll need a list of the weeks to compare against.",
-    returns: "week — in order, one row per week he has no game.",
+      "A 49ers fan started both McCaffrey and Kittle every week of 2024 and wants to know when they got nothing from either. A missed game has no row in week_results, so start from the list of 2024 weeks and take away every week either of them played.",
+    returns: "week — in order, one row per week neither of them has a game.",
     tables: ["week_results"],
-    expected: `SELECT wk.week
-FROM (SELECT DISTINCT week FROM week_results WHERE season = 2024) wk
-LEFT JOIN week_results w
-  ON w.week = wk.week
- AND w.season = 2024
- AND w.player = 'Christian McCaffrey'
-WHERE w.player IS NULL
-ORDER BY wk.week;`,
+    expected: `WITH weeks AS (
+  SELECT DISTINCT week FROM week_results WHERE season = 2024
+)
+SELECT week FROM weeks
+EXCEPT
+SELECT week FROM week_results
+WHERE season = 2024 AND player IN ('Christian McCaffrey', 'George Kittle')
+ORDER BY week;`,
     orderMatters: true,
-    hint: "Build the list of 2024 weeks (SELECT DISTINCT week …), LEFT JOIN his rows onto it, and keep the weeks where nothing matched: IS NULL.",
+    hint: "Build the list of 2024 weeks with SELECT DISTINCT. Then EXCEPT the weeks where either player has a row: what's left is the weeks with neither.",
     explain:
-      "You can't find missing rows by looking at rows that exist. Make the full list of what should be there, LEFT JOIN what is there, and the NULLs are the gaps. It's the same move as finding customers with no orders.",
+      "You can't find missing rows by looking at rows that exist, so build what should be there and subtract what is. EXCEPT does the subtraction in one word (NOT EXISTS or a LEFT JOIN … IS NULL do the same). Two weeks come back, and they mean different things: week 9 is the 49ers' bye, so nobody on the team played, while week 3 is just a week both of them happened to be hurt. Same row in the answer, different story.",
     art: "milk-carton",
   },
   {
@@ -3706,6 +3706,7 @@ LIMIT 5;`,
   JOIN games g ON g.season = w.season AND g.week = w.week
               AND w.team IN (g.home_team, g.away_team)
   WHERE w.season = 2025
+    AND g.home_score <> g.away_score
 )
 SELECT player,
        ROUND(AVG(CASE WHEN result = 'win' THEN fantasy_pts END), 1) AS win_ppg,
@@ -3718,7 +3719,7 @@ ORDER BY loss_ppg - win_ppg DESC, player;`,
     orderMatters: true,
     hint: "Join each stat line to its game on season, week and team. His team won if it was home and home_score > away_score, or away and away_score > home_score, so a CASE can label every row 'win' or 'loss'. Average with a CASE inside AVG, and compare the two averages in HAVING.",
     explain:
-      "A condition on an aggregate belongs in HAVING, because WHERE runs before the groups exist. This one carries three: enough wins, enough losses, and the comparison itself. Sam LaPorta tops it by a distance: his best days came when his team was losing.",
+      "A condition on an aggregate belongs in HAVING, because WHERE runs before the groups exist. This one carries three: enough wins, enough losses, and the comparison itself. Sam LaPorta tops it by a distance: his best days came when his team was losing. The tie filter is there because a CASE with ELSE 'loss' would file a tie as a loss; none of these players had one in 2025, but a key shouldn't depend on that.",
     art: "trash-can",
   },
   {
@@ -4360,7 +4361,7 @@ LIMIT 5;`,
     added: "2026-10-06",
     tags: ["Dates", "strftime", "GROUP BY"],
     prompt:
-      "Gridiron Goods, an online NFL fan store, wants to know when to hire extra help in the warehouse. Using every order it took in 2025, find the three busiest months by number of orders.",
+      "The warehouse at Gridiron Goods, the online NFL fan store, needs extra hands in its busy months, and the manager wants to book them early. Using every order the store took in 2025, find the three busiest months by number of orders.",
     returns: "month (two digits, like 09), orders — most orders first, then month. Three rows.",
     tables: ["orders"],
     expected: `SELECT strftime('%m', order_date) AS month, COUNT(*) AS orders
@@ -4383,7 +4384,7 @@ LIMIT 3;`,
     added: "2026-10-06",
     tags: ["JOIN", "GROUP BY", "SUM", "ROUND"],
     prompt:
-      "Gridiron Goods, an online NFL fan store, sells jerseys, hoodies, caps and more. Finance wants 2025 revenue by product category. Revenue is quantity times the price charged on the order line, for orders that were delivered or shipped.",
+      "Next year's stock order at Gridiron Goods, an online NFL fan store, starts with what sold: jerseys, hoodies, caps or the rest. Finance wants 2025 revenue by product category. Revenue is quantity times the price charged on the order line, for orders that were delivered or shipped.",
     returns: "category, revenue (rounded to 2 decimals) — most revenue first, then category A–Z.",
     tables: ["order_items", "orders", "products"],
     expected: `SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue
@@ -4430,7 +4431,7 @@ WHERE o.order_id IS NULL;`,
     added: "2026-10-06",
     tags: ["CTE", "GROUP BY", "AVG", "JOIN"],
     prompt:
-      "Gridiron Goods, an online NFL fan store, sells through its app and its website, and the app team thinks app shoppers spend more per order. For delivered and shipped orders, work out each order's total, then the average order value on each channel.",
+      "The app team at Gridiron Goods thinks its shoppers spend more per order than the ones on the website. The NFL fan store sells through both, so check it: for delivered and shipped orders, work out each order's total, then the average order value on each channel.",
     returns: "channel, orders, avg_order_value (rounded to 2 decimals) — channel A–Z.",
     tables: ["orders", "order_items"],
     expected: `WITH totals AS (
@@ -4539,7 +4540,7 @@ WHERE o.status IN ('delivered', 'shipped') AND p.category = 'jersey';`,
     added: "2026-10-06",
     tags: ["COALESCE", "NULL", "GROUP BY"],
     prompt:
-      "Gridiron Goods, an online NFL fan store, hands out discount codes to fans. Which ones earned their keep? For delivered and shipped orders, show each code's orders and revenue, with orders that used no code grouped as 'none'.",
+      "Discount codes cost money, and the marketing lead at Gridiron Goods, an online NFL fan store, wants to know which ones earned their keep. For delivered and shipped orders, show each code's orders and revenue, with orders that used no code grouped as 'none'.",
     returns: "code, orders, revenue (rounded to 2 decimals) — most revenue first, then code A–Z.",
     tables: ["orders", "order_items"],
     expected: `SELECT COALESCE(o.discount_code, 'none') AS code,
@@ -4565,7 +4566,7 @@ ORDER BY revenue DESC, code;`,
     added: "2026-10-06",
     tags: ["CTE", "ROW_NUMBER", "PARTITION BY", "JOIN"],
     prompt:
-      "Gridiron Goods, an online NFL fan store, wants to send a thank-you to its biggest fan in each of the four biggest states: CA, TX, FL and NY. Find each state's biggest spender on delivered and shipped orders.",
+      "A handwritten thank-you is going to the biggest fan in each of Gridiron Goods' four biggest states: CA, TX, FL and NY. Using the NFL fan store's delivered and shipped orders, find each state's biggest spender.",
     returns: "state, name, spent (rounded to 2 decimals) — state A–Z. If two customers tie, the lower customer_id wins.",
     tables: ["customers", "orders", "order_items"],
     expected: `WITH spend AS (
@@ -4629,7 +4630,7 @@ WHERE a.n = 1;`,
     added: "2026-10-06",
     tags: ["NULL", "COUNT", "SUM"],
     prompt:
-      "Gridiron Goods, an online NFL fan store, wants to email fans offers on their favourite team's gear. Before you segment customers by state or favourite team, check how complete those fields are. Count the customers, and how many are missing a state and a favourite team.",
+      "Before Gridiron Goods emails fans offers on their favourite team's gear, check how much of the customer table you can actually segment on. Count the online NFL fan store's customers, and how many are missing a state and how many a favourite team.",
     returns: "customers, missing_state, missing_team — one row.",
     tables: ["customers"],
     expected: `SELECT COUNT(*) AS customers,
@@ -4651,7 +4652,7 @@ FROM customers;`,
     added: "2026-10-06",
     tags: ["SUM", "Conditional aggregation", "WHERE"],
     prompt:
-      "Gridiron Goods, an online NFL fan store, ships free on orders over $75, so a jersey always ships free and a cap on its own never does. How many orders that weren't cancelled shipped free, and what share is that?",
+      "Orders over $75 ship free at Gridiron Goods, the online NFL fan store, so a jersey always ships free and a cap on its own never does. How many orders that weren't cancelled shipped free, and what share of them is that?",
     returns: "orders, free_shipping, free_pct (rounded to 1 decimal) — one row.",
     tables: ["orders"],
     expected: `SELECT COUNT(*) AS orders,
@@ -5327,7 +5328,7 @@ LIMIT 3;`,
     added: "2026-10-06",
     tags: ["CTE", "Subquery", "Dates", "AVG"],
     prompt:
-      "Benchwarmer, a fantasy football app, is pitching investors, and they want to know if it's a daily habit or something managers open once a week. That's stickiness: average DAU divided by MAU, the share of the month's users who show up on a typical day. Work it out for November 2025: the average DAU across November's days, the month's distinct active users, and the ratio.",
+      "Investors want to know whether Benchwarmer is a daily habit or something managers open once a week. The number that answers it for the fantasy football app is stickiness: average DAU divided by MAU, the share of the month's users who show up on a typical day. Work it out for November 2025: the average DAU across November's days, the month's distinct active users, and the ratio.",
     returns: "avg_dau (1 decimal), mau, stickiness_pct (100 × the unrounded average ÷ mau, 1 decimal). One row.",
     tables: ["events"],
     expected: `WITH daily AS (
@@ -5444,7 +5445,7 @@ WHERE j.event_name = 'join_league'
     added: "2026-10-06",
     tags: ["LEFT JOIN", "GROUP BY", "COUNT"],
     prompt:
-      "Benchwarmer, a fantasy football app, pays for ads on social media (paid_social) before every draft season and wants to know if those managers are worth it. For each acquisition channel, how many users signed up and how many upgraded to Pro (a row in subscriptions)?",
+      "Every draft season the fantasy football app Benchwarmer pays for ads on social media (paid_social). Are those managers worth it? For each acquisition channel, count how many users signed up and how many upgraded to Pro (a row in subscriptions).",
     returns: "channel, users, upgraded, upgrade_pct (1 decimal) — highest upgrade_pct first, then channel A–Z. Five rows.",
     tables: ["users", "subscriptions"],
     expected: `SELECT u.channel,
@@ -5470,7 +5471,7 @@ ORDER BY upgrade_pct DESC, u.channel;`,
     added: "2026-10-06",
     tags: ["LAG", "Gaps and islands", "Dedup", "CTE"],
     prompt:
-      "Benchwarmer, a fantasy football app, wants to know how much managers do each time they open it to check scores or set a lineup. The log has events, not sessions. The usual rule: a new session starts with a user's first event, or with any event more than 30 minutes after their previous one. Remove exact duplicate rows first, then count the sessions and the events, and work out events per session.",
+      "How much does a manager do each time they open Benchwarmer to check scores or set a lineup? The fantasy football app logs events, not sessions, so you'll build the sessions. The usual rule: a new session starts with a user's first event, or with any event more than 30 minutes after their previous one. Remove exact duplicate rows first, then count the sessions and the events, and work out events per session.",
     returns: "sessions, events, events_per_session (2 decimals). One row.",
     tables: ["events"],
     expected: `WITH clean AS (
@@ -5551,7 +5552,7 @@ FROM events;`,
     added: "2026-10-06",
     tags: ["CTE", "JOIN", "COUNT", "DISTINCT"],
     prompt:
-      "Benchwarmer, a fantasy football app, runs on iPhone, Android and the web, and some managers sign up on their phone and then set lineups on a laptop. For each signup platform (users.platform), how many users are there, and how many have events on more than one platform?",
+      "Plenty of managers sign up for Benchwarmer on a phone and then set lineups on a laptop. The fantasy football app runs on iPhone, Android and the web. For each signup platform (users.platform), how many users are there, and how many have events on more than one platform?",
     returns: "signup_platform, users, multi_platform — platform A–Z. Three rows.",
     tables: ["users", "events"],
     expected: `WITH per_user AS (
@@ -5612,7 +5613,7 @@ ORDER BY avg_days, u.channel;`,
     added: "2026-10-06",
     tags: ["CTE", "LEFT JOIN", "NULL", "COALESCE"],
     prompt:
-      "Benchwarmer, a fantasy football app, sells a Pro subscription, and its monthly recurring revenue (MRR) is what every active subscription pays per month. A subscription is active on a day if it started on or before that day and either hasn't ended (ended is NULL) or ended after it. Work out the subscribers and MRR on the last day of September, October, November and December 2025.",
+      "Monthly recurring revenue (MRR) is what every active Pro subscription pays per month, and it's the first number anyone asks Benchwarmer, a fantasy football app, for. A subscription is active on a day if it started on or before that day and either hasn't ended (ended is NULL) or ended after it. Work out the subscribers and MRR on the last day of September, October, November and December 2025.",
     returns: "month_end (YYYY-MM-DD), subscribers, mrr (2 decimals) — in date order. Four rows.",
     tables: ["subscriptions"],
     expected: `WITH months AS (
@@ -5698,7 +5699,7 @@ LIMIT 3;`,
     added: "2026-10-06",
     tags: ["HAVING", "Subquery", "Dates", "DISTINCT"],
     prompt:
-      "Benchwarmer, a fantasy football app, wants to invite its most devoted fantasy managers to test new features. Call someone a power user if they were active on at least 15 different days in November 2025. How many power users does Benchwarmer have?",
+      "The product team at Benchwarmer, a fantasy football app, wants its most devoted managers to test new features first. Call someone a power user if they were active on at least 15 different days in November 2025. How many power users does Benchwarmer have?",
     returns: "power_users. One row.",
     tables: ["events"],
     expected: `SELECT COUNT(*) AS power_users
@@ -6731,7 +6732,7 @@ for _, row in qbs.iterrows():
     print(f"{row['player']} ({row['team']}): {row['points']:.1f} pts")`,
     hint: "Filter df to QBs and sort by points, highest first. Then loop and print an f-string: {points:.1f} always shows one decimal.",
     explain:
-      ":.1f is the part that matters: printed bare, 315.0 might come out as 315 in another language or another dtype. Formatting at the last step, after sorting on the number, is the same rule as the SQL printf question.",
+      ":.1f is the part that matters: it always prints one decimal, so 315.0 reads 315.0 and 430.43 reads 430.4. Sort on the number first and format last, the same rule as the SQL printf question: sort the formatted text and '99.5' beats '430.4'.",
     art: "box-lines",
   },
   {
