@@ -106,7 +106,20 @@ type Row = {
   perfect_lessons: number | null;
   total_yards: number | null;
   favorite_team: string | null;
+  solved_questions: string[] | null;
+  qotd_streak: number | null;
+  qotd_last_day: string | null;
+  days_active: number | null;
 };
+
+function newerQotd(local: Progress, remote: Row): Pick<Progress, "qotdStreak" | "qotdLastDay"> {
+  const remoteDay = remote.qotd_last_day ?? "";
+  const remoteStreak = remote.qotd_streak ?? 0;
+  if (remoteDay > local.qotdLastDay) return { qotdStreak: remoteStreak, qotdLastDay: remoteDay };
+  if (remoteDay === local.qotdLastDay)
+    return { qotdStreak: Math.max(local.qotdStreak, remoteStreak), qotdLastDay: remoteDay };
+  return { qotdStreak: local.qotdStreak, qotdLastDay: local.qotdLastDay };
+}
 
 function merge(local: Progress, remote: Row | null): Progress {
   if (!remote) return local;
@@ -147,6 +160,14 @@ function merge(local: Progress, remote: Row | null): Progress {
       remote.perfect_lessons ?? 0,
     ),
     totalYards: Math.max(local.totalYards, remote.total_yards ?? 0),
+    // The question bank: union the solved ids (a solve on any device counts),
+    // max the day count, and take the daily streak from whichever side solved
+    // the daily most recently, since a streak is tied to its last day.
+    solvedQuestions: Array.from(
+      new Set([...local.solvedQuestions, ...(remote.solved_questions ?? [])]),
+    ),
+    daysActive: Math.max(local.daysActive, remote.days_active ?? 0),
+    ...newerQotd(local, remote),
     // Sideline economy + power-ups stay device-local until accounts sync them.
     timeouts: Math.max(local.timeouts, 0),
     tickets: Math.max(local.tickets, 0),
@@ -229,6 +250,10 @@ export async function pushProgress(progress?: Progress): Promise<void> {
       perfect_lessons: p.perfectLessons,
       total_yards: p.totalYards,
       favorite_team: p.favoriteTeam,
+      solved_questions: p.solvedQuestions,
+      qotd_streak: p.qotdStreak,
+      qotd_last_day: p.qotdLastDay,
+      days_active: p.daysActive,
     },
     { onConflict: "user_id" },
   );

@@ -26,6 +26,7 @@
  * cost you a drive by accident.
  */
 
+import { syncOncePerSession } from "@/lib/session-hint";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -77,6 +78,12 @@ export default function AppNav({
   useEffect(() => {
     if (!PAYWALL_LIVE) return;
     void import("@/lib/progress-sync").then((m) => m.refreshPass());
+  }, []);
+
+  // A signed-in member's progress, merged from the account once per visit,
+  // so a question solved on a phone is solved here too.
+  useEffect(() => {
+    syncOncePerSession();
   }, []);
 
   // Escape closes the drawer, as it does every other overlay on the web.
