@@ -24,6 +24,8 @@ import Coach from "@/components/coach";
 import AppNav from "@/components/app-nav";
 import LockerCard from "@/components/locker-card";
 import WaitlistForm from "@/components/waitlist-form";
+import FeedbackLink from "@/components/feedback-link";
+import { SUPPORT_EMAIL } from "@/lib/site";
 import TeamDraftScene from "@/components/team-draft-scene";
 import type { NflTeamAbbr } from "@/lib/nfl-team-avatars";
 
@@ -467,6 +469,18 @@ export default function AccountPage() {
 
 
         {state === "signed-in" && accountSection}
+
+        <section className="mb-2 rounded-2xl border border-panel-border bg-panel/60 p-5">
+          <h2 className="font-display text-lg font-bold text-ink">Help and feedback</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+            Something broken, confusing or missing? It&apos;s a beta, so we want to hear it. Write to{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-turf underline">
+              {SUPPORT_EMAIL}
+            </a>
+            , or use the button and the page you were on comes with it. To delete your data, use Delete account above, or email us.
+          </p>
+          <FeedbackLink className="press btn-turf mt-3 inline-block !px-4 !py-2 text-sm" />
+        </section>
 
         <p className="mt-6 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
           Accounts are free and optional during beta · we only store your email

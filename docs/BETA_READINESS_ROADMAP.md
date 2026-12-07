@@ -124,15 +124,16 @@ Classifications:
 
 | ID | Sev | Issue | Evidence | Stage |
 |---|---|---|---|---|
-| A1 | P0 | Production sign-in has never been completed, and progress has never synced there | 1 user, `last_sign_in_at` null, 0 `learner_progress` rows (verified, read-only) | 6, 9 |
+| A1 | P0 | ~~Production sign-in has never been completed, and progress has never synced there~~ **Sign-up, sign-in and the upload of progress were verified on production on 2026-12-07.** The second-device pull is still to test | 1 user, `last_sign_in_at` null, 0 `learner_progress` rows (verified, read-only) | 6, 9 |
 | A2 | P1 | ~~Migration 0010 (attempts on the account) isn't applied~~ **Applied to production 2026-12-07** (the owner's go-ahead; the `attempts` column was checked present) | `list_migrations` (verified) | 9 |
 | A3 | P1 | ~~Migration 0011 isn't applied, and as written it can't stop a user resetting their Coach count~~ **Rewritten and applied 2026-12-07:** the count lives in `public.coach_usage` (RLS on, no grants to anon or authenticated, checked with `has_table_privilege`). The coach route reads and writes it with the service role. **It takes effect in production when this branch is merged** | Table-level UPDATE for `authenticated` (verified). Postgres semantics | 19, 22 |
 | A4 | P1 | ~~Sign-in on `/account` sits 1,680 px down on a phone, after a second, unrelated email field~~ **Fixed 2026-12-07:** the sign-in card comes first while signed out (263 px on a phone, 240 on a laptop, verified) | Measured (verified) | 1, 6 |
-| A5 | P1 | No support contact, feedback form or bug report path | Code search, no route (verified) | 18 |
+| A5 | P1 | ~~No support contact, feedback form or bug report path~~ **Built 2026-12-07 (mailto to the beta inbox), live on the next deploy** | Code search, no route (verified) | 18 |
 | A6 | P1 | No frontend or backend error reporting, so real users' failures are invisible | Code search (verified) | 26 |
 | A7 | P1 | No published privacy notice or terms while collecting emails | `docs/legal` DRAFT, nothing in `app/` (verified) | 27 |
 | A8 | P1 | Coach production state unknown. When it's off, it says so politely; when it's on, signed-out limits are per IP in memory | Code; prod unreachable from here | 19 |
 | A9 | P0 (before selling only) | Paid entitlements are client-side and the paid paths have never run | Code and CLAUDE.md | 21 |
+| A10 | P1 | ~~In the Minimal look, the sign-up intro (and case briefings, the mock-screen intro and the welcome tour) showed a blank speech bubble.~~ **Fixed 2026-12-07:** the rule meant to hide bubble tails (`.cutscene-bubble > [aria-hidden]`) also hid the spoken line, so it's now `> span[aria-hidden]`. Verified in a browser | Owner's screenshot | 1 |
 
 ## 4. Significant P2 and P3 items
 
@@ -153,7 +154,7 @@ Classifications:
 
 ## 5. The 28 stages
 
-Statuses are provisional and evidence-based. **No stage is Done.** Stage 1 is Now.
+Statuses are evidence-based. The audit opened with Stage 1 as Now and no stage Done. Stages 1 and 5 have since met their acceptance criteria, with the evidence below.
 
 Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exception to the phase order: the owner ranked login and account reliability first, and A1 is the only P0 for a free beta.
 
@@ -161,12 +162,12 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 
 | # | Horizon | Stage | Status |
 |---|---|---|---|
-| 1 | Foundation | Complete visual and UX audit | **Now** |
+| 1 | Foundation | Complete visual and UX audit | Done |
 | 2 | Foundation | Navigation and information architecture | Later |
 | 3 | Foundation | Responsive design and accessibility | Later |
 | 4 | Foundation | Design system and consistency | Later |
-| 5 | Core Experience | Registration and account creation | Next |
-| 6 | Core Experience | Login and session management | Next |
+| 5 | Core Experience | Registration and account creation | Done |
+| 6 | Core Experience | Login and session management | **Now** |
 | 7 | Core Experience | Password recovery and account security | Later |
 | 8 | Core Experience | Profiles and account settings | Later |
 | 9 | Core Experience | Cross-device progress sync | Next |
@@ -178,7 +179,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 15 | Customer Experience | First-time onboarding | Later |
 | 16 | Customer Experience | Dashboard and personalisation | Later |
 | 17 | Customer Experience | Engagement and retention | Later |
-| 18 | Customer Experience | Help, feedback and support | Later |
+| 18 | Customer Experience | Help, feedback and support | Next |
 | 19 | Monetization | AI Coach reliability | Later |
 | 20 | Monetization | Pricing and subscription experience | Later |
 | 21 | Monetization | Payment infrastructure and entitlements | Later |
@@ -190,11 +191,15 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Later |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 0 Done · 1 Now · 3 Next · 24 Later.
+Counts: 2 Done · 1 Now · 2 Next · 23 Later (updated 2026-12-07, evening).
 
 ### Foundation
 
-**1. Complete visual and UX audit · Now · complexity M**
+**1. Complete visual and UX audit · Done (2026-12-07) · complexity M**
+- **Done because:**
+  - 14 pages plus modals, the 404 and error pages, and the sign-up intro were checked at 375 and 1366 px.
+  - Every P1 found is fixed and verified in a browser: A4 (sign-in buried), the account card overflow, and A10 (the blank intro in the Minimal look).
+  - P2 and P3 items are logged in §4 with a reason to defer.
 - **What it does:** a dated list of every significant visual and UX issue on the main pages, each with a screenshot and a severity.
 - **Why it matters:** it's the baseline every later stage fixes against.
 - **Evidence:**
@@ -238,7 +243,12 @@ Counts: 0 Done · 1 Now · 3 Next · 24 Later.
 
 ### Core Experience
 
-**5. Registration and account creation · Next · S**
+**5. Registration and account creation · Done (2026-12-07) · S**
+- **Done because:** the owner signed up on production at 19:42 UTC. The production database then showed:
+  - one new user, signed in 14 s after creation;
+  - a `profiles` row and a session;
+  - a `learner_progress` row with the browser's progress: 8 solved questions, a lesson, XP, and attempts for 2 questions.
+- **Not done here, deferred on the owner's call:** custom SMTP.
 - **What it does:** a magic link creates the user, the profile row and the progress row.
 - **Evidence:**
   - Code: `signInWithOtp` on `/account`.
@@ -252,7 +262,7 @@ Counts: 0 Done · 1 Now · 3 Next · 24 Later.
 - **Acceptance:** a new email gets a link within a minute, the link signs in on the live site, and `profiles` and `learner_progress` rows exist.
 - **Testing:** a manual run in the beta script, then a Playwright run against a Supabase test project if one is created.
 
-**6. Login and session management · Next · S**
+**6. Login and session management · Now · S**
 - **Evidence:**
   - Code: middleware refreshes sessions with a 2.5 s timeout and skips anonymous visitors.
   - Verified: `/api/account/delete` needs confirmation, and `/api/checkout` refuses while off.
@@ -289,7 +299,7 @@ Counts: 0 Done · 1 Now · 3 Next · 24 Later.
 - **Acceptance:** profile edits survive sign out and in, and deleting an account removes its rows.
 - **Testing:** manual plus a database check.
 
-**9. Cross-device progress sync · Next · M**
+**9. Cross-device progress sync · Next · M** (the push half is verified: the first production sign-in uploaded local progress and attempts. The pull on a second device isn't verified yet.)
 - **Evidence:**
   - Code: union and max merge, a push after a lesson or solve, a pull once per visit.
   - Verified: production has 0 progress rows, and the attempts column (0010) is missing.
@@ -367,7 +377,9 @@ Counts: 0 Done · 1 Now · 3 Next · 24 Later.
 - **Acceptance:** retention is measured.
 - **Testing:** analytics.
 
-**18. Help, feedback and support · Later · S** (P1, pull forward)
+**18. Help, feedback and support · Next · S** (built 2026-12-07; goes live with the next deploy)
+- **Built:** `SUPPORT_EMAIL` (datadraftofficial@gmail.com, the owner's call) and `feedbackHref()` in `lib/site.ts`, plus `components/feedback-link.tsx`, a mailto with the page and any error reference filled in. It's in the in-app menu drawer, the dashboard, the account page's "Help and feedback" card, the error page and the footer. Verified in a browser locally.
+- **Left before Done:** deploy, then send one test report from a phone.
 - **Evidence:** nothing exists (verified).
 - **Required work:**
   - A "Send feedback" link in the footer and the account page that opens a short form, or a `mailto:` to a beta address the owner picks.

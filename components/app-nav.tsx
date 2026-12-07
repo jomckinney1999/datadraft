@@ -36,6 +36,7 @@ import { PAYWALL_LIVE } from "@/lib/season-pass";
 import LearnStatusChips from "@/components/learn-status-chips";
 import CharacterChip from "@/components/character-chip";
 import { NavDrawerSections, NavDropdown } from "@/components/nav-menu";
+import FeedbackLink from "@/components/feedback-link";
 import SiteSearch from "@/components/site-search";
 import LookToggle from "@/components/look-toggle";
 import SfxMuteButton from "@/components/sfx-mute-button";
@@ -218,6 +219,11 @@ export default function AppNav({
             <div className="mt-2" onClick={() => setOpen(false)}>
               <CharacterChip progress={progress} compact />
             </div>
+            <FeedbackLink
+              onClick={() => setOpen(false)}
+              label="Send feedback · beta"
+              className="rounded-lg px-3 py-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted transition-colors hover:bg-panel hover:text-ink"
+            />
             {back && (
               <Link
                 href={back}
