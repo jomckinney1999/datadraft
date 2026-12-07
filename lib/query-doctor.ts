@@ -109,6 +109,34 @@ const MISSING_FUNCTIONS: Record<string, string> = {
   stdev: "SQLite has no STDEV(). Compute it from AVG(x*x) - AVG(x)*AVG(x), then SQRT if your build has it.",
 };
 
+/** Clause keywords a learner types, the ones a typo makes SQLite choke on. */
+const KEYWORDS = [
+  "SELECT", "FROM", "WHERE", "GROUP", "ORDER", "HAVING", "LIMIT", "OFFSET", "DISTINCT",
+  "JOIN", "INNER", "LEFT", "OUTER", "UNION", "WITH", "CASE", "WHEN", "THEN", "ELSE",
+  "BETWEEN", "LIKE", "NULL", "DESC", "PARTITION", "OVER", "EXISTS",
+];
+
+/**
+ * A word in the query that's one slip from a keyword (LIMTI, SELCT, GROPU)
+ * and isn't a table or column. The word SQLite stopped at is checked first.
+ */
+function keywordTypo(sql: string, near: string, names: string[]): { word: string; keyword: string } | null {
+  const known = new Set([...KEYWORDS, ...names.map((n) => n.toUpperCase()), "BY", "AS", "ON", "AND", "OR", "NOT", "IN", "IS", "ASC", "ALL"]);
+  const words = sql.match(/[A-Za-z_]+/g) ?? [];
+  const ordered = [near, ...words.filter((w) => w !== near)];
+  for (const word of ordered) {
+    const up = word.toUpperCase();
+    if (up.length < 4 || known.has(up)) continue;
+    for (const kw of KEYWORDS) {
+      if (kw[0] !== up[0]) continue;
+      const sameLetters = up.length === kw.length && up.split("").sort().join("") === kw.split("").sort().join("");
+      const limit = kw.length >= 5 ? 2 : 1;
+      if (sameLetters || editDistance(up, kw) <= limit) return { word, keyword: kw };
+    }
+  }
+  return null;
+}
+
 function diagnoseError(input: DoctorInput): Finding[] {
   const msg = input.error ?? "";
   const sql = bare(input.sql);
@@ -175,7 +203,14 @@ function diagnoseError(input: DoctorInput): Finding[] {
     });
   } else if ((m = /near "([^"]+)": syntax error/i.exec(msg))) {
     const near = m[1];
-    if (/,\s*(FROM|WHERE|GROUP|ORDER|LIMIT)\b/i.test(sql)) {
+    const typo = keywordTypo(sql, near, [...tables, ...columns]);
+    if (typo) {
+      out.push({
+        kind: "keyword-typo",
+        title: `${code(typo.word)} isn't a SQL keyword.`,
+        detail: `Did you mean ${code(typo.keyword)}? A misspelled keyword reads to SQLite as a name it can't place.`,
+      });
+    } else if (/,\s*(FROM|WHERE|GROUP|ORDER|LIMIT)\b/i.test(sql)) {
       out.push({
         kind: "trailing-comma",
         title: "There's a comma before a keyword.",
@@ -229,6 +264,11 @@ function whereOnLeftJoined(sql: string): boolean {
 }
 
 // ── Results ───────────────────────────────────────────────────────
+/** What the query's own text says about a result with no rows (`= NULL`, LIKE with no %). */
+export function emptyResultHints(sql: string): Finding[] {
+  return textHints(sql);
+}
+
 function textHints(sql: string): Finding[] {
   const s = bare(sql);
   const raw = sql.replace(/--[^\n]*/g, " ");
@@ -238,6 +278,14 @@ function textHints(sql: string): Finding[] {
       kind: "equals-null",
       title: "= NULL is never true.",
       detail: "NULL means unknown, and nothing equals unknown. Use IS NULL or IS NOT NULL.",
+    });
+  }
+  const like = /\bLIKE\s+'([^'%_]*)'/i.exec(raw);
+  if (like) {
+    out.push({
+      kind: "like-no-wildcard",
+      title: `LIKE ${code(`'${like[1]}'`)} has no wildcard.`,
+      detail: `Without % it only matches text that is exactly ${code(`'${like[1]}'`)}. Add % where anything can go: ${code(`LIKE '${like[1]}%'`)} matches text that starts with it.`,
     });
   }
   if (/'[a-z]{2}'/.test(raw) && /\b(position|team)\b/i.test(s)) {

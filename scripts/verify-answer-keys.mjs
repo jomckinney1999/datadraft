@@ -436,7 +436,7 @@ const sportStars = await loadProjectTs(path.join(root, "lib/sport-headshots.gene
   const nbaIds = ids("public/practice/nba-2026.json", "nba_box_scores");
   const shot = fs.readFileSync(path.join(root, "components/headshot.tsx"), "utf8");
   for (const [sport, cast, known, re] of [
-    ["MLB", sportStars.MLB_STARS, mlbIds, /^https:\/\/img\.mlbstatic\.com\/mlb-photos\/image\/upload\/[^/]+\/w_213,q_auto:best\/v1\/people\/\d+\/headshot\/67\/current$/],
+    ["MLB", sportStars.MLB_STARS, mlbIds, /^https:\/\/a\.espncdn\.com\/i\/headshots\/mlb\/players\/full\/\d+\.png$/],
     ["NBA", sportStars.NBA_STARS, nbaIds, /^https:\/\/a\.espncdn\.com\/i\/headshots\/nba\/players\/full\/\d+\.png$/],
   ]) {
     if (cast.length < 12) problems.push(`${sport} cast has ${cast.length} players`);
@@ -445,7 +445,7 @@ const sportStars = await loadProjectTs(path.join(root, "lib/sport-headshots.gene
       if (!re.test(p.url)) problems.push(`${sport} cast: ${p.name}'s headshot isn't a URL headshot.tsx resizes`);
     }
   }
-  if (!shot.includes("mlbstatic") || !shot.includes("espncdn")) problems.push("headshot.tsx no longer resizes MLB/NBA headshots");
+  if (!shot.includes("(?:nba|mlb)") || shot.includes("mlbstatic") || !shot.includes("espncdn")) problems.push("headshot.tsx no longer resizes MLB/NBA headshots");
 
   // The landing page's numbers for baseball and basketball, re-derived.
   const { SPORT_FACTS } = await loadProjectTs(path.join(root, "lib/sport-facts.generated.ts"), root);
@@ -1118,6 +1118,9 @@ let doctorChecked = 0;
     ["week-3-hammer", "SELECT player, team, pts FROM week_results", "no-such-column"],
     ["week-3-hammer", "SELECT TOP 1 player, team, fantasy_pts FROM week_results", "top"],
     ["week-3-hammer", "SELECT player, team, fantasy_pts, FROM week_results", "trailing-comma"],
+    ["rough-afternoon", "SELECT PLAYER, SEASON, WEEK, FANTASY_PTS FROM WEEK_RESULTS ORDER BY FANTASY_PTS ASC, PLAYER LIMTI 5", "keyword-typo"],
+    ["rough-afternoon", "SELCT player, season, week, fantasy_pts FROM week_results ORDER BY fantasy_pts, player LIMIT 5", "keyword-typo"],
+    ["week-3-hammer", "SELECT player, team, fantasy_pts FROM week_results WHERE season = 2024 AND week = 3 ORDR BY fantasy_pts DESC LIMIT 1", "keyword-typo"],
     ["week-3-hammer", "SELECT player, team, fantasy_pts FROM week_results WHERE season = 2024 AND week = 3 ORDER BY fantasy_pts LIMIT 1", "limit-sort"],
     ["week-3-hammer", "SELECT player, team, fantasy_pts FROM week_results WHERE season = 2024 AND week = 3 ORDER BY fantasy_pts DESC", "too-many-rows"],
     ["donut-week", "SELECT r.team_name, r.player, COALESCE(w.fantasy_pts, 0) AS week1_pts FROM rosters r JOIN week_results w ON w.player = r.player AND w.season = 2024 AND w.week = 1 ORDER BY week1_pts DESC, r.player", "too-few-rows"],

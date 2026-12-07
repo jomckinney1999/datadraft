@@ -21,8 +21,9 @@ import PassTag from "@/components/pass-tag";
 import PassOffer from "@/components/pass-offer";
 import PrepArt from "@/components/prep-art";
 import { usePass } from "@/lib/use-pass";
-import { resultsMatch } from "@/lib/sql-grade";
+import { resultsMatch, execGrid } from "@/lib/sql-grade";
 import { DATA_CHALLENGE, challengeTasks, type ChallengeTask } from "@/lib/data-challenge";
+import EmptyRows from "./empty-rows";
 
 type Saved = {
   v: 1;
@@ -210,7 +211,7 @@ function Workspace({ saved, setSaved }: { saved: Saved; setSaved: (fn: (s: Saved
     if (!db || task.kind !== "sql") return;
     let mine: QueryExecResult | undefined;
     try {
-      mine = db.exec(text)[0];
+      mine = execGrid(db, text);
     } catch (e) {
       setResult({ error: e instanceof Error ? e.message : String(e) });
       return;
@@ -421,7 +422,7 @@ function Workspace({ saved, setSaved }: { saved: Saved; setSaved: (fn: (s: Saved
                   assumptions and the column order in the prompt, then try again.
                 </p>
               )}
-              {result?.grid && <Grid res={result.grid} />}
+              {result?.grid && <Grid res={result.grid} sql={text} />}
               {result && !result.error && !result.grid && <p className="mt-3 font-mono text-[12px] text-ink-muted">No rows.</p>}
 
               {attempts > 0 && (
@@ -526,7 +527,14 @@ function Workspace({ saved, setSaved }: { saved: Saved; setSaved: (fn: (s: Saved
   );
 }
 
-function Grid({ res }: { res: QueryExecResult }) {
+function Grid({ res, sql }: { res: QueryExecResult; sql?: string }) {
+  if (!res.values.length) {
+    return (
+      <div className="mt-3 rounded-lg border border-dashed border-panel-border">
+        <EmptyRows sql={sql} compact />
+      </div>
+    );
+  }
   return (
     <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-panel-border">
       <table className="w-full text-left font-mono text-[11.5px]">

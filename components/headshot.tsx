@@ -36,16 +36,13 @@ const NFL_CDN = /^(https:\/\/static\.www\.nfl\.com\/image\/upload\/)([^/]+)\/(.+
  * transforms cover every call site — each distinct transform is a separate
  * object in the CDN's cache, and a cache miss is a 4 MB render on their end.
  */
-const MLB_CDN = /^https:\/\/img\.mlbstatic\.com\/mlb-photos\/image\/upload\//;
-const ESPN_NBA = /^https:\/\/a\.espncdn\.com(\/i\/headshots\/nba\/players\/full\/\d+\.png)$/;
+// ESPN files NBA and MLB headshots the same way (MLB's own CDN serves a
+// placeholder to other sites, so baseball faces come from ESPN too).
+const ESPN_HEADSHOT = /^https:\/\/a\.espncdn\.com(\/i\/headshots\/(?:nba|mlb)\/players\/full\/\d+\.png)$/;
 
 export function headshotSrc(url: string, renderedPx: number): string {
   const px = Math.min(480, Math.ceil((renderedPx * 2) / 48) * 48);
-  // MLB's CDN only serves the widths its own site asks for (an arbitrary
-  // w_96 fails, and every baseball face fell back to an initial), so its URL
-  // goes out as built: w_213, the size mlb.com itself requests, ~15 KB.
-  if (MLB_CDN.test(url)) return url;
-  const espn = ESPN_NBA.exec(url);
+  const espn = ESPN_HEADSHOT.exec(url);
   if (espn) {
     // Landscape master: ask for the width that makes its height `px`.
     const w = Math.round((px * 1040) / 760);
@@ -93,7 +90,7 @@ export default function Headshot({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className={`h-full w-full object-cover ${MLB_CDN.test(src!) ? "object-top" : ""}`}
+          className="h-full w-full object-cover"
           onError={() => setAttempt((a) => (a === 0 && resized !== src ? 1 : 2))}
         />
       ) : (

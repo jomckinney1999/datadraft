@@ -252,9 +252,9 @@ export default function SqlTeasers({ teasers }: { teasers: Teaser[] }) {
         <button
           type="button"
           onClick={() => start("all")}
-          className="press btn-turf mt-6 flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-night"
+          className="press btn-turf mt-6 flex w-full items-center justify-between gap-4 whitespace-normal rounded-2xl px-5 py-4 text-left font-sans normal-case tracking-normal text-night"
         >
-          <span>
+          <span className="min-w-0">
             <span className="block font-display text-xl font-bold">Start a mixed set</span>
             <span className="block text-sm font-medium opacity-80">
               {TEASER_SET_SIZE} from every topic · what you missed last time comes first
