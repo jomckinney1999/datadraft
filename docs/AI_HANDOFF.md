@@ -17,7 +17,7 @@ The live handoff between Claude Code and Grok Build. Put the newest entry first.
 
 **Needs a deploy (merge to main):** the Coach meter route, the intro fix and the feedback links.
 
-**Stage 6, next:** refresh, browser restart and sign-out on the live site, then the second-device pull for stage 9.
+**Stage 6, built (2026-12-07), waiting on the owner's live check:** a profile menu at the top right (`components/profile-menu.tsx`), one sign-out that saves first (`lib/sign-out.ts`), and `signedInUser()` making every account route answer 401 when signed out. Owls are replaced by team logos or a placeholder. Still to do on production: refresh, browser restart, sign-out and a second tab. Then the second-device pull for stage 9.
 
 ## 2026-12-07 · Claude Code · Beta readiness audit, and the first Stage 1 fix
 

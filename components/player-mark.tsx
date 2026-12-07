@@ -1,26 +1,36 @@
 /**
- * Your mark: the owl, everywhere you show up (nav chip, locker, dashboard,
- * course rail).
+ * Your mark, everywhere you show up (the nav's profile button, the locker,
+ * the dashboard, the course rail): your team's logo once you've picked one,
+ * and a plain person placeholder before that (the owner's call, 2026-12-07,
+ * replacing the owl avatars).
  *
- * Draft a team and it's that team's owl, in full colour. Before you've
- * drafted one it's the free-agent owl (decided 2026-10-05, replacing the
- * hand-drawn bird that read as a duck): the same owl, cropped to the face so
- * no team's cap or number shows, in greyscale, because a free agent hasn't
- * picked colours yet. Both come from the one owl sprite
- * (components/team-owl-avatar.tsx), so there's a single character.
+ * The logo is ESPN's dark-background crest through teamCrest(), hotlinked
+ * like every other crest on the site, never proxied. A crest that fails to
+ * load falls back to the placeholder.
  *
- * `jersey` and `kitAccent` are kept in the signature for the callers that
- * pass them; the owls carry their own kit.
+ * `jersey`, `kitAccent`, `rankTone` and `status` are kept in the signature
+ * for the callers that pass them; status reads in the label only.
  */
+"use client";
 
+import { useState } from "react";
 import type { KitAccent } from "@/lib/progress";
 import type { Tone } from "@/components/art-kit";
-import TeamOwlAvatar, { FreeAgentOwl } from "@/components/team-owl-avatar";
 import { nflTeam, type NflTeamAbbr } from "@/lib/nfl-team-avatars";
+import { teamCrest } from "@/lib/team-colors";
+
+export function PersonPlaceholder({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden className={className}>
+      <circle cx="20" cy="15.5" r="7" fill="currentColor" />
+      <path d="M6.5 36c1.6-7.4 7-11.5 13.5-11.5S31.9 28.6 33.5 36" fill="currentColor" />
+    </svg>
+  );
+}
 
 export default function PlayerMark({
   jersey,
-  kitAccent = "ice",
+  kitAccent,
   size = 40,
   className = "",
   rankTone,
@@ -36,39 +46,33 @@ export default function PlayerMark({
   favoriteTeam?: NflTeamAbbr | null;
 }) {
   void jersey;
-  const tone = rankTone ?? kitAccent;
-  const label = (status ?? "").trim().toUpperCase();
-  const hasBadge = Boolean(label);
-  const showText = hasBadge && size >= 44;
+  void kitAccent;
+  void rankTone;
   const team = nflTeam(favoriteTeam);
+  const [failed, setFailed] = useState(false);
+  const src = team ? teamCrest(team.abbr, size <= 32 ? 64 : 128) : null;
+  const label = `${team ? `${team.name} logo` : "No team picked"}${status ? `, ${status}` : ""}`;
 
   return (
     <span
-      className={`player-mark-glow relative inline-block shrink-0 overflow-hidden rounded-full border-[3px] border-night bg-night ${className}`}
-      data-tone={tone}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-panel-border bg-panel text-ink-muted ${className}`}
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`${team ? `${team.name} owl` : "Free-agent owl"}${hasBadge ? `, ${status}` : ""}`}
+      aria-label={label}
     >
-      {team ? (
-        <TeamOwlAvatar team={team.abbr} className="absolute inset-0 h-full w-full" />
+      {src && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt=""
+          width={size}
+          height={size}
+          draggable={false}
+          onError={() => setFailed(true)}
+          className="h-[78%] w-[78%] object-contain"
+        />
       ) : (
-        <FreeAgentOwl className="absolute inset-0 h-full w-full" />
-      )}
-      {hasBadge && (
-        <span
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 flex h-[31%] items-center justify-center border-t border-white/25 bg-gradient-to-b from-night/10 via-night/55 to-night/90 px-1"
-        >
-          {showText && (
-            <span
-              className="truncate font-display font-black uppercase tracking-[0.08em] text-white [text-shadow:0_1px_1px_rgb(0_0_0/0.9)]"
-              style={{ fontSize: Math.max(5, size * 0.075) }}
-            >
-              {label}
-            </span>
-          )}
-        </span>
+        <PersonPlaceholder className="h-[70%] w-[70%] translate-y-[8%]" />
       )}
     </span>
   );

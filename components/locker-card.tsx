@@ -164,7 +164,7 @@ export default function LockerCard({
                   {team?.name ?? "No team drafted"}
                 </p>
                 <p className="mt-0.5 truncate text-[11px] text-ink-muted">
-                  {team ? `${team.nick} owl active everywhere` : "Choose the owl that represents you"}
+                  {team ? "Your mark everywhere" : "Pick a team to use its logo"}
                 </p>
               </div>
             </div>

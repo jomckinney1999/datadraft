@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
-import { createClient } from "@/lib/supabase/server";
+import { signedInUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -14,16 +14,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
  */
 
 export async function POST(request: Request) {
+  const auth = await signedInUser();
+  if (!auth) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  const { user } = auth;
+
   const body = (await request.json().catch(() => ({}))) as { confirm?: string };
   if (body.confirm !== "delete my account") {
     return NextResponse.json({ error: "Confirmation missing." }, { status: 400 });
   }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("http")) {
     return NextResponse.json({ error: "Account deletion isn't configured yet." }, { status: 503 });

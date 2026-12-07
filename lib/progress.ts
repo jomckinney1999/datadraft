@@ -240,7 +240,7 @@ export function setCallSign(username: string): Progress {
   return next;
 }
 
-/** Draft (or change) the NFL team that supplies the learner's owl avatar. */
+/** Draft (or change) the NFL team that supplies the learner's logo mark. */
 export function setFavoriteTeam(team: NflTeamAbbr): Progress {
   const next = { ...loadProgress(), favoriteTeam: team };
   save(next);

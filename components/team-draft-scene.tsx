@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Coach from "@/components/coach";
-import TeamOwlAvatar from "@/components/team-owl-avatar";
+import PlayerMark from "@/components/player-mark";
 import { useTypewriter } from "@/components/cutscene";
 import {
   NFL_TEAM_AVATARS,
@@ -14,7 +14,7 @@ import {
 type Phase = "title" | "briefing" | "draft";
 
 const LINE =
-  "Every locker needs colors. Pick the team you ride with, or let the board make the call. This owl becomes your mark everywhere you show up.";
+  "Every locker needs colors. Pick the team you ride with, or let the board make the call. Its logo becomes your mark everywhere you show up.";
 
 export default function TeamDraftScene({
   open,
@@ -214,10 +214,7 @@ export default function TeamDraftScene({
                           : "border-panel-border bg-night/30 hover:border-ice/60 hover:bg-ice/5"
                       }`}
                     >
-                      <TeamOwlAvatar
-                        team={team.abbr}
-                        className="mx-auto aspect-square w-full rounded-lg border border-night/60"
-                      />
+                      <PlayerMark favoriteTeam={team.abbr} size={48} className="mx-auto" />
                       <span className={`mt-1 block truncate font-mono text-[9px] font-bold uppercase tracking-wide ${active ? "text-gold" : "text-ink-soft"}`}>
                         {team.abbr}
                       </span>
@@ -235,10 +232,10 @@ export default function TeamDraftScene({
               <div className="flex min-w-0 items-center gap-3">
                 {picked ? (
                   <>
-                    <TeamOwlAvatar team={picked.abbr} className="h-12 w-12 shrink-0 rounded-full border-2 border-gold" />
+                    <PlayerMark favoriteTeam={picked.abbr} size={48} className="border-2 border-gold" />
                     <div className="min-w-0">
                       <p className="truncate font-display text-sm font-bold text-ink">{picked.name}</p>
-                      <p className="font-mono text-[9px] uppercase tracking-wider text-gold">Your owl · your colors</p>
+                      <p className="font-mono text-[9px] uppercase tracking-wider text-gold">Your logo · your colors</p>
                     </div>
                   </>
                 ) : (

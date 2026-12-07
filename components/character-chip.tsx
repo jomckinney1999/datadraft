@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Top-right locker chip — your callsign, level, tenure rank, and owl mark.
+ * Top-right locker chip — your callsign, level, tenure rank, and team logo.
  * Links to /account where you name and kit the character.
  */
 
@@ -41,7 +41,7 @@ export default function CharacterChip({
     const title = `Level ${tenure.level} · ${tenure.rank.name}`;
     const body = `Your level rises with everything you do here: lessons, questions, your streak, perfect drives and badges.${
       tenure.next ? ` ${tenure.need} more points to ${tenure.next.name}.` : ""
-    } Click for your locker: your callsign, your team's owl and the full ladder.`;
+    } Click for your locker: your callsign, your team and the full ladder.`;
     return (
       <Hint title={title} body={body} sr={`${title}. ${body}`} toggleOnTap={false}>
       <Link

@@ -13,15 +13,17 @@ export default function FeedbackLink({
   label = "Send feedback",
   errorRef,
   onClick,
+  role,
 }: {
   className?: string;
   label?: string;
   errorRef?: string;
   onClick?: () => void;
+  role?: string;
 }) {
   const path = usePathname() ?? "/";
   return (
-    <a href={feedbackHref(path, errorRef)} onClick={onClick} className={className}>
+    <a href={feedbackHref(path, errorRef)} onClick={onClick} role={role} className={className}>
       {label}
     </a>
   );
