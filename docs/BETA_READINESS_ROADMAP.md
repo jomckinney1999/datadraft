@@ -262,14 +262,23 @@ Counts: 2 Done · 1 Now · 2 Next · 23 Later (updated 2026-12-07, evening).
 - **Acceptance:** a new email gets a link within a minute, the link signs in on the live site, and `profiles` and `learner_progress` rows exist.
 - **Testing:** a manual run in the beta script, then a Playwright run against a Supabase test project if one is created.
 
-**6. Login and session management · Now · S**
-- **Evidence:**
-  - Code: middleware refreshes sessions with a 2.5 s timeout and skips anonymous visitors.
-  - Verified: `/api/account/delete` needs confirmation, and `/api/checkout` refuses while off.
-  - Unverified: everything with a real session (refresh, restart, sign out, two tabs).
-- **Required work:**
-  - Fix A4: sign-in first on `/account` when signed out.
-  - Test refresh, restart and sign-out on production.
+**6. Login and session management · Now (built, waiting on the owner's live check) · S**
+- **Built (2026-12-07, on `claude/confident-noether-f2yndo`):**
+  - A profile button at the top right of every in-app page (`components/profile-menu.tsx`). It's your team's logo, or a plain placeholder. It opens Account settings, Progress & trophies, Send feedback, and Sign out (or Sign in). Escape, outside click and arrow keys work.
+  - One sign-out for the whole site (`lib/sign-out.ts`, used by the menu and `/account`). It saves progress to the account first (4 s cap). Only if that save lands does it clear this browser's account copy (progress, attempts, pass check). Then it ends the session and goes home. A shared computer doesn't keep the last person's progress, and it can't merge into the next person's account. If the save fails, the local copy is kept, so nothing is lost.
+  - `signedInUser()` in `lib/supabase/server.ts` runs first in every account route (`/api/account/delete`, `/api/billing-portal`, `/api/checkout`). It returns 401 when there's no session, an expired one, or no Supabase config. Before, delete answered 400 and the billing portal crashed with a 500 when Supabase wasn't configured.
+  - The owl avatars are gone (the owner's call). Your mark is your team's crest from `teamCrest()`, or a placeholder.
+- **Verified (local production build, Playwright, 1280 and 375 px):**
+  - The menu opens, focuses its first item and closes on Escape, with no sideways scroll at either width.
+  - A picked team shows its ESPN crest.
+  - Signed out: delete and billing-portal answer 401, and checkout answers 403 (the Pass isn't on sale, which is checked first).
+  - Type-check and lint are clean.
+- **Unverified (needs a real session; this container can't reach production):**
+  - Refresh and browser restart keep you signed in.
+  - Sign out clears it and empties the browser copy.
+  - A second tab after signing out in the first.
+  - The menu shows the email.
+- **Remaining:** the owner runs the four checks above on production after deploy. Then confirm in Supabase: a new `auth.sessions` row on sign-in, gone after sign-out, and `learner_progress` updated just before it.
 - **Dependencies:** 5.
 - **Acceptance:**
   - Signed in survives a refresh and a browser restart.

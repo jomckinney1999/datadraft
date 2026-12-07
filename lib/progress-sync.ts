@@ -286,13 +286,13 @@ function isMissingAttemptsColumn(message: string): boolean {
 }
 
 /** Write the current device's progress up. No-op when signed out. */
-export async function pushProgress(progress?: Progress): Promise<void> {
-  if (!supabaseConfigured()) return;
+export async function pushProgress(progress?: Progress): Promise<boolean> {
+  if (!supabaseConfigured()) return false;
   const supabase = createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return false;
 
   const p = progress ?? loadProgress();
   const { error } = await supabase.from("learner_progress").upsert(
@@ -321,4 +321,5 @@ export async function pushProgress(progress?: Progress): Promise<void> {
     { onConflict: "user_id" },
   );
   if (error) console.error("progress sync failed", error.message);
+  return !error;
 }

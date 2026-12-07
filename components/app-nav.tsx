@@ -35,6 +35,7 @@ import { EMPTY_PROGRESS, loadProgress, PROGRESS_EVENT, type Progress } from "@/l
 import { PAYWALL_LIVE } from "@/lib/season-pass";
 import LearnStatusChips from "@/components/learn-status-chips";
 import CharacterChip from "@/components/character-chip";
+import ProfileMenu from "@/components/profile-menu";
 import { NavDrawerSections, NavDropdown } from "@/components/nav-menu";
 import FeedbackLink from "@/components/feedback-link";
 import SiteSearch from "@/components/site-search";
@@ -183,11 +184,8 @@ export default function AppNav({
             <SfxMuteButton />
           </span>
           <LookToggle compact className="hidden sm:flex" />
-          <div className="hidden shrink-0 md:block lg:hidden">
-            <CharacterChip progress={progress} />
-          </div>
-          <div className="hidden shrink-0 lg:block">
-            <CharacterChip progress={progress} icon />
+          <div className="shrink-0">
+            <ProfileMenu progress={progress} />
           </div>
 
           <button
@@ -219,6 +217,13 @@ export default function AppNav({
             <div className="mt-2" onClick={() => setOpen(false)}>
               <CharacterChip progress={progress} compact />
             </div>
+            <Link
+              href="/account"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted transition-colors hover:bg-panel hover:text-ink"
+            >
+              Account settings
+            </Link>
             <FeedbackLink
               onClick={() => setOpen(false)}
               label="Send feedback · beta"

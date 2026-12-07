@@ -246,31 +246,18 @@ stage("Question bank (same seeded lesson DB)");
   }
 }
 
-// The account team draft slices one supplied 8×4 sprite. Every active NFL
-// team must own exactly one in-bounds cell or a profile can show another
-// team's owl without throwing an error.
+// The team you pick is your mark everywhere (components/player-mark.tsx):
+// its crest, from teamCrest(). Every one of the 32 teams on the draft board
+// needs one, or a profile falls back to the placeholder without saying why.
 {
-  const fs = await import("node:fs");
   const avatars = await loadProjectTs(path.join(root, "lib/nfl-team-avatars.ts"), root);
+  const colors = await loadProjectTs(path.join(root, "lib/team-colors.ts"), root);
   const order = avatars.NFL_TEAM_ORDER;
-  const teams = avatars.NFL_TEAM_AVATARS;
-  if (!fs.existsSync(path.join(root, "public/avatars/nfl-team-owls.jpg"))) {
-    problems.push("team avatars: public/avatars/nfl-team-owls.jpg is missing");
-  }
   if (order.length !== 32 || new Set(order).size !== 32) {
-    problems.push(`team avatars: expected 32 unique abbreviations, found ${order.length} entries / ${new Set(order).size} unique`);
+    problems.push(`team marks: expected 32 unique abbreviations, found ${order.length} entries / ${new Set(order).size} unique`);
   }
-  const cells = new Set();
-  for (const team of teams) {
-    if (team.col < 0 || team.col > 7 || team.row < 0 || team.row > 3) {
-      problems.push(`team avatars: ${team.abbr} maps outside the 8×4 sprite (${team.col}, ${team.row})`);
-    }
-    const cell = `${team.col},${team.row}`;
-    if (cells.has(cell)) problems.push(`team avatars: sprite cell ${cell} is assigned more than once`);
-    cells.add(cell);
-  }
-  if (teams.length !== 32 || cells.size !== 32) {
-    problems.push(`team avatars: expected all 32 sprite cells, found ${teams.length} teams / ${cells.size} cells`);
+  for (const abbr of order) {
+    if (!colors.teamCrest(abbr, 128)) problems.push(`team marks: ${abbr} has no crest`);
   }
 }
 
