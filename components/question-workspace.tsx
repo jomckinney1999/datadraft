@@ -283,18 +283,25 @@ export default function QuestionWorkspace({
   const [draftRestored, setDraftRestored] = useState(false);
   /** On the learner's saved-for-later list. */
   const [saved, setSaved] = useState(false);
-  // On today's daily, switching sport (the header's switcher) opens that
-  // sport's daily. Not on a friend's challenge link: they came for this one.
+  // Switching sport opens that sport's Question of the Day. On today's SQL
+  // daily the ids are already here; every other question asks the server.
+  // Not on a friend's challenge link: they came for this one.
   const router = useRouter();
   useEffect(() => {
-    if (!sportDailies || challenge) return;
+    if (challenge) return;
     const on = (e: Event) => {
       const next = (e as CustomEvent<Sport>).detail;
-      if (isSport(next) && sportDailies[next] !== question.id) router.push(`/questions/${sportDailies[next]}`);
+      if (!isSport(next)) return;
+      const id = sportDailies?.[next];
+      if (id) {
+        if (id !== question.id) router.push(`/questions/${id}`);
+      } else if (sportOfTables(question.tables) !== next) {
+        router.push(`/questions/of-the-day/${next}`);
+      }
     };
     window.addEventListener("datadraft:sport", on);
     return () => window.removeEventListener("datadraft:sport", on);
-  }, [sportDailies, challenge, question.id, router]);
+  }, [sportDailies, challenge, question.id, question.tables, router]);
   // A question on one sport's data puts the whole site on that sport (the
   // switcher, the nav, the bank), so opening the baseball daily from anywhere
   // lands you on the baseball site. The inline script below does it before
