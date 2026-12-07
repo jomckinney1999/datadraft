@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { loadProgress } from "@/lib/progress";
+import { loadProgress, onProgressChange } from "@/lib/progress";
 
 /**
  * The course this lesson belongs to, built on the server
@@ -52,6 +52,9 @@ export default function LessonOutline({
   useEffect(() => {
     setOpenUnitId(unitId);
   }, [unitId]);
+
+  // Redraw when progress changes, including a pull from another device.
+  useEffect(() => onProgressChange(() => setCompleted(new Set(loadProgress().completedLessons))), []);
 
   useEffect(() => {
     setCompleted(new Set(loadProgress().completedLessons));
