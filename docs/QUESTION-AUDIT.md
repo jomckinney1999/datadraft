@@ -109,9 +109,36 @@ Steps 2 and 3 are derived, not typed, so they can't drift from the key. They're 
 - The verifier fails a question with fewer than two steps, and a shape that leaks a lowercase name, a number or a quoted value.
 - Timed screens and the daily cards still show no hints.
 
+## Added: core Python, graded by calling a function
+
+The bank's first function-graded questions: 22 core-Python problems in `lib/questions-python.ts` (6 easy, 12 medium, 4 hard). The learner writes a function, and the grader calls it on test cases.
+
+**How grading works** (`lib/fn-tests.ts`, run by `runFunctionTests` in `lib/runtimes.ts`):
+
+- Each question has `tests`: a call like `cap_pair([25], 50)` and the `repr()` the key returns for it. Tests without a `hidden` label are the examples shown on the page; hidden ones carry a label saying what they check ("one player whose salary is half the cap").
+- **Run** calls the function on the examples. **Submit** calls it on every test and grades each against its stored `expect`, so the browser never runs the key. Numbers compare within 1e-9, so `0.1 + 0.2` isn't a miss.
+- The learner's code runs in a **fresh namespace** every time. Pyodide keeps one interpreter per page, so without that, a function from an earlier run could answer for code that no longer defines it.
+- Their own `print()` output is shown apart from the results.
+- A miss names the first failing test. For an example it shows what was expected; for a hidden test only the label and what came back, never the answer.
+- A function question loads **Pyodide without pandas**, ~6 MB instead of ~12, measured as the gzipped size of the core files.
+
+**What each question has:** an ask, a situation, a Return line that is the function's signature and what it returns, a `def` starter, a hint, and an explain that says why the edge cases matter. Topics come from tags only (the pandas rules would misread plain Python). Three new LeetCode-style topics hold them: **Hash maps & counting** (8), **Two pointers & windows** (4) and **Stacks & queues** (4). The hint ladder's third step for these is the key's control flow with every name and value blanked (`def …(…):`, `for … in enumerate(…):`, `return …`), with method wording written for plain Python.
+
+**How they were checked:**
+
+- Every key was run in CPython 3.13 first, and every `expect` was copied from its `repr()` by script, never typed.
+- The verifier runs each key in Pyodide on every test and fails a question whose `expect` disagrees, that has fewer than 4 tests, no example, no hidden test, or no hidden test on empty input.
+- **Each question has a known-wrong answer in the verifier**, written as the slip its edge cases are there to catch (max of a dict that ignores the tie rule, a window whose start moves backwards, a stack popped when empty…). The verifier fails if any of the 22 passes every test. On its first run it caught one: Longest Gain's "no play that gained yards" test included a 0, so `max(plays)` passed it. The test is now `[-3, -7]`.
+- The verifier also checks that a run which defines nothing fails every test (the fresh namespace), and that a learner's print stays out of the results.
+- **In the browser:** a production build driven by Playwright at 1280px and 390px on Salary Cap Pair. A wrong answer failed the shown example and the hidden half-the-cap test, a right answer was accepted, and nothing scrolled sideways. Pyodide was served from the local package, because this environment can't reach its CDN.
+
+**Not done:** there's no time limit, so an infinite loop hangs the tab, as it already could on the pandas questions. A Web Worker with a timeout would fix both.
+
+They join the Python daily from 2026-12-08, so the next 22 Python dailies are these, one a day. They show no player faces: their data is made up in each test.
+
 ## Curriculum map
 
-**By language and difficulty**
+**By language and difficulty** (at the audit, before the core-Python set: Python is now 15 easy, 27 medium, 8 hard, 50 in all)
 
 | | Easy | Medium | Hard | Total |
 |---|---|---|---|---|
@@ -152,7 +179,7 @@ Steps 2 and 3 are derived, not typed, so they can't drift from the key. They're 
 
 ### Gaps, in priority order
 
-1. **Core Python has no questions.** All 28 Python questions are pandas. Nothing practises lists, dicts, sets, loops, functions or edge cases (empty input, ties, duplicates), which is what a Python screen opens with and what "LeetCode" means to most people. It needs a function-graded format: the learner writes a function, and hidden test cases call it, including the edge cases. Printed-output grading can't test edge cases. This is the biggest gap and is **not built**.
+1. ~~**Core Python has no questions.**~~ **Addressed the same day; see "Added: core Python" below.** All 28 Python questions were pandas. Nothing practised lists, dicts, sets, loops, functions or edge cases (empty input, ties, duplicates), which is what a Python screen opens with and what "LeetCode" means to most people.
 2. **Python, R and Excel are thin at the hard end:** 4, 5 and 5 hard questions. Python has no joins beyond two merges, no dates, no reshaping beyond one pivot. R has no cleaning, dates or set logic.
 3. **Statistics and reshaping are under-served everywhere**: 10 and 5 questions. Analyst screens ask for medians, percentiles and pivots often.
 4. **MLB and NBA are SQL-only, with 4 and 5 hard questions.** Their daily rotations are 26 and 27 days long, so they repeat within a month.
@@ -160,7 +187,7 @@ Steps 2 and 3 are derived, not typed, so they can't drift from the key. They're 
 
 ## Recommendations
 
-1. **Build the core-Python set** (gap 1) with function-call test cases: 20 problems, 6 easy, 10 medium and 4 hard. Each needs at least one empty-input case and one tie case. That's a new grader in `lib/runtimes.ts` and a `tests` field on `Question`, plus a verifier pass that runs every test against the key.
+1. ~~Build the core-Python set~~ (done: 22 problems, below). Next for it: a second batch with more recursion, dynamic programming and binary search, and a stacks/queues batch so that topic isn't at the minimum of four.
 2. Write the next Python, R and Excel batches at the hard end, aimed at the empty cells in the topic table.
 3. Reread the lessons with the same four questions this pass used on the bank. They have ~1000 exercises, and this audit didn't cover them.
 4. Regrade fireworks-show when the warm-up rotation next re-deals.

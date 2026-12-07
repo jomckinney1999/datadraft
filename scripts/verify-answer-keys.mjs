@@ -46,18 +46,22 @@ const excelData = await loadProjectTs(path.join(root, "lib/excel-data.ts"), root
 
 // One Pyodide for the whole run. Booting it twice doubles a slow step, and
 // the second copy would be identical anyway.
+// pandas is loaded on the first run that needs it: the function-graded
+// questions are plain Python, and run where pandas can't be downloaded.
 let pyHandle = null;
-async function getPy() {
-  if (!pyHandle) {
-    pyHandle = await loadPyodide();
+let pandasReady = false;
+async function getPy(core = false) {
+  if (!pyHandle) pyHandle = await loadPyodide();
+  if (!core && !pandasReady) {
     await pyHandle.loadPackage("pandas");
+    pandasReady = true;
   }
   return pyHandle;
 }
 
 /** Run code and report what it printed, the way the browser grades it. */
-async function runPython(code) {
-  const py = await getPy();
+async function runPython(code, core = false) {
+  const py = await getPy(core);
   let out = "";
   py.setStdout({ batched: (t) => (out += t + "\n") });
   py.setStderr({ batched: (t) => (out += t + "\n") });
@@ -67,6 +71,44 @@ async function runPython(code) {
     return { stdout: out, error: String(e).split("\n").filter(Boolean).pop() };
   }
   return { stdout: out, error: null };
+}
+
+// ── Function-graded Python (lib/fn-tests.ts) ──────────────────────
+// The browser grades a learner's function against each test's stored
+// `expect`, never running the key, so the key has to agree with every one.
+const fnTests = await loadProjectTs(path.join(root, "lib/fn-tests.ts"), root);
+let questionFn = 0;
+async function runFn(code, tests) {
+  const res = await runPython(fnTests.fnHarness(code, tests.map((t) => t.call)), true);
+  if (res.error) return { error: res.error, results: null, printed: "" };
+  const { printed, raw } = fnTests.readHarness(res.stdout);
+  return { error: raw ? null : "the harness printed no results", results: raw ? fnTests.gradeTests(tests, raw) : null, printed };
+}
+async function checkFnQuestion(q, label) {
+  const out = [];
+  const visible = q.tests.filter((t) => !t.hidden);
+  const hidden = q.tests.filter((t) => t.hidden);
+  if (q.tests.length < 4) out.push(`${label} has ${q.tests.length} tests; a function question needs at least 4`);
+  if (!visible.length) out.push(`${label} shows no example: every test is hidden`);
+  if (!hidden.length) out.push(`${label} has no hidden test`);
+  if (!hidden.some((t) => /empty|\bno\b|nothing|scoreless/.test(t.hidden))) {
+    out.push(`${label} has no hidden test on empty input (label it "an empty …" or "no …")`);
+  }
+  if (q.setup) out.push(`${label} is function-graded but has a setup; the tests carry their own data`);
+  if (!q.starter || !/^def\s/.test(q.starter)) out.push(`${label} starter should open the function with def`);
+  const ids = new Set();
+  for (const t of q.tests) {
+    if (ids.has(t.call)) out.push(`${label} repeats the test ${t.call}`);
+    ids.add(t.call);
+  }
+  const key = await runFn(q.expected, q.tests);
+  if (key.error) return [...out, `${label} key didn't run: ${key.error}`];
+  if (key.printed) out.push(`${label} key prints "${key.printed.slice(0, 40)}"; a function key returns its answer`);
+  for (const r of key.results) {
+    if (r.raised) out.push(`${label} key raised on ${r.test.call}: ${r.got}`);
+    else if (r.got !== r.test.expect) out.push(`${label} test ${r.test.call} expects ${r.test.expect}, but the key returns ${r.got}`);
+  }
+  return out;
 }
 
 const SQL = await initSqlJs();
@@ -471,8 +513,15 @@ for (const q of questions.QUESTIONS) {
   // Python and R are graded on printed output against a shared prelude, so
   // the prelude is part of the answer key and a missing one silently grades
   // every learner wrong.
-  if ((q.lang === "python" || q.lang === "r") && !q.setup) {
+  if ((q.lang === "python" || q.lang === "r") && !q.setup && !q.tests?.length) {
     problems.push(`${label} is ${q.lang} but has no \`setup\` — there is no data for the code to run against`);
+  }
+
+  if (q.lang === "python" && q.tests?.length) {
+    questionPy++;
+    questionFn++;
+    problems.push(...(await checkFnQuestion(q, label)));
+    continue;
   }
 
   if (q.lang === "python") {
@@ -1036,6 +1085,7 @@ let doctorChecked = 0;
       const shape = steps.find((s) => s.label === "The shape");
       if (shape && q.lang === "sql" && /'|\d|\b[a-z_]+\b/.test(shape.code)) problems.push(`Question ${q.id}: the hint ladder's shape gives away part of the key (${shape.code.match(/'|\d|\b[a-z_]+\b/)[0]})`);
       if (shape && q.lang === "excel" && /[a-z0-9$:"]/.test(shape.code.slice(1))) problems.push(`Question ${q.id}: the hint ladder's shape gives away part of the formula`);
+      if (shape && q.tests?.length && /['"\d]/.test(shape.code)) problems.push(`Question ${q.id}: the hint ladder's shape gives away a value from the key`);
     }
     console.log(`hint ladder rungs      : ${rungs} (${qsT.QUESTIONS.length} questions, none giving away its key)`);
   }
@@ -1351,6 +1401,70 @@ print(dict(df["team"].value_counts().head(4)))`);
   if (rt.outputsMatch(wrong.stdout, key.stdout)) {
     problems.push("grading can't tell a wrong printed dict from the right one");
   }
+}
+
+// Function grading (lib/fn-tests.ts) behaves as the workspace relies on:
+// each run starts from a fresh namespace, a learner's own prints stay apart
+// from the results, and the mistakes people actually make fail a test. Each
+// wrong answer below is a real slip, and a test set that passes it isn't
+// testing the edge case it claims to.
+{
+  const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
+  const fnQ = (id) => qs.QUESTIONS.find((x) => x.id === id);
+  const top = fnQ("fn-top-scorer");
+  await runFn(top.expected, top.tests);
+  const empty = await runFn("x = 1", top.tests);
+  if (!empty.results || empty.results.some((r) => !r.raised)) {
+    problems.push("function grading leaks a definition from an earlier run: code that defines nothing still passed a test");
+  }
+  if (empty.results && fnTests.failSentence(empty.results)?.startsWith("There's no function") !== true) {
+    problems.push("a missing function isn't reported as missing");
+  }
+  const noisy = await runFn(`print("hello")\n${top.expected}`, top.tests);
+  if (noisy.printed !== "hello" || noisy.results?.some((r) => !r.pass)) {
+    problems.push("a learner's own print() gets mixed up with the test results");
+  }
+  if (!fnTests.reprsMatch("0.30000000000000004", "0.3") || fnTests.reprsMatch("0.31", "0.3") || fnTests.reprsMatch("'3'", "3")) {
+    problems.push("reprsMatch: float tolerance or str/number distinction is wrong");
+  }
+  const WRONG = [
+    ["fn-top-scorer", "def top_scorer(points):\n    return max(points, key=points.get)"],
+    ["fn-longest-gain", "def longest_gain(plays):\n    return max(plays) if plays else 0"],
+    ["fn-roster-count", "def count_positions(roster):\n    return {p: roster.count(p) for p in sorted(set(roster))}"],
+    ["fn-duplicate-numbers", "def has_duplicate(numbers):\n    seen = set()\n    for n in numbers:\n        if n and n in seen:\n            return True\n        seen.add(n)\n    return False"],
+    ["fn-completion-rate", "def completion_pct(completions, attempts):\n    return round(completions / attempts * 100, 1)"],
+    ["fn-box-score-name", "def box_name(full_name):\n    first, *rest = full_name.split(' ')\n    return first[0] + '.' + ' '.join(rest)"],
+    ["fn-win-streak", "def longest_win_streak(results):\n    best = run = 0\n    for r in results:\n        if r == 'W':\n            run += 1\n        elif r == 'L':\n            best = max(best, run)\n            run = 0\n    return best"],
+    ["fn-standings", "def standings(games):\n    wins = {}\n    for h, a, hp, ap in games:\n        w = h if hp > ap else a\n        wins[w] = wins.get(w, 0) + 1\n    return sorted(wins.items(), key=lambda t: (-t[1], t[0]))"],
+    ["fn-cap-pair", "def cap_pair(salaries, cap):\n    where = {s: i for i, s in enumerate(salaries)}\n    for i, s in enumerate(salaries):\n        if cap - s in where:\n            return (i, where[cap - s])\n    return None"],
+    ["fn-hot-stretch", "def best_stretch(points, k):\n    if len(points) < k:\n        return None\n    best = 0\n    for i in range(len(points) - k + 1):\n        best = max(best, sum(points[i:i + k]))\n    return round(best, 1)"],
+    ["fn-under-the-cap", "def best_pair_under(salaries, cap):\n    best = None\n    for a in salaries:\n        for b in salaries:\n            if a + b <= cap and (best is None or a + b > best):\n                best = a + b\n    return best"],
+    ["fn-undo-button", "def final_score(log):\n    pts = {'TD': 6, 'XP': 1, '2PT': 2, 'FG': 3, 'SAFETY': 2}\n    s = []\n    for e in log:\n        if e == 'UNDO':\n            s.pop()\n        else:\n            s.append(pts[e])\n    return sum(s)"],
+    ["fn-rolling-average", "def rolling_avg(points, k):\n    return [round(sum(points[i:i + k]) / k, 1) for i in range(len(points))]"],
+    ["fn-team-rosters", "def by_team(players):\n    teams = {}\n    for name, team in players:\n        teams.setdefault(team, []).append(name)\n    return teams"],
+    ["fn-points-by-quarter", "def by_quarter(scores):\n    t = [0, 0, 0, 0]\n    for q, p in scores:\n        if q <= 4:\n            t[q - 1] += p\n    return t"],
+    ["fn-lead-changes", "def lead_changes(scores):\n    n, last = 0, None\n    for h, a in scores:\n        now = 'h' if h > a else 'a' if a > h else None\n        if last and now != last:\n            n += 1\n        last = now\n    return n"],
+    ["fn-top-n-ties", "def top_n(points, n):\n    return [p for p, _ in sorted(points.items(), key=lambda t: (-t[1], t[0]))[:n]]"],
+    ["fn-fresh-opponents", "def longest_fresh_run(opponents):\n    last, start, best = {}, 0, 0\n    for i, t in enumerate(opponents):\n        if t in last:\n            start = last[t] + 1\n        last[t] = i\n        best = max(best, i - start + 1)\n    return best"],
+    ["fn-games-until-better", "def games_until_better(points):\n    out = [0] * len(points)\n    st = []\n    for i, p in enumerate(points):\n        while st and points[st[-1]] <= p:\n            j = st.pop()\n            out[j] = i - j\n        st.append(i)\n    return out"],
+    ["fn-injury-windows", "def merge_windows(windows):\n    m = []\n    for s, e in sorted(windows):\n        if m and s <= m[-1][1]:\n            m[-1] = (m[-1][0], max(m[-1][1], e))\n        else:\n            m.append((s, e))\n    return m"],
+    ["fn-best-lineup", "def best_lineup(players):\n    slots = {'QB': 1, 'RB': 2, 'WR': 3, 'TE': 1}\n    by = {}\n    for n, p, pts in players:\n        by.setdefault(p, []).append(pts)\n    total, left = 0.0, []\n    for p, s in by.items():\n        s.sort(reverse=True)\n        total += sum(s[:slots.get(p, 0)])\n        left += s[slots.get(p, 0):]\n    return round(total + (max(left) if left else 0), 1)"],
+    ["fn-rolling-waivers", "def run_waivers(order, claims):\n    out = []\n    for player, wanted in claims:\n        w = next((t for t in order if t in wanted), None)\n        out.append((player, w))\n    return out"],
+  ];
+  const fnIds = qs.QUESTIONS.filter((x) => x.tests?.length).map((x) => x.id);
+  for (const id of fnIds) if (!WRONG.some(([w]) => w === id)) problems.push(`${id} has no known-wrong answer in the verifier; add the slip it's meant to catch`);
+  let caught = 0;
+  for (const [id, code] of WRONG) {
+    const q = fnQ(id);
+    if (!q) {
+      problems.push(`known-wrong answer for ${id}, which isn't in the bank`);
+      continue;
+    }
+    const res = await runFn(code, q.tests);
+    if (res.results && res.results.every((r) => r.pass)) problems.push(`${id}: a known-wrong answer passes every test`);
+    else caught++;
+  }
+  console.log(`function questions         : ${questionFn} keys checked against their tests; ${caught} of ${WRONG.length} known-wrong answers caught`);
 }
 
 // The free Spreadsheet's drill book (lib/excel-drills.ts): ungraded, but a
