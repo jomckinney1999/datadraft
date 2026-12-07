@@ -32,7 +32,7 @@ export const SPORT_QUESTIONS: Question[] = [
     lang: "sql",
     tags: ["GROUP BY", "SUM", "ORDER BY", "LIMIT"],
     prompt:
-      "Every 2025 plate appearance is in mlb_batting, one row per player per game. Your group chat wants the home run leaderboard, and they want it now.",
+      "mlb_batting has one row per player per 2025 game, with that game's home runs in hr. Your group chat is arguing about who led the majors in homers; settle it with the top five.",
     returns: "player, hr — most home runs first. Five rows.",
     tables: ["mlb_batting"],
     expected: `SELECT player, SUM(hr) AS hr
@@ -345,7 +345,7 @@ LIMIT 5;`,
     lang: "sql",
     tags: ["Gaps and islands", "ROW_NUMBER", "CTE"],
     prompt:
-      "A hitting streak counts consecutive games with at least one hit. A game where he only walked (no at-bats) doesn't end it. Find every streak of 20 games or more in 2025.",
+      "A hitting streak counts consecutive games with at least one hit. A game with no at-bats (he only walked, say) doesn't end it, so leave those games out. Find every streak of 20 games or more in 2025.",
     returns: "player, streak, started, ended (game dates) — longest first, then player A–Z.",
     tables: ["mlb_batting"],
     expected: `WITH g AS (
@@ -368,7 +368,7 @@ ORDER BY streak DESC, player;`,
     orderMatters: true,
     hint: "Number his games with an at-bat, then number just the games with a hit. Inside a streak the two numbers rise together, so their difference stays the same.",
     explain:
-      "This is gaps and islands: subtracting a second ROW_NUMBER from the first gives every run of consecutive rows its own constant, so GROUP BY that constant is one row per streak. Order by game_id after the date too, or a doubleheader's two games have no order.",
+      "This is gaps and islands: subtracting a second ROW_NUMBER from the first gives every run of consecutive rows its own constant, so GROUP BY that constant is one row per streak. Order by game_id after the date too, or a doubleheader's two games have no order. One simplification: MLB's official rule also ends a streak on a game whose only plate appearance was a sacrifice fly, which this key treats like a walk.",
     art: "hitting-streak",
     added: ADDED,
   },
@@ -1343,7 +1343,7 @@ ORDER BY team, player;`,
     lang: "sql",
     tags: ["Window functions", "Rolling average", "CTE"],
     prompt:
-      "Fantasy managers chase hot streaks. For each player, take the average points over every run of five straight games he played, then keep his best one. Ignore the first four games of a season, which don't have five games behind them yet.",
+      "Fantasy managers chase hot streaks. For each player, take the average points over every run of five straight games he played, then keep his best one. Skip each player's first four games, which don't have five games behind them yet.",
     returns: "player, best_five (rounded to 1 decimal) — best first. Three rows.",
     tables: ["nba_box_scores"],
     expected: `WITH r AS (
