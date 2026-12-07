@@ -114,7 +114,12 @@ export const FREE_ALLOWANCE = {
   screenSprints: 1,
   /** Cases: the first one in the list. */
   cases: 1,
+  /** Ask Coach, per day, once the paywall is on and there is no Pass. */
+  coachPerDay: 8,
 } as const;
+
+/** Ask Coach per day with a Season Pass, and while the paywall is still off. */
+export const PASS_COACH_PER_DAY = 40;
 
 export function hasPass(feature: PassFeature, progress?: Pick<Progress, "seasonPass"> | null): boolean {
   void feature;

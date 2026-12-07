@@ -15,17 +15,21 @@ import type { Finding } from "@/lib/query-doctor";
 import { usePass } from "@/lib/use-pass";
 import { spendDoctor } from "@/lib/pass-meter";
 import { leagueDay } from "@/lib/league-day";
+import { attemptTally, loadAttempts, type AttemptKind } from "@/lib/attempt-log";
 
 export default function QueryDoctorPanel({
   findings,
   sql,
   prompt,
   returns,
+  questionId,
 }: {
   findings: Finding[];
   sql: string;
   prompt: string;
   returns: string;
+  /** When set, Ask Coach hears how many graded tries this question already took. */
+  questionId?: string;
 }) {
   const [coach, setCoach] = useState<{ state: "idle" | "loading" | "done" | "off" | "limited" | "offer"; text?: string }>({ state: "idle" });
 
@@ -55,6 +59,9 @@ export default function QueryDoctorPanel({
   async function ask() {
     setCoach({ state: "loading" });
     try {
+      const rows = questionId ? loadAttempts()[questionId] ?? [] : [];
+      const last = rows[rows.length - 1];
+      const tally = attemptTally(rows);
       const res = await fetch("/api/coach", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -64,10 +71,13 @@ export default function QueryDoctorPanel({
           prompt: `${prompt}\nReturn: ${returns}`,
           learnerAnswer: sql,
           findings: findings.map((f) => `${f.title} ${f.detail}`).join("\n"),
+          attempts: last
+            ? { tries: tally.tries, lastKind: last.kind satisfies AttemptKind, hints: last.hints }
+            : undefined,
         }),
       });
-      const body = (await res.json()) as { text?: string };
-      if (res.status === 429) setCoach({ state: "limited" });
+      const body = (await res.json()) as { text?: string; scope?: string };
+      if (res.status === 429) setCoach({ state: "limited", text: body.scope === "day" ? "day" : "hour" });
       else setCoach(res.ok && body.text ? { state: "done", text: body.text } : { state: "off" });
     } catch {
       setCoach({ state: "off" });
@@ -104,7 +114,11 @@ export default function QueryDoctorPanel({
         {coach.state === "loading" && <p className="font-mono text-[11px] text-ink-muted">Coach is reading your query…</p>}
         {coach.state === "done" && <p className="text-sm leading-relaxed text-ink">{coach.text}</p>}
         {coach.state === "limited" && (
-          <p className="text-xs text-ink-muted">You&apos;ve asked Coach a lot this hour. The notes above still hold — try again in a bit.</p>
+          <p className="text-xs text-ink-muted">
+            {coach.text === "day"
+              ? "That's today's Coach questions. The notes above still hold — they come back tomorrow."
+              : "You've asked Coach a lot this hour. The notes above still hold — try again in a bit."}
+          </p>
         )}
         {coach.state === "off" && (
           <p className="text-xs text-ink-muted">
