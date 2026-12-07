@@ -27,6 +27,7 @@
  * did is how people debug, and hiding it behind a grade would teach guessing.
  */
 
+import { pushIfSignedIn } from "@/lib/session-hint";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -561,6 +562,7 @@ export default function QuestionWorkspace({
           day,
           prevDay,
         );
+        pushIfSignedIn();
         setReward({
           xp: firstSolve ? DIFFICULTY_XP[question.difficulty] : 0,
           tickets: (firstSolve ? 5 : 1) + (isQotd ? 10 : 0),
