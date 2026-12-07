@@ -96,6 +96,7 @@ export const NAV: NavSection[] = [
         title: "Learn",
         items: [
           { href: "/learn", label: "All courses", blurb: "SQL, Python, Excel, R and more, one short lesson at a time" },
+          { href: "/learn#paths", label: "Paths", blurb: "Analyst or engineer. Finished lessons stay finished if you switch." },
         ],
         chips: {
           title: "Pick a language",
