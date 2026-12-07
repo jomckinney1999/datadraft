@@ -23,7 +23,7 @@ import {
   statsFrom,
   type BadgeStats,
 } from "@/lib/achievements";
-import { displayStreak, loadProgress } from "@/lib/progress";
+import { displayStreak, loadProgress, onProgressChange } from "@/lib/progress";
 import { HofCabinet, HofSlot } from "@/components/hof-trophy";
 import { playSfx } from "@/lib/sfx";
 
@@ -31,6 +31,13 @@ export default function TrophyCase() {
   const [stats, setStats] = useState<BadgeStats | null>(null);
   const [streak, setStreak] = useState(0);
   const announced = useRef(false);
+
+  // Redraw when progress changes, including a pull from another device.
+  useEffect(() => onProgressChange(() => {
+    const p = loadProgress();
+    setStats(statsFrom(p));
+    setStreak(displayStreak(p));
+  }), []);
 
   useEffect(() => {
     const p = loadProgress();
