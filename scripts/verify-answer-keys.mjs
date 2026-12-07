@@ -1001,6 +1001,24 @@ let draftChecked = 0;
       }
     }
     scout.addResults(db, data);
+    if (meta.season === 2024) {
+      const dv = await loadProjectTs(path.join(root, "lib/draft-value.ts"), root);
+      const grade = await loadProjectTs(path.join(root, "lib/sql-grade.ts"), root);
+      const first = { scoreboard: "Lamar Jackson", steals: "Bo Nix", busts: "Christian McCaffrey" };
+      for (const q of dv.DRAFT_VALUE) {
+        draftChecked++;
+        try {
+          const got = grade.execGrid(db, q.expected);
+          if (!got.values.length) problems.push(`ADP vs Outcome "${q.id}" returns no rows`);
+          else if (got.values.length !== 5) problems.push(`ADP vs Outcome "${q.id}" returned ${got.values.length} rows`);
+          else if (got.values[0][0] !== first[q.id]) problems.push(`ADP vs Outcome "${q.id}" leads with ${got.values[0][0]}, expected ${first[q.id]}`);
+          const wrong = grade.execGrid(db, "SELECT player FROM players ORDER BY adp LIMIT 1");
+          if (grade.resultsMatch(wrong, got, true)) problems.push(`ADP vs Outcome "${q.id}" accepts a one-column query`);
+        } catch (e) {
+          problems.push(`ADP vs Outcome "${q.id}" failed: ${e.message}`);
+        }
+      }
+    }
     try {
       if (!db.exec(scout.resultsQuery(data))[0]?.values.length) problems.push(`${tag}: the results query returns nothing`);
     } catch (e) {
