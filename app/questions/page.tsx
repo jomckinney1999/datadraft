@@ -9,7 +9,7 @@ const LANGS: QuestionLang[] = ["sql", "python", "r", "excel"];
 
 /** The day's card shows the question, never its key, prelude or hints. */
 function forCard(q: Question): Question {
-  return { ...q, expected: "", setup: undefined, starter: undefined, hint: "", explain: "" };
+  return { ...q, expected: "", setup: undefined, starter: undefined, hint: "", explain: "", tests: undefined };
 }
 
 export const metadata: Metadata = {

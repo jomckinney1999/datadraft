@@ -20,6 +20,8 @@ type Lang = "sql" | "python" | "r" | "excel";
 /** Most telling first: a streak question is also an aggregation question. */
 const PRIORITY: TopicId[] = [
   "streaks",
+  "stacks",
+  "pointers",
   "running",
   "ranking",
   "window",
@@ -31,28 +33,54 @@ const PRIORITY: TopicId[] = [
   "strings",
   "cleaning",
   "joins",
+  "hashing",
   "conditional",
   "aggregation",
   "sorting",
   "filtering",
 ];
 
-/** How this kind of problem usually goes. `frame` is pandas and dplyr. */
-const METHOD: Record<TopicId, { sql: string; frame: string; excel: string }> = {
+/**
+ * How this kind of problem usually goes. `frame` is pandas and dplyr;
+ * `core` is plain Python, for the function-graded questions, and falls back
+ * to `frame` where a topic has none.
+ */
+const METHOD: Record<TopicId, { sql: string; frame: string; excel: string; core?: string }> = {
+  hashing: {
+    sql: "GROUP BY is SQL's hash map: one bucket per key, an aggregate per bucket.",
+    frame: "value_counts() or groupby() build the buckets for you.",
+    excel: "COUNTIF and SUMIF total one bucket at a time; a UNIQUE list gives you the keys.",
+    core: "A dict is a hash map: one entry per key, looked up instantly. d.get(key, 0) + 1 counts, d.setdefault(key, []).append(x) groups, and checking `in d` before you add is how you find a partner or a repeat in one pass.",
+  },
+  pointers: {
+    sql: "A frame clause (ROWS BETWEEN … PRECEDING AND CURRENT ROW) is a sliding window.",
+    frame: "rolling(k) slides a window along the rows.",
+    excel: "A range that moves when you fill it down (B2:B4, then B3:B5) is a sliding window.",
+    core: "Two indexes walking the list replace a loop inside a loop. A window keeps a running total (or a dict) and updates it as one item comes in and one goes out. Two pointers from both ends of a sorted list move inward, each step ruling out a whole row of pairs.",
+  },
+  stacks: {
+    sql: "SQL has no stack; a running count of opens minus closes with SUM() OVER plays the same part.",
+    frame: "Walk the rows with a plain Python list as the stack.",
+    excel: "Work it down a helper column, one row at a time.",
+    core: "A list is a stack: append() pushes, pop() takes the newest, and stack[-1] peeks. Use one when the most recent unfinished thing is the one you deal with next. Popping from the front, or a collections.deque, makes it a queue: first in, first out. Check it isn't empty before you pop.",
+  },
   streaks: {
     sql: "Runs are gaps and islands. Either number every row with ROW_NUMBER, number just the rows that qualify, and subtract (the difference stays the same inside a run), or flag each row that starts a new run with LAG and take a running SUM of the flags. Then GROUP BY the run.",
     frame: "Mark where a run breaks (the condition changes from the row before), take a cumulative sum of the breaks to label each run, then count the rows per label. In R, rle() does the run lengths for you.",
     excel: "Work down a helper column: the run so far is the cell above plus one when the row qualifies, and zero when it doesn't. The longest run is the MAX of that column.",
+    core: "Walk the list with two numbers: the current run and the best so far. The current run grows when the item qualifies and goes back to 0 when it doesn't; update the best on every step, so a run that lasts to the end still counts.",
   },
   running: {
     sql: "Each row needs something from the rows before it: a running SUM() OVER (ORDER BY …) for a total, LAG() for the row before. Sort inside the OVER, not just at the end.",
     frame: "Sort first, then cumsum(), diff() or shift() within a groupby. A running calculation on unsorted rows runs in the wrong order without an error.",
     excel: "A running total is a SUM whose range starts anchored ($B$2) and ends relative (B2), so it grows as you fill it down.",
+    core: 'Keep what you need from the items before (the last value, who led last, a running total) in a variable as you loop, and compare each item with it before you update it.',
   },
   ranking: {
     sql: "Rank inside each group with RANK() or ROW_NUMBER() OVER (PARTITION BY … ORDER BY …) in a CTE, then keep the ranks you want in the outer query. WHERE can't see a window function directly.",
     frame: "Sort, then take the top rows per group: groupby(...).head(n), nlargest, or rank(method=...) with a filter. Decide what a tie should do before you pick the method.",
     excel: "RANK.EQ gives a position; LARGE and SMALL give the value at a position. Pair one with a lookup to get the name that goes with it.",
+    core: 'Sort with a key (sorted(items, key=lambda x: (-x[1], x[0])) puts the biggest first and breaks ties by name), then decide what a tie at the cutoff means before you slice.',
   },
   window: {
     sql: "You need a group's number on every row, not one row per group: that's a window function, an aggregate with OVER (PARTITION BY …). Compute it in a CTE, then compare or filter outside.",
@@ -68,6 +96,7 @@ const METHOD: Record<TopicId, { sql: string; frame: string; excel: string }> = {
     sql: "Think in sets: what should be there, minus what is. NOT EXISTS, EXCEPT, or a LEFT JOIN that keeps the rows that matched nothing (IS NULL).",
     frame: "Compare two sets of keys: isin() with ~ for 'not in', or a merge with indicator=True and keep 'left_only'.",
     excel: "COUNTIF of the value in the other list is 0 when it isn't there. Use that as the test.",
+    core: "A set answers 'have I seen this before?' instantly. Add each item as you go and check `in seen` first.",
   },
   statistics: {
     sql: "Work out the parts the statistic needs (counts, sums, sums of squares, or a row's position in order) one step at a time, then combine them.",
@@ -88,6 +117,7 @@ const METHOD: Record<TopicId, { sql: string; frame: string; excel: string }> = {
     sql: "Build or pick apart text with SUBSTR, INSTR, REPLACE and ||. Work on one example value until it comes out right, then run it on the whole column.",
     frame: "The .str accessor (stringr in R) works on the whole column at once: split, slice, replace and contains.",
     excel: "LEFT, MID, FIND, SUBSTITUTE and & build or take apart text. Try the formula on one cell before filling it down.",
+    core: "split() with no argument splits on any run of spaces; ' '.join(parts) puts them back. Slicing and indexing (s[0], parts[1:]) do the rest. Try it on the awkward examples first.",
   },
   cleaning: {
     sql: "Look for what's missing or messy before you count: IS NULL finds the gaps, COALESCE fills them, and the denominator has to match the rows you mean.",
@@ -103,16 +133,19 @@ const METHOD: Record<TopicId, { sql: string; frame: string; excel: string }> = {
     sql: "Label or count rows by a rule with CASE WHEN … THEN … ELSE … END. Inside SUM or AVG it counts or averages only the rows the rule picks.",
     frame: "np.where, pd.cut, or a boolean mask turns a rule into a column (if_else or case_when in R).",
     excel: "IF picks between two answers; nest IFs (or use IFS) for more. COUNTIFS and SUMIFS apply the rule while they add up.",
+    core: 'Handle the special case first with an if (a zero, an empty input), then do the normal calculation.',
   },
   aggregation: {
     sql: "Decide what one row of the answer is, GROUP BY that, and aggregate everything else. A condition on a total goes in HAVING, because WHERE runs before the groups exist.",
     frame: "groupby what one row of the answer is, then agg. Name the outputs so the columns come out the way the question asks.",
     excel: "SUMIFS, COUNTIFS and AVERAGEIFS add up only the rows that match: the range to add first, then range and criterion pairs.",
+    core: 'max(), min() and sum() work on any iterable. Filter first with a comprehension, and decide what an empty input should give: max() of nothing raises an error, unless you pass default=.',
   },
   sorting: {
     sql: "ORDER BY what 'best' means, in the right direction, with a tie-break, then LIMIT. Without the tie-break the rows at the cut can come back in any order.",
     frame: "sort_values on what 'best' means (ascending=False for biggest first), then head(n). Pass a list to sort by a tie-break too.",
     excel: "LARGE or MAX finds the value; a lookup on it finds the row it belongs to.",
+    core: 'sorted() takes a key. A tuple key sorts by several things at once, and negating a number flips its direction: key=lambda x: (-x[1], x[0]).',
   },
   filtering: {
     sql: "Keep the rows you want with WHERE, combining conditions with AND and OR (and brackets when you mix them). Every condition is about one row.",
@@ -227,6 +260,48 @@ export function callChain(code: string, lang: "python" | "r"): string {
   return `${lang === "python" ? "Calls, in order" : "Functions, in order"}: ${seen.join(" → ")}`;
 }
 
+/**
+ * A plain-Python key's control flow: each line's statement kept (def, for,
+ * if, return, an assignment) with names, values and expressions blanked,
+ * and the functions and methods it calls named in a comment. Empty
+ * containers stay, since starting from {} or [] is part of the shape.
+ */
+export function pythonSkeleton(code: string): string {
+  const blank = (expr: string) => (/^(\{\}|\[\]|set\(\))$/.test(expr.trim()) ? expr.trim() : "…");
+  const out: string[] = [];
+  for (const raw of code.replace(/#[^\n]*/g, "").split("\n")) {
+    if (!raw.trim()) continue;
+    const indent = raw.match(/^\s*/)![0];
+    const line = raw.trim();
+    const bare = line.replace(/(["'])(?:\\.|(?!\1).)*\1/g, "''");
+    const calls = Array.from(bare.matchAll(/(\.)?([A-Za-z_]\w*)\s*\(/g))
+      .filter((m) => !/^(def|lambda|if|for|while|return)$/.test(m[2]))
+      .map((m) => (m[1] ? `.${m[2]}` : m[2]));
+    let shape: string;
+    let m: RegExpMatchArray | null;
+    if (/^def\s/.test(line)) {
+      out.push(`${indent}def …(…):`);
+      continue;
+    } else if ((m = line.match(/^for\s.+?\sin\s(.+):$/))) {
+      const iter = m[1].match(/^([A-Za-z_]\w*)\(/);
+      shape = `for … in ${iter ? `${iter[1]}(…)` : "…"}:`;
+    } else if (/^(if|elif|while)\s/.test(line)) {
+      shape = `${line.split(/\s/)[0]} …:`;
+    } else if (/^else\s*:/.test(line)) {
+      shape = "else:";
+    } else if (/^return\b/.test(line)) {
+      shape = line === "return" ? "return" : "return …";
+    } else if ((m = line.match(/^[^=]+?\s*(\+=|-=|\*=|=)\s*(.+)$/)) && !/^[^=]*==/.test(line)) {
+      shape = `… ${m[1]} ${blank(m[2])}`;
+    } else {
+      shape = "…";
+    }
+    const named = calls.filter((n, i) => calls.indexOf(n) === i && !shape.includes(`${n}(`));
+    out.push(`${indent}${shape}${named.length ? `  # ${named.join(", ")}` : ""}`);
+  }
+  return out.join("\n");
+}
+
 /** An Excel key's functions, nested as the key nests them: "ROUND(AVERAGEIFS(…))". */
 export function formulaShape(formula: string): string {
   const tokens = formula.replace(/"[^"]*"/g, '""').match(/[A-Z][A-Z0-9.]*(?=\()|\(|\)/g);
@@ -247,7 +322,7 @@ export type HintStep = { label: string; text: string; code?: string };
  * in so this module stays free of the rules' imports.
  */
 export function hintLadder(
-  q: { lang: Lang; hint: string; expected: string },
+  q: { lang: Lang; hint: string; expected: string; tests?: unknown[] },
   topics: TopicId[],
 ): HintStep[] {
   const steps: HintStep[] = [];
@@ -255,7 +330,8 @@ export function hintLadder(
   const lead = leadTopic(topics);
   if (lead) {
     const m = METHOD[lead];
-    steps.push({ label: "The method", text: q.lang === "sql" ? m.sql : q.lang === "excel" ? m.excel : m.frame });
+    const fn = Boolean(q.tests?.length);
+    steps.push({ label: "The method", text: q.lang === "sql" ? m.sql : q.lang === "excel" ? m.excel : fn ? (m.core ?? m.frame) : m.frame });
   }
   if (q.expected) {
     if (q.lang === "sql") {
@@ -264,6 +340,9 @@ export function hintLadder(
     } else if (q.lang === "excel") {
       const code = formulaShape(q.expected);
       if (code) steps.push({ label: "The shape", text: "The answer's functions, nested as it nests them, with every argument left out:", code });
+    } else if (q.tests?.length) {
+      const code = pythonSkeleton(q.expected);
+      if (code) steps.push({ label: "The shape", text: "The answer's control flow, with every name, value and expression left out (the comments name the built-ins it calls):", code });
     } else {
       const chain = callChain(q.expected, q.lang);
       if (chain) steps.push({ label: "The shape", text: "The answer's calls, with every argument left out:", code: chain });
