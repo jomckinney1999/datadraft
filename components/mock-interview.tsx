@@ -31,7 +31,7 @@ import type { Question } from "@/lib/questions";
 import { DIFFICULTY_XP } from "@/lib/question-meta";
 import { schemaFor } from "@/lib/schema-for";
 import { diagnoseSql } from "@/lib/query-doctor";
-import { resultsMatch } from "@/lib/sql-grade";
+import { resultsMatch, execGrid } from "@/lib/sql-grade";
 import {
   MOCK_FORMATS,
   clock,
@@ -42,6 +42,7 @@ import {
 } from "@/lib/mock-interview";
 import { gameMoment } from "@/lib/big-moments";
 import { useBigMoments } from "@/components/big-moment";
+import EmptyRows from "./empty-rows";
 
 type Live = {
   v: 1;
@@ -401,7 +402,7 @@ function Screen({
     if (!db) return;
     let mine: QueryExecResult | undefined;
     try {
-      mine = db.exec(sql)[0];
+      mine = execGrid(db, sql);
     } catch (e) {
       setResult({ error: e instanceof Error ? e.message : String(e) });
       return;
@@ -540,7 +541,7 @@ function Screen({
               Return line and try again. The report will show you what was off.
             </p>
           )}
-          {result?.grid && <Grid res={result.grid} />}
+          {result?.grid && <Grid res={result.grid} sql={sql} />}
           {result && !result.error && !result.grid && <p className="mt-3 font-mono text-[12px] text-ink-muted">No rows.</p>}
         </section>
       </div>
@@ -548,7 +549,14 @@ function Screen({
   );
 }
 
-function Grid({ res }: { res: QueryExecResult }) {
+function Grid({ res, sql }: { res: QueryExecResult; sql?: string }) {
+  if (!res.values.length) {
+    return (
+      <div className="mt-3 rounded-lg border border-dashed border-panel-border">
+        <EmptyRows sql={sql} compact />
+      </div>
+    );
+  }
   return (
     <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-panel-border">
       <table className="w-full text-left font-mono text-[11.5px]">
@@ -641,7 +649,7 @@ function ReportItem({ q, n, answer, db }: { q: Question; n: number; answer: Mock
     if (solved || !db || !answer.lastSql.trim()) return [];
     const schema = schemaFor(q).map((t) => ({ name: t.table, columns: t.columns }));
     try {
-      const mine = db.exec(answer.lastSql)[0];
+      const mine = execGrid(db, answer.lastSql);
       return diagnoseSql({ sql: answer.lastSql, mine, key: db.exec(q.expected)[0], orderMatters: q.orderMatters ?? false, schema });
     } catch (e) {
       return diagnoseSql({ sql: answer.lastSql, error: e instanceof Error ? e.message : String(e), schema });

@@ -23,12 +23,13 @@ import { sportOfTables } from "@/lib/sport";
 import Link from "next/link";
 import type { Database, QueryExecResult } from "sql.js";
 import type { Question } from "@/lib/questions";
-import { resultsMatch } from "@/lib/sql-grade";
+import { resultsMatch, execGrid } from "@/lib/sql-grade";
 import CodeEditor from "@/components/code-editor";
 import TablePreview from "@/components/table-preview";
 import DifficultyChip from "@/components/difficulty-chip";
 import { FaceCluster } from "@/components/face-cluster";
 import { featuredPlayers } from "@/lib/question-players";
+import EmptyRows from "./empty-rows";
 
 export default function QotdPanel({
   question,
@@ -140,7 +141,7 @@ export default function QotdPanel({
     if (!db) return;
     let mine: QueryExecResult | undefined;
     try {
-      mine = db.exec(sql)[0];
+      mine = execGrid(db, sql);
     } catch (e) {
       setResult(null);
       setVerdict(null);
@@ -293,7 +294,12 @@ export default function QotdPanel({
           </div>
         )}
 
-        {result && (
+        {result && result.values.length === 0 && (
+          <div className="mt-3 rounded-lg border border-dashed border-panel-border">
+            <EmptyRows sql={sql} compact />
+          </div>
+        )}
+        {result && result.values.length > 0 && (
           <div className="mt-3">
             <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
               {result.values.length} row

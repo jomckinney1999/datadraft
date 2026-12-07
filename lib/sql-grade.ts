@@ -5,6 +5,32 @@
 
 import type { QueryExecResult } from "sql.js";
 
+type ExecDb = {
+  exec: (sql: string) => QueryExecResult[];
+  prepare: (sql: string) => { getColumnNames: () => string[]; free: () => unknown };
+};
+
+/**
+ * Run one query for a learner and keep its grid even when it has no rows.
+ * sql.js returns nothing at all for a query that matches no row, not even
+ * its column names, so every page that read `exec(sql)[0]` showed nothing,
+ * and a WHERE that filtered everything out looked like Run doing nothing
+ * (2026-12-07, reported on Workhorse with `game_date LIKE '2025'`). Errors
+ * still throw, as from exec.
+ */
+export function execGrid(db: ExecDb, sql: string): QueryExecResult {
+  const res = db.exec(sql);
+  if (res.length) return res[0];
+  try {
+    const stmt = db.prepare(sql);
+    const columns = stmt.getColumnNames();
+    stmt.free();
+    return { columns, values: [] };
+  } catch {
+    return { columns: [], values: [] };
+  }
+}
+
 export function normalizeResult(
   res: QueryExecResult | undefined,
   orderMatters: boolean,
