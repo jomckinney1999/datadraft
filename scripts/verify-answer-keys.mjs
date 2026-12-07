@@ -1874,15 +1874,35 @@ let courseMapChecked = 0;
     problems.push("the Redshift definition is missing DISTKEY, SORTKEY, or COPY");
   }
   if (/arn:aws:iam::\d{12}/.test(capstone.REDSHIFT_DDL)) problems.push("the COPY names a real AWS account");
+  const fsCap = await import("node:fs");
+  const fileDb = new SQL.Database();
+  try {
+    capstone.loadWarehouseCsvs(fileDb, {
+      week_results: fsCap.readFileSync(path.join(root, "public/data/week_results.csv"), "utf8"),
+      games: fsCap.readFileSync(path.join(root, "public/data/games.csv"), "utf8"),
+    });
+  } catch (e) {
+    problems.push(`warehouse files failed to load: ${e.message}`);
+  }
   for (const check of capstone.REDSHIFT_CHECKS) {
-    let res;
+    let fromLesson;
+    let fromFiles;
     try {
-      res = run(check.sql);
+      fromLesson = run(check.sql);
     } catch (e) {
       problems.push(`redshift check ${check.id} FAILED: ${e.message}`);
       continue;
     }
-    if (!res || res.values.length === 0) problems.push(`redshift check ${check.id} returned no rows`);
+    if (!fromLesson || fromLesson.values.length === 0) problems.push(`redshift check ${check.id} returned no rows`);
+    try {
+      fromFiles = fileDb.exec(check.sql)[0];
+    } catch (e) {
+      problems.push(`redshift check ${check.id} failed on the CSVs: ${e.message}`);
+      continue;
+    }
+    if (JSON.stringify(fromLesson?.values) !== JSON.stringify(fromFiles?.values)) {
+      problems.push(`redshift check ${check.id} disagrees between the lesson database and the CSVs`);
+    }
   }
 
   // The lesson player's navigation reads the index too: each course's unit

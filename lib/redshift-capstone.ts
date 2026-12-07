@@ -25,6 +25,91 @@ export const REDSHIFT_FILES = [
   },
 ] as const;
 
+/** Columns of the two files, in the order COPY reads them. */
+export const WAREHOUSE_COLUMNS = {
+  week_results: ["player", "team", "position", "season", "week", "fantasy_pts"],
+  games: [
+    "game_id",
+    "season",
+    "week",
+    "gameday",
+    "weekday",
+    "home_team",
+    "away_team",
+    "home_score",
+    "away_score",
+    "roof",
+    "surface",
+    "temp",
+  ],
+} as const;
+
+const INTEGER_COLUMNS = new Set(["season", "week", "home_score", "away_score", "temp"]);
+const REAL_COLUMNS = new Set(["fantasy_pts"]);
+
+/** Split a warehouse CSV. These files have no quoted commas. */
+export function parseWarehouseCsv(text: string): string[][] {
+  const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+  if (lines.length < 2) throw new Error("A warehouse file has no rows.");
+  return lines.map((line) => line.split(","));
+}
+
+type WarehouseDb = {
+  run: (sql: string) => void;
+  prepare: (sql: string) => {
+    run: (values: Array<string | number | null>) => void;
+    free: () => void;
+  };
+};
+
+function coerce(column: string, value: string): string | number | null {
+  if (INTEGER_COLUMNS.has(column) || REAL_COLUMNS.has(column)) {
+    if (value === "") return null;
+    const n = Number(value);
+    if (!Number.isFinite(n)) throw new Error(`${column} is not a number`);
+    return n;
+  }
+  return value === "" ? null : value;
+}
+
+/**
+ * Load the two CSVs into tables the checks can query. This is the browser
+ * stand-in for COPY. It does not open Redshift.
+ */
+export function loadWarehouseCsvs(
+  database: WarehouseDb,
+  files: { week_results: string; games: string },
+) {
+  const tables = ["week_results", "games"] as const;
+  database.run("BEGIN");
+  try {
+    for (const table of tables) {
+      const [header, ...rows] = parseWarehouseCsv(files[table]);
+      const columns = WAREHOUSE_COLUMNS[table];
+      if (header.join(",") !== columns.join(",")) {
+        throw new Error(`${table}.csv columns are ${header.join(", ")}`);
+      }
+      const defs = columns.map((name) => {
+        const type = INTEGER_COLUMNS.has(name) ? "INTEGER" : REAL_COLUMNS.has(name) ? "REAL" : "TEXT";
+        return `${name} ${type}`;
+      });
+      database.run(`CREATE TABLE ${table} (${defs.join(", ")});`);
+      const stmt = database.prepare(
+        `INSERT INTO ${table} VALUES (${columns.map(() => "?").join(", ")})`,
+      );
+      for (const row of rows) {
+        if (row.length !== columns.length) throw new Error(`${table}.csv has a short row`);
+        stmt.run(row.map((value, index) => coerce(columns[index], value)));
+      }
+      stmt.free();
+    }
+    database.run("COMMIT");
+  } catch (err) {
+    database.run("ROLLBACK");
+    throw err;
+  }
+}
+
 /**
  * The warehouse definition. Placeholders stay placeholders: there is no
  * bucket and no role until an account is attached.
