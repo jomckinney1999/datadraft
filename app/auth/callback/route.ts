@@ -3,8 +3,10 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 /**
- * Magic-link landing. Supabase redirects here with a one-time `code`, which we
- * exchange for a session cookie and then bounce the learner to `next`.
+ * Sign-in landing, for the email link and for Continue with Google alike.
+ * Supabase redirects here with a one-time `code`, which we exchange for a
+ * session cookie and then bounce the learner to `next`. A Google sign-in that
+ * was cancelled or refused comes back with `error` and no code instead.
  *
  * `next` is validated as a same-site path before use — taking it raw would be
  * an open redirect, letting anyone send a DataDraft magic link that lands on
@@ -18,6 +20,9 @@ export async function GET(request: Request) {
     ? rawNext
     : "/account";
 
+  if (!code && url.searchParams.get("error")) {
+    return NextResponse.redirect(new URL("/account?error=oauth_failed", url.origin));
+  }
   if (!code) {
     return NextResponse.redirect(new URL("/account?error=missing_code", url.origin));
   }
@@ -50,7 +55,8 @@ export async function GET(request: Request) {
   // A missing team means this member has never completed the account draft.
   // Route through /account for the cutscene, then return to the page they
   // originally asked for. Existing members with a team skip it entirely.
-  if (session.user) {
+  // A password reset goes straight to the new-password form.
+  if (session.user && !next.startsWith("/account/password")) {
     const { data: progress, error: progressError } = await supabase
       .from("learner_progress")
       .select("favorite_team")
