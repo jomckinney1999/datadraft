@@ -50,8 +50,8 @@ A browser-driven pass over the site, run with Playwright against a local product
 
 ## Remaining, in priority order
 
-1. **SQL has no time limit.** sql.js runs on the main thread, so a runaway recursive CTE can still hang the tab. The fix is the same as Python's: move sql.js into a worker with a timeout.
-2. **R has no time limit.** WebR already runs off the main thread, so `webR.interrupt()` with a timer would cover it.
+1. ~~**SQL has no time limit.**~~ Done the same day: a learner's SQL runs in a worker with a 10-second clock (`lib/sql-timed.ts`).
+2. ~~**R has no time limit.**~~ Done the same day: interrupt at 10 seconds, and close WebR if it won't stop (`lib/runtimes.ts`).
 3. **Result tables are drawn by six different components** (the question page, the home page's panel, mock screens, the Analyst Screen, cases and the Data Challenge), each with slightly different heights and padding. One shared `ResultGrid` would make them consistent and smaller.
 4. **The wrong-answer card's generic sentence** ("It ran fine, it just produced something different…") repeats the Return line just above it. Query Doctor's finding is the useful part; consider leading with it.
 5. **Tap targets under 24 px** are concentrated on the guide pages (`/sql-interview-questions` and the rest, about 20 to 25 each: inline text links in dense lists) and on `/welcome` (18). Inline links are exempt under WCAG 2.2's target-size rule, but list rows would be easier to tap with more padding.

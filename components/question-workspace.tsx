@@ -63,7 +63,8 @@ import type { Question } from "@/lib/questions";
 // the server (lib/question-page.ts): importing them from lib/questions.ts put
 // every question, key and prelude in each question page's JavaScript.
 import { DIFFICULTY_XP, LANG_LABEL, LANG_WEIGHT } from "@/lib/question-meta";
-import { resultsMatch, execGrid } from "@/lib/sql-grade";
+import { resultsMatch } from "@/lib/sql-grade";
+import { runSqlTimed, warmSql, isSqlTimeout } from "@/lib/sql-timed";
 import { solveQuestion, loadProgress, setCallSign } from "@/lib/progress";
 import { loadSolveLog, logSolve, milestoneCrossed, solveStreak } from "@/lib/solve-log";
 import { SHORT_CREDIT } from "@/lib/data-source";
@@ -76,8 +77,8 @@ import { QuestionTask } from "@/components/question-task";
 import AppNav from "@/components/app-nav";
 import { FaceCluster } from "@/components/face-cluster";
 import { featuredPlayers } from "@/lib/question-players";
-import { chartCredit, dataCredit, usesApp, usesMlb, usesNba, usesPlays, usesShop } from "@/lib/practice-schemas";
-import { isSport, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
+import { chartCredit, dataCredit, usesApp, usesMlb, usesNba, usesPlays, usesShop, LEAGUE_TABLES, PLAYS_TABLES } from "@/lib/practice-schemas";
+import { isSport, readSport, saveSport, sportClaimOf, sportClaimScript, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
 import Coach, { celebrationFor } from "@/components/coach";
 import ExcelGrid from "@/components/excel-grid";
 import DifficultyChip from "@/components/difficulty-chip";
@@ -274,6 +275,8 @@ export default function QuestionWorkspace({
   const dbRef = useRef<Database | null>(null);
   const [ready, setReady] = useState(isExcel ? false : isSql ? false : true);
   const [booting, setBooting] = useState(false);
+  // A SQL run in flight (off the main thread, so the page stays live).
+  const [sqlRunning, setSqlRunning] = useState(false);
   const starter = question.starter ?? (isSql ? "SELECT " : isExcel ? "=" : "");
   const [code, setCode] = useState(starter);
   /** The editor came back with work from an earlier visit. */
@@ -292,6 +295,14 @@ export default function QuestionWorkspace({
     window.addEventListener("datadraft:sport", on);
     return () => window.removeEventListener("datadraft:sport", on);
   }, [sportDailies, challenge, question.id, router]);
+  // A question on one sport's data puts the whole site on that sport (the
+  // switcher, the nav, the bank), so opening the baseball daily from anywhere
+  // lands you on the baseball site. The inline script below does it before
+  // first paint; this tells everything already listening.
+  const claim = sportClaimOf(question.tables, [...LEAGUE_TABLES, ...PLAYS_TABLES]);
+  useEffect(() => {
+    if (claim && (readSport() !== claim || document.documentElement.dataset.sport !== claim)) saveSport(claim);
+  }, [claim]);
   /** The answer that was last graded right, from any visit. */
   const [mySolution, setMySolution] = useState<string | null>(null);
   const restoredRef = useRef(false);
@@ -414,6 +425,7 @@ export default function QuestionWorkspace({
           }
           db = made;
           dbRef.current = made;
+          warmSql(made);
           setReady(true);
         })
         .catch(() =>
@@ -457,14 +469,20 @@ export default function QuestionWorkspace({
         if (!db) return;
         const schema = tables.map((t) => ({ name: t.table, columns: t.columns }));
         let mine: QueryExecResult | undefined;
+        setSqlRunning(true);
         try {
-          mine = execGrid(db, code);
+          mine = await runSqlTimed(db, code);
         } catch (e) {
           const error = e instanceof Error ? e.message : String(e);
           setOutcome({ error });
-          setFindings(diagnoseSql({ sql: code, error, schema }));
+          // A stopped query has no SQLite error to read; the message says it all.
+          setFindings(isSqlTimeout(e) ? null : diagnoseSql({ sql: code, error, schema }));
           return;
+        } finally {
+          setSqlRunning(false);
         }
+        // The page may have moved on while the query ran.
+        if (dbRef.current !== db) return;
         setOutcome({ grid: mine });
         setRanSql(code);
         if (!grade) return;
@@ -629,10 +647,11 @@ export default function QuestionWorkspace({
   // A friend's link from an earlier day still works; it just isn't today's.
   const challengeIsToday = !!challenge && isQotd && challenge.number === dailyNumber(day);
   const players = featuredPlayers(question, 3);
-  const canPress = isSql || isExcel ? ready : !booting;
+  const canPress = isSql ? ready && !sqlRunning : isExcel ? ready : !booting;
 
   return (
     <>
+      {claim && <script dangerouslySetInnerHTML={{ __html: sportClaimScript(claim) }} />}
       <AppNav back="/questions" backLabel="all questions" />
       <main data-min-page className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6">
         {challenge && (
@@ -871,6 +890,8 @@ export default function QuestionWorkspace({
                 <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
                   {booting
                     ? `starting ${LANG_LABEL[question.lang]}…`
+                    : sqlRunning
+                      ? "running…"
                     : ready
                       ? `${LANG_LABEL[question.lang]} · in your browser`
                       : weight

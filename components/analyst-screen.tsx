@@ -36,6 +36,7 @@ import { DIFFICULTY_XP } from "@/lib/question-meta";
 import { schemaFor } from "@/lib/schema-for";
 import { diagnoseSql } from "@/lib/query-doctor";
 import { resultsMatch, execGrid } from "@/lib/sql-grade";
+import { runSqlTimed } from "@/lib/sql-timed";
 import {
   ANALYST_FORMATS,
   ANALYST_MC,
@@ -419,13 +420,13 @@ function Screen({
     setLive((l) => (l ? { ...l, drafts: l.drafts.map((d, i) => (i === at ? next : d)) } : l));
   }
 
-  function runSql(grade: boolean) {
+  async function runSql(grade: boolean) {
     if (!db || slot.kind !== "sql") return;
     const q = slot.question;
     const sql = live.drafts[at];
     let mine: QueryExecResult | undefined;
     try {
-      mine = execGrid(db, sql);
+      mine = await runSqlTimed(db, sql);
     } catch (e) {
       setResult({ error: e instanceof Error ? e.message : String(e) });
       return;

@@ -72,6 +72,27 @@ export function sportOfTables(tables: string[]): Sport {
   return "nfl";
 }
 
+/**
+ * The sport a question claims for the whole site, or null when it claims
+ * none: an mlb_/nba_ table is that sport, and a real NFL table (the league's
+ * or the play-by-play) is football. A question only on the invented store or
+ * app, or with no tables (core Python), leaves the choice alone.
+ */
+export function sportClaimOf(tables: string[], nflTables: string[]): Sport | null {
+  if (tables.some((t) => t.startsWith("mlb_"))) return "mlb";
+  if (tables.some((t) => t.startsWith("nba_"))) return "nba";
+  if (tables.some((t) => nflTables.includes(t))) return "nfl";
+  return null;
+}
+
+/**
+ * Inline script that puts a page's sport on <html> while the HTML parses, so
+ * a baseball question never paints the football switcher first.
+ */
+export function sportClaimScript(s: Sport): string {
+  return `try{localStorage.setItem(${JSON.stringify(SPORT_KEY)},${JSON.stringify(s)});document.documentElement.setAttribute("data-sport",${JSON.stringify(s)})}catch(e){}`;
+}
+
 /** The sport the browser chose, or null before they've chosen. Safe on the server. */
 export function readSport(): Sport | null {
   try {

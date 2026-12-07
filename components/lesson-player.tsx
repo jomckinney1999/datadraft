@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { resultsMatch, execGrid } from "@/lib/sql-grade";
+import { runSqlTimed } from "@/lib/sql-timed";
 import HofTrophy from "@/components/hof-trophy";
 import type { Database, QueryExecResult } from "sql.js";
 // One lesson comes in as props (app/learn/[lessonId]/page.tsx), never the
@@ -702,15 +703,26 @@ export default function LessonPlayer({
     return execGrid(db, sql);
   }
 
-  function handleRun() {
+  /** The learner's statement, off the main thread with a time limit. */
+  async function runMine(sql: string): Promise<QueryExecResult> {
+    const db = dbRef.current;
+    if (!db) throw new Error("SQL engine still loading — try again in a second.");
+    return runSqlTimed(db, sql);
+  }
+
+  async function handleRun() {
+    if (running) return;
     setRunError(null);
     setSoftError(null);
+    setRunning(true);
     try {
-      const res = runQuery(queryText);
+      const res = await runMine(queryText);
       setRunResult(res ?? { columns: [], values: [] });
     } catch (err) {
       setRunResult(null);
       setRunError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRunning(false);
     }
   }
 
@@ -921,11 +933,17 @@ export default function LessonPlayer({
     }
     if (exercise.type === "viz") return gradeViz(exercise);
     if (exercise.type === "dax") return gradeDax(exercise);
-    // query
-    const ex = exercise as QueryExercise;
+    return null; // query: graded by gradeQuery, which is async
+  }
+
+  /**
+   * The learner's query runs off the main thread with a time limit; a query
+   * that errors or is stopped burns no down, like a syntax error.
+   */
+  async function gradeQuery(ex: QueryExercise): Promise<Graded | null> {
     let learner: QueryExecResult | undefined;
     try {
-      learner = runQuery(queryText);
+      learner = await runMine(queryText);
     } catch (err) {
       setSoftError(err instanceof Error ? err.message : String(err));
       return null; // syntax errors don't burn a down — fix and retry
@@ -957,6 +975,13 @@ export default function LessonPlayer({
       setChecking(true);
       try {
         result = await gradeFormula(exercise);
+      } finally {
+        setChecking(false);
+      }
+    } else if (exercise.type === "query") {
+      setChecking(true);
+      try {
+        result = await gradeQuery(exercise as QueryExercise);
       } finally {
         setChecking(false);
       }
