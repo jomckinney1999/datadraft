@@ -14,7 +14,7 @@ import {
   markCaseStarted,
   markQuestionAnswered,
 } from "@/lib/interview-progress";
-import { resultsMatch } from "@/lib/sql-grade";
+import { resultsMatch, execGrid } from "@/lib/sql-grade";
 import { playSfx } from "@/lib/sfx";
 import CodeEditor from "@/components/code-editor";
 import Coach, { celebrationFor } from "@/components/coach";
@@ -22,6 +22,7 @@ import HomeLink from "@/components/home-link";
 import ProjectArt from "@/components/project-art";
 import Cutscene, { useSceneOnce } from "@/components/cutscene";
 import { caseBeats } from "@/lib/case-scenes";
+import EmptyRows from "./empty-rows";
 
 function formatMs(totalSec: number): string {
   const m = Math.floor(totalSec / 60);
@@ -30,6 +31,7 @@ function formatMs(totalSec: number): string {
 }
 
 function ResultTable({ res }: { res: QueryExecResult }) {
+  if (!res.values.length) return <EmptyRows compact />;
   return (
     <div className="max-h-48 overflow-auto">
       <table className="w-full text-left font-mono text-[11px]">
@@ -122,7 +124,7 @@ export default function InterviewWorkspace({
   function runSql(text: string): QueryExecResult | undefined {
     const db = dbRef.current;
     if (!db) throw new Error("SQL engine still loading.");
-    return db.exec(text)[0];
+    return execGrid(db, text);
   }
 
   function handleRun() {

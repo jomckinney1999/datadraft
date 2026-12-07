@@ -35,7 +35,7 @@ import type { Question } from "@/lib/questions";
 import { DIFFICULTY_XP } from "@/lib/question-meta";
 import { schemaFor } from "@/lib/schema-for";
 import { diagnoseSql } from "@/lib/query-doctor";
-import { resultsMatch } from "@/lib/sql-grade";
+import { resultsMatch, execGrid } from "@/lib/sql-grade";
 import {
   ANALYST_FORMATS,
   ANALYST_MC,
@@ -48,6 +48,7 @@ import {
   type McItem,
   type ScreenSlot,
 } from "@/lib/analyst-screen";
+import EmptyRows from "./empty-rows";
 
 type SlotRef = { kind: "sql" | "mc"; id: string };
 
@@ -424,7 +425,7 @@ function Screen({
     const sql = live.drafts[at];
     let mine: QueryExecResult | undefined;
     try {
-      mine = db.exec(sql)[0];
+      mine = execGrid(db, sql);
     } catch (e) {
       setResult({ error: e instanceof Error ? e.message : String(e) });
       return;
@@ -734,7 +735,14 @@ function McSlot({
   );
 }
 
-function Grid({ res }: { res: QueryExecResult }) {
+function Grid({ res, sql }: { res: QueryExecResult; sql?: string }) {
+  if (!res.values.length) {
+    return (
+      <div className="mt-3 rounded-lg border border-dashed border-panel-border">
+        <EmptyRows sql={sql} compact />
+      </div>
+    );
+  }
   return (
     <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-panel-border">
       <table className="w-full text-left font-mono text-[11.5px]">
@@ -904,7 +912,7 @@ function SqlReportItem({ q, n, answer, db }: { q: Question; n: number; answer: A
     if (solved || !db || !answer.lastSql.trim()) return [];
     const schema = schemaFor(q).map((t) => ({ name: t.table, columns: t.columns }));
     try {
-      const mine = db.exec(answer.lastSql)[0];
+      const mine = execGrid(db, answer.lastSql);
       return diagnoseSql({ sql: answer.lastSql, mine, key: db.exec(q.expected)[0], orderMatters: q.orderMatters ?? false, schema });
     } catch (e) {
       return diagnoseSql({ sql: answer.lastSql, error: e instanceof Error ? e.message : String(e), schema });

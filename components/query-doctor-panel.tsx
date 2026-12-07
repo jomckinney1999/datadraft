@@ -117,7 +117,7 @@ export default function QueryDoctorPanel({
 }
 
 /** Render `backticked` names as inline code. */
-function Code({ text, className }: { text: string; className: string }) {
+export function Code({ text, className }: { text: string; className: string }) {
   const parts = text.split("`");
   return (
     <span className={className}>

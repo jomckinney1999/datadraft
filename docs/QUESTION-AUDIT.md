@@ -132,7 +132,7 @@ The bank's first function-graded questions: 22 core-Python problems in `lib/ques
 - The verifier also checks that a run which defines nothing fails every test (the fresh namespace), and that a learner's print stays out of the results.
 - **In the browser:** a production build driven by Playwright at 1280px and 390px on Salary Cap Pair. A wrong answer failed the shown example and the hidden half-the-cap test, a right answer was accepted, and nothing scrolled sideways. Pyodide was served from the local package, because this environment can't reach its CDN.
 
-**Not done:** there's no time limit, so an infinite loop hangs the tab, as it already could on the pandas questions. A Web Worker with a timeout would fix both.
+**Time limit (2026-12-07):** Python now runs in a Web Worker, and a run past 10 seconds is stopped with a sentence about loops that never end; the next run starts a fresh interpreter. That covers the pandas questions too.
 
 They join the Python daily from 2026-12-08, so the next 22 Python dailies are these, one a day. They show no player faces: their data is made up in each test.
 
