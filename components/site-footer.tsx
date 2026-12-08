@@ -83,7 +83,7 @@ export default function SiteFooter() {
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted">
                 {col.title}
               </p>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-2 space-y-0.5">
                 {col.links.map((l) =>
                   "external" in l && l.external ? (
                     <li key={l.href}>
@@ -91,7 +91,7 @@ export default function SiteFooter() {
                         href={l.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-ink-soft transition-colors hover:text-turf"
+                        className="inline-block py-1 text-sm text-ink-soft transition-colors hover:text-turf"
                       >
                         {l.label} ↗
                       </a>
@@ -100,7 +100,7 @@ export default function SiteFooter() {
                     <li key={l.href} data-nfl-only={NFL_ONLY.has(l.href) || undefined}>
                       <Link
                         href={l.href}
-                        className="text-sm text-ink-soft transition-colors hover:text-turf"
+                        className="inline-block py-1 text-sm text-ink-soft transition-colors hover:text-turf"
                       >
                         {l.label}
                       </Link>

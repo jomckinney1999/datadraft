@@ -147,17 +147,17 @@ export default async function PatternGuidePage({ params: paramsIn }: { params: P
         footer={
           <nav aria-label="Other patterns" className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-panel-border pt-4">
             {prev ? (
-              <Link href={`${GUIDES_BASE}/${prev.slug}`} className="font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-turf">
+              <Link href={`${GUIDES_BASE}/${prev.slug}`} className="inline-block py-1 font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-turf">
                 ← {patternOf(prev.pattern)?.name}
               </Link>
             ) : (
               <span />
             )}
-            <Link href={GUIDES_BASE} className="font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-turf">
+            <Link href={GUIDES_BASE} className="inline-block py-1 font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-turf">
               All nine patterns
             </Link>
             {next ? (
-              <Link href={`${GUIDES_BASE}/${next.slug}`} className="font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-turf">
+              <Link href={`${GUIDES_BASE}/${next.slug}`} className="inline-block py-1 font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-turf">
                 {patternOf(next.pattern)?.name} →
               </Link>
             ) : (
