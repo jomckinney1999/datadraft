@@ -101,8 +101,8 @@ export default function CourseRail({
           aria-hidden
           className="flex"
           // Hidden from screen readers but still focusable meant Tab walked
-          // through ten invisible duplicates. React 18 wants inert as a string.
-          {...({ inert: "" } as unknown as { inert: boolean })}
+          // through ten invisible duplicates. React 19 takes inert as a boolean.
+          inert
         >
           {COURSES.map((c) => (
             <RailCard key={`dup-${c.id}`} course={c} built={built[c.id] ?? 0} />

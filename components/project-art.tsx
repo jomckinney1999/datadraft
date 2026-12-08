@@ -533,7 +533,7 @@ function RedZoneLook() {
   );
 }
 
-const SCENES: Record<string, { tone: Tone; Scene: () => JSX.Element }> = {
+const SCENES: Record<string, { tone: Tone; Scene: () => React.JSX.Element }> = {
   "my-league-scorecard": { tone: "gold", Scene: LeagueScorecard },
   "nflverse-dbt-warehouse": { tone: "turf", Scene: Warehouse },
   "fantasy-points-model": { tone: "gold", Scene: PredictionModel },

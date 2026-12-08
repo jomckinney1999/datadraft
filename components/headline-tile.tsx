@@ -85,7 +85,7 @@ function RHex() {
   );
 }
 
-const TILES: { tone: Tone; Icon: () => JSX.Element }[] = [
+const TILES: { tone: Tone; Icon: () => React.JSX.Element }[] = [
   { tone: "turf", Icon: Football },
   { tone: "gold", Icon: Database },
   { tone: "ice", Icon: Snake },

@@ -155,7 +155,7 @@ const SCENES = {
   "explains-itself": { tone: "turf", Scene: ExplainsItself },
   "real-mess": { tone: "gold", Scene: RealMess },
   "before-finished": { tone: "ice", Scene: BeforeFinished },
-} as const satisfies Record<string, { tone: Tone; Scene: () => JSX.Element }>;
+} as const satisfies Record<string, { tone: Tone; Scene: () => React.JSX.Element }>;
 
 export type WhyArtId = keyof typeof SCENES;
 

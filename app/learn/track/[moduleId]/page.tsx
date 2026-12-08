@@ -9,11 +9,8 @@ export function generateStaticParams() {
   return MODULES.map((m) => ({ moduleId: m.id }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { moduleId: string };
-}): Metadata {
+export async function generateMetadata({ params: paramsIn }: { params: Promise<{ moduleId: string }> }): Promise<Metadata> {
+  const params = await paramsIn;
   const mod = MODULES.find((m) => m.id === params.moduleId);
   return {
     title: mod ? `${mod.name} — DataDraft` : "Course — DataDraft",
@@ -21,11 +18,8 @@ export function generateMetadata({
   };
 }
 
-export default function TrackPage({
-  params,
-}: {
-  params: { moduleId: string };
-}) {
+export default async function TrackPage({ params: paramsIn }: { params: Promise<{ moduleId: string }> }) {
+  const params = await paramsIn;
   if (!MODULES.some((m) => m.id === params.moduleId)) notFound();
   const mod = getModule(params.moduleId);
   // Each lesson cut to what the path draws, so the page doesn't ship the

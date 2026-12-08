@@ -9,11 +9,8 @@ export function generateStaticParams() {
   return INTERVIEW_CASES.map((c) => ({ caseId: c.id }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { caseId: string };
-}): Metadata {
+export async function generateMetadata({ params: paramsIn }: { params: Promise<{ caseId: string }> }): Promise<Metadata> {
+  const params = await paramsIn;
   const c = getInterviewCase(params.caseId);
   return {
     title: c ? `${c.title} — Case — DataDraft` : "Case — DataDraft",
@@ -21,11 +18,8 @@ export function generateMetadata({
   };
 }
 
-export default function ProjectCasePage({
-  params,
-}: {
-  params: { caseId: string };
-}) {
+export default async function ProjectCasePage({ params: paramsIn }: { params: Promise<{ caseId: string }> }) {
+  const params = await paramsIn;
   const interviewCase = getInterviewCase(params.caseId);
   if (!interviewCase) notFound();
   // The first case is free; the rest are the Season Pass (a no-op until the

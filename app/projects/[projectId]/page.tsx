@@ -7,11 +7,8 @@ export function generateStaticParams() {
   return liveProjects().map((p) => ({ projectId: p.id }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { projectId: string };
-}): Metadata {
+export async function generateMetadata({ params: paramsIn }: { params: Promise<{ projectId: string }> }): Promise<Metadata> {
+  const params = await paramsIn;
   const p = getProject(params.projectId);
   return {
     title: p ? `${p.title} — DataDraft` : "Project — DataDraft",
@@ -19,11 +16,8 @@ export function generateMetadata({
   };
 }
 
-export default function ProjectPage({
-  params,
-}: {
-  params: { projectId: string };
-}) {
+export default async function ProjectPage({ params: paramsIn }: { params: Promise<{ projectId: string }> }) {
+  const params = await paramsIn;
   const project = getProject(params.projectId);
   if (!project) notFound();
   return <ProjectGuide project={project} />;
