@@ -7,6 +7,9 @@ import { schedulePush } from "@/lib/session-hint";
 /** Jersey / helmet accent on the learner avatar (kept here to avoid a cycle with tenure). */
 export type KitAccent = "turf" | "ice" | "gold";
 
+/** Question ids that changed, old → new. "roll-call" clashed with the Roll Call game's page. */
+export const RENAMED_QUESTIONS: Record<string, string> = { "roll-call": "teams-per-season" };
+
 export type Progress = {
   xp: number;
   completedLessons: string[];
@@ -212,7 +215,10 @@ export function loadProgress(): Progress {
       arcadeWinsToday:
         typeof parsed.arcadeWinsToday === "number" ? parsed.arcadeWinsToday : 0,
       solvedQuestions: Array.isArray(parsed.solvedQuestions)
-        ? parsed.solvedQuestions.filter((x) => typeof x === "string")
+        ? parsed.solvedQuestions
+            .filter((x) => typeof x === "string")
+            // A renamed question keeps its solve (see RENAMED_QUESTIONS).
+            .map((x) => RENAMED_QUESTIONS[x] ?? x)
         : [],
       qotdStreak: typeof parsed.qotdStreak === "number" ? parsed.qotdStreak : 0,
       qotdLastDay:

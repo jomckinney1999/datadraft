@@ -383,6 +383,16 @@ Counts: 7 Done · 1 Now · 1 Next · 19 Later (updated 2026-12-08).
 ### Customer Experience
 
 **15. First-time onboarding · Now · M**
+- **Walkthrough (2026-12-08, a fresh browser on getdatadraft.com, an iPhone 13 and a 1366 px laptop):**
+  - Home page to a question: title screen (one tap, ~5 s), then Step 1 · Pick your sport and "Solve today's question" are on the first screen at both widths.
+  - On an easy question, typing a right answer to Accepted took ~10 s of use. Accepted shows the solve counts, a "Welcome to the bank" line, the answer replay, Next question and Back to the bank.
+- **Found and fixed:**
+  - **P0: today's "Solve today's question" opened the Roll Call game, not a question.** The warm-up's id, `roll-call`, was the game's URL. It happened on 2026-10-19, 2026-11-13 and 2026-12-08, and would have every ~25 days. Renamed to `teams-per-season` with the daily rotations unchanged; the verifier now fails any id a page has taken.
+  - **"New here?" covered the task** 1.5 s after a newcomer opened a question on a phone. It now shows only on the dashboard, question bank, courses, projects and Hall of Fame.
+  - **The home page's support bubble sat on the corner of the main button on a phone**, and wrote to the owner's personal address instead of the beta inbox. It now waits until the visitor scrolls past the first screen, and writes to `SUPPORT_EMAIL`.
+- **Still open:**
+  - The header's look switch (Arcade | Minimal) is a round icon of horizontal lines beside the menu button, and reads as a second menu. Worth a different icon or a label; a design call for the owner.
+  - Someone who has never written SQL meets an editor with the SELECT and FROM filled in and has to find WHERE, ORDER BY and LIMIT themselves. The hint ladder covers it, but there's no "new to SQL? start here" door on the question page.
 - **Evidence:** verified that the sport gate, welcome card and one home-page ask exist. Nobody new has been watched using them.
 - **Required work:** time a newcomer from arrival to first solve.
 - **Dependencies:** 5, 6.
