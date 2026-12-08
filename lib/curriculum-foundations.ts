@@ -204,9 +204,9 @@ export const SQL_FOUNDATION_UNITS: Unit[] = [
             starter: "SELECT player FROM week_results;",
             expected: "SELECT player, team, fantasy_pts FROM week_results;",
             orderMatters: false,
-            hint: "SELECT player, team, fantasy_pts FROM ...",
+            hint: "You already have the name. Add the team and the points to that list, with a comma between each.",
             explain:
-              "Three columns, one comma between each. The query grew by six words and got a lot more useful.",
+              "Leave the comma out and fantasy_pts becomes a nickname for player, not a second column. The team and the points both have to be in the list.",
           },
           {
             type: "query",
@@ -267,7 +267,7 @@ export const SQL_FOUNDATION_UNITS: Unit[] = [
         intro: {
           title: "DISTINCT goes once, right after SELECT",
           text: "It applies to everything in your column list, not just the first column. One DISTINCT covers the whole row you asked for.",
-          code: "SELECT DISTINCT team FROM week_results;    -- 17 rows\nSELECT DISTINCT season FROM week_results;  -- 3 rows",
+          code: `SELECT DISTINCT team FROM week_results;    -- ${FACTS.teams} rows\nSELECT DISTINCT season FROM week_results;  -- ${FACTS.seasons.length} rows`,
         },
         exercises: [
           {
@@ -309,7 +309,7 @@ export const SQL_FOUNDATION_UNITS: Unit[] = [
             starter: "-- which seasons are in here?\n",
             expected: "SELECT DISTINCT season FROM week_results;",
             orderMatters: false,
-            hint: "SELECT DISTINCT <column> FROM week_results;",
+            hint: "Same shape as the last one. The column this time is the season.",
             explain:
               `${FACTS.seasons.join(", ")}. ${FACTS.seasons.length} seasons, and the last one only runs through week ${FACTS.latest.week} — worth knowing before you write anything that assumes a date range.`,
           },
@@ -406,9 +406,9 @@ export const SQL_FOUNDATION_UNITS: Unit[] = [
             expected:
               "SELECT player AS name, fantasy_pts AS points FROM week_results;",
             orderMatters: false,
-            hint: "Each column gets its own AS: SELECT player AS name, fantasy_pts AS points ...",
+            hint: "Each column needs its own new heading. You were asked for name on the player and points on the score.",
             explain:
-              "Two aliases, one query. When you build reports for other people, most of your SELECT list ends up aliased.",
+              "Rename both, or the second heading stays fantasy_pts. AS sits after the column it renames, and each column gets its own.",
           },
           {
             type: "query",
@@ -451,7 +451,7 @@ export const SQL_FOUNDATION_UNITS: Unit[] = [
             },
           ],
           previewSql: "SELECT DISTINCT position FROM week_results;",
-          previewCaption: "FROM runs first, then DISTINCT, then SELECT",
+          previewCaption: "FROM runs first. SELECT, including DISTINCT, runs after.",
         },
         intro: {
           title: "FROM, then SELECT",
