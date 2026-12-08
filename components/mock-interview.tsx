@@ -689,7 +689,7 @@ function ReportItem({ q, n, answer, db }: { q: Question; n: number; answer: Mock
         </div>
       )}
       {!solved && findings.length > 0 && (
-        <QueryDoctorPanel findings={findings} sql={answer.lastSql} prompt={`${q.ask} ${q.prompt}`} returns={q.returns} questionId={q.id} />
+        <QueryDoctorPanel findings={findings} sql={answer.lastSql} prompt={`${q.ask} ${q.prompt}`} returns={q.returns} questionId={q.id} tables={schemaFor(q)} />
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
