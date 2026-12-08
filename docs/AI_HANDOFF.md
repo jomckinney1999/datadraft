@@ -16,7 +16,7 @@ The live handoff between Claude Code and Grok Build. Put the newest entry first.
 
 **Shipped the same day:** `u1-l1` in `lib/curriculum.ts`. Four walk-in beats instead of eight. The waiver-wire hint no longer contains the statement. The duplicate rosters query was removed. The lesson id and the remaining keys are unchanged.
 
-**Still open:** CQ-4, the catalog counts on `/learn`. The shared course welcome is gone from the nine first lessons that copied it. SQL Fundamentals through the final is scored. Claude Code still owns auth, UI, infrastructure, and launch readiness.
+**Still open:** CQ-5, question prompts that hide the contract. Catalog cards now match the lessons you can play. Hours on the card are still the planned length. Claude Code still owns auth, UI, infrastructure, and launch readiness.
 
 ## 2026-12-07 (evening) · Claude Code · Beta stages 1, 5, 18
 
