@@ -10,9 +10,9 @@
  * *should* be live: what happened in the league this week.
  *
  * Fetched on the server and never shipped to the browser as raw CSV; the page
- * renders a small summary. Caching is done by the page's `revalidate` rather
- * than Next's data cache, because games.csv is over the 2MB per-entry cache
- * limit and would silently refetch on every request.
+ * renders a small summary. Caching is done by the page's `revalidate` (ISR)
+ * rather than Next's data cache, because games.csv is over the 2MB per-entry
+ * cache limit. The fetch must not be `no-store`, or the page stops caching.
  *
  * Betting columns are never read. games.csv ships moneylines, spreads and
  * totals; this product doesn't touch them (docs/PLAN.md, no gambling content).
@@ -114,8 +114,18 @@ export function weekCaveat(live: Pick<LiveWeek, "week" | "progress">): string | 
   return `${so}: ${p.played} of ${p.total} games. These leaders will change${pending}.`;
 }
 
+/** How often the pages that show the live week are rebuilt, in seconds. */
+export const LIVE_REVALIDATE = 900;
+
 async function getCsv(url: string): Promise<Record<string, string>[]> {
-  const res = await fetch(url, { cache: "no-store" });
+  // Not `cache: "no-store"`: that made every page using this dynamic, so the
+  // page-level revalidate never cached anything and every visit to the home
+  // page and the dashboard waited ~2.4 s on GitHub (found 2026-12-08). With a
+  // revalidate the pages are cached (ISR) and this runs only when one is
+  // rebuilt. The file is over the data cache's 2 MB limit, so Next logs that
+  // it can't keep the fetch itself; the page cache is what saves the work.
+  // The timeout keeps a slow GitHub from hanging a build or a rebuild.
+  const res = await fetch(url, { next: { revalidate: LIVE_REVALIDATE }, signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`nflverse ${res.status} for ${url}`);
   return parse(await res.text(), {
     columns: true,

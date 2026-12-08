@@ -165,7 +165,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 1 | Foundation | Complete visual and UX audit | Done |
 | 2 | Foundation | Navigation and information architecture | Later |
 | 3 | Foundation | Responsive design and accessibility | Next |
-| 4 | Foundation | Design system and consistency | Next |
+| 4 | Foundation | Design system and consistency | Done |
 | 5 | Core Experience | Registration and account creation | Done |
 | 6 | Core Experience | Login and session management | Done |
 | 7 | Core Experience | Password recovery and account security | Done |
@@ -191,7 +191,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 14 Done · 0 Now · 8 Next · 6 Later (updated 2026-12-08).
+Counts: 15 Done · 0 Now · 7 Next · 6 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -233,7 +233,8 @@ Counts: 14 Done · 0 Now · 8 Next · 6 Later (updated 2026-12-08).
 - **Acceptance:** axe shows no serious or critical findings on 16 pages, and the core flows work on an iPhone and an Android.
 - **Testing:** an axe script plus a device check.
 
-**4. Design system and consistency · Next · M**
+**4. Design system and consistency · Done (2026-12-08) · M**
+- **Done because:** the learner's result table is one component everywhere (`components/result-grid.tsx`). Cards and buttons in the workspace and on the account page were audited from full-page screenshots of a production build. The workspace already used one shape (rounded panels with `.surface`, rounded mono buttons, `btn-turf` for the primary). The account page had drifted: a square-cornered sign-in card, square Notify me, Sign out, Set password and Delete buttons, and two different-sized buttons side by side under Help. All are now rounded like the rest, and the shared waitlist form is too. Cards follow `.surface` and buttons follow `.btn-turf` / `.btn-gold` and the outlined mono style, which are classes rather than React components; that's the system the site already uses, so no new component was added.
 - **2026-12-08:** one `components/result-grid.tsx` replaces the six copies of the learner's result table (question workspace, home page panel, mock and Analyst screens, cases, Data Challenge). They had drifted (NULL muted in one and plain in the next, capitals in some headers), and all keyed headers by column name, so a self-join returning two `player` columns gave React duplicate keys; checked in a browser with exactly that query. The Analyst Screen now passes its query, so an empty result there says why too. The account page's player card no longer has a third frame inside it (the tenure box is a divider and a bar), and the team row wraps on a phone instead of cutting "No team drafted" to "No team draf…". Left: the acceptance's cards and buttons haven't been audited.
 - **Evidence:** tokens are centralised (verified by `scripts/verify-contrast.mjs`). Six result-table components exist.
 - **Required work:**
@@ -522,6 +523,8 @@ Counts: 14 Done · 0 Now · 8 Next · 6 Later (updated 2026-12-08).
 - **Measured 2026-12-08 (Lighthouse 12, mobile, production):** home 72 (LCP 3.2 s, TBT 570 ms), a question 87 (3.3 s, 250 ms), the dashboard 91 (3.1 s, 40 ms), `/questions` 65 (4.0 s, 850 ms); accessibility 100/100/97/100, the 97 being the dashboard's stat-board dots (now 24px targets). Every LCP element is text, painted at first paint. Under 4x CPU and slow 4G in Playwright, first paint was 1.3 s on a question and 3.4 s on the home page.
 - **Fixed:** `/questions` drew all ~300 question scenes inline (1.9 MB HTML, 18,400 nodes). It now draws twelve and the rest on scroll (`LazySlot`): 94 KB compressed instead of 176, 6,400 nodes, blocking time 850 to 460 ms on a local build.
 - **Traced 2026-12-08 (local production build, 4x CPU, phone width):** the home page's main-thread time is the browser's, not ours: about 1 s of style recalculation and 0.5 s of layout, mostly while its 780 KB of HTML (80 KB on the wire) parses, plus one 160 ms recalc when the scroll reveal arms. JavaScript is about 0.6 s. `content-visibility: auto` on the below-fold sections was A/B tested (4 runs each): blocking time 270 ms against 360 ms by median, inside the noise, and it would make the `#pricing` and `#faq` jumps land short, so it wasn't shipped. The biggest single section is the course rail (105 KB, the catalogue drawn twice for its loop).
+- **Found and fixed 2026-12-08:** the home page and the dashboard were rendered on every request, not hourly as their `revalidate` intended, because `lib/live-nfl.ts` fetched nflverse with `cache: "no-store"`, which makes a page dynamic. Every visit waited on GitHub: 2.4 to 2.7 s to first byte on production (curl and a throttled browser agree; `/questions` was 0.35 s). The fetch now carries a revalidate, so both pages build as ISR (`○ 15m` in the build table), rebuilt every 15 minutes, which keeps the midnight turnover of the day's question close. On a local production build the first byte is 0.12 s (home) and 0.01 s (dashboard). On a throttled phone the home page's largest paint was 3.2 to 3.4 s, about 2.5 s of it the wait for the server, so it should drop well under 2.5 s once deployed; re-measure then.
+- **Re-measured 2026-12-08 (Lighthouse, mobile, production, two runs):** `/questions` 85 and 92 (was 65), blocking time 130 to 260 ms (was 850), after the list went to 40 rows a page. Home 83 (was 72) before the caching fix.
 - **Left:** LCP is over 2.5 s on Lighthouse's simulated mid phone. The home page's weight is its long scroll and its drawn art; a real-phone check (Vercel Speed Insights, or a phone on 4G) should decide whether more is worth doing.
 - **Evidence:** page weights were measured on 2026-10-05 (CLAUDE.md). `/questions` renders the whole bank (verified, 60k px on a phone).
 - **Required work:** Lighthouse on home, a question and the dashboard on production, and decide whether to paginate the bank.

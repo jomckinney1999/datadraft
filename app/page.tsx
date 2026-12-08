@@ -76,9 +76,11 @@ import PlayStrip from "@/components/play-strip";
  */
 
 // The day's question turns over at midnight Eastern and the live panel
-// parses a couple of megabytes of nflverse CSV, so this is rebuilt hourly:
-// never per request, never baked forever.
-export const revalidate = 3600;
+// parses a couple of megabytes of nflverse CSV, so this is rebuilt every 15
+// minutes (LIVE_REVALIDATE in lib/live-nfl.ts; a segment config has to be a
+// literal): never per request, never baked forever. Until 2026-12-08 a
+// no-store fetch made it render per request anyway, ~2.4 s to first byte.
+export const revalidate = 900;
 
 /** The tiles drifting behind the languages band. */
 const GLYPHS = [
