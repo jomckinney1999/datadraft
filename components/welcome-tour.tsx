@@ -37,6 +37,9 @@ const WelcomeTour = dynamic(() => import("@/components/welcome-tour-player"), { 
  * Mounted once, in the app nav. Offers the tour on a first visit and opens
  * it on `?tour=1` or `openTour()`.
  */
+/** The pages the "New here?" card may appear on: where someone is choosing, not doing. */
+const OFFER_ON = ["/dashboard", "/questions", "/learn", "/projects", "/achievements"];
+
 export function WelcomePrompt() {
   const pathname = usePathname();
   const params = useSearchParams();
@@ -64,7 +67,13 @@ export function WelcomePrompt() {
       return;
     }
     if (seen) return;
-    if (params.get("r") || pathname.startsWith("/account") || pathname.startsWith("/auth")) return;
+    // Only on a section's front page. On a question, lesson or game it popped
+    // up 1.5 s after arriving and covered the task a newcomer had just opened
+    // from the home page (2026-12-08). A challenge link (?r=) never gets it.
+    if (params.get("r") || !OFFER_ON.includes(pathname)) {
+      setOffer(false);
+      return;
+    }
     const p = loadProgress();
     if (p.xp > 0 || p.completedLessons.length > 0 || p.solvedQuestions.length > 0) {
       markSeen(); // not new — they found their way already
