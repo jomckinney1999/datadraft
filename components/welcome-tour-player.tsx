@@ -251,7 +251,7 @@ export default function WelcomeTour({ onClose }: { onClose: () => void }) {
                   <Link
                     href={stop.href}
                     onClick={close}
-                    className="mt-2 inline-block font-mono text-[11px] font-bold uppercase tracking-wider text-turf-dim hover:underline"
+                    className="mt-2 inline-block py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-turf-dim hover:underline"
                   >
                     {stop.cta} now →
                   </Link>
