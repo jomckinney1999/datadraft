@@ -33,7 +33,7 @@ A product-readiness roadmap. It sits beside the curriculum roadmap (`docs/ROADMA
 2. Sign in on a fresh browser with an account that has progress and check that the dashboard shows it. This closes A1 and stage 16.
 3. Look through the site on a real phone: the home page, a question, sign-in and the dashboard. Stages 3 and 25.
 4. Send one feedback report from a phone and confirm it lands (stage 18), and look for a `~funnel` path in Analytics' Pages panel after the first solves (stage 26).
-5. Write the beta script, run the tester sessions, then send the invites. Stage 28; stage 15's newcomer sessions can double as these.
+5. Run the tester sessions with `docs/BETA_TEST_SCRIPT.md` (revised 2026-12-08: cohort, invitation and triage included), then send the invites. Stage 28; stage 15's newcomer sessions can double as these.
 
 **Known and accepted for the beta:** on Lighthouse's simulated mid phone, LCP is 3.1–3.6 s on the home page and the dashboard (stage 25). Real visits will show what real phones get. Before selling: stages 20–21 and every gate in `docs/OFFER.md` §9.
 
@@ -598,6 +598,7 @@ Counts: 15 Done · 0 Now · 7 Next · 6 Later (rechecked 2026-12-08, end of day)
 ### Beta Launch
 
 **28. Beta testing and launch preparation · Later · M**
+- **2026-12-08:** `docs/BETA_TEST_SCRIPT.md` revised for today's site: 15 steps (sign-up with Google or a password, the second device, feedback, download and delete), plus the cohort, the invitation, where reports land and the triage rule. Not yet run.
 - **Evidence:** none yet.
 - **Required work:**
   - A beta test script covering sign up, solve, sync, Coach, feedback and delete.
@@ -663,7 +664,7 @@ The off state is correct for a free beta: nothing is sold, and checkout refuses.
 The beta goes out when all of these are true (status 2026-12-08):
 - [ ] No open P0. *A1's second-device pull is the one left.*
 - [ ] A1–A7 fixed. *A2–A7 done; A1 as above.*
-- [ ] The beta script passes on production on a phone and a laptop. *Script not written yet; the smoke test passes.*
+- [ ] The beta script passes on production on a phone and a laptop. *Script revised 2026-12-08 (`docs/BETA_TEST_SCRIPT.md`), not yet run; the smoke test passes.*
 - [x] A feedback path and error reports reach the owner. *Error reports seen in the logs; one test feedback email from a phone left.*
 - [x] A privacy notice and a contact address are published.
 - [x] The Coach is on with a capped budget.

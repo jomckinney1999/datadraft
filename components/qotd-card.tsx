@@ -17,6 +17,7 @@
  */
 
 import TransitionLink from "@/components/transition-link";
+import DailyShare from "@/components/daily-share";
 import { QuestionTask } from "@/components/question-task";
 import { FaceCluster } from "@/components/face-cluster";
 import type { Question } from "@/lib/questions";
@@ -202,6 +203,15 @@ export default function QotdCard({
               </span>
             )}
           </div>
+          {hydrated && done && day && (
+            <DailyShare
+              className="mt-5 max-w-xl"
+              questionId={question.id}
+              lang={question.lang}
+              day={day}
+              sport={sportOfTables(question.tables)}
+            />
+          )}
         </div>
 
         <div className="order-1 flex min-w-0 justify-center sm:order-2 sm:col-span-2">

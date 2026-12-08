@@ -14,6 +14,8 @@
  */
 
 const KEY = "sqlsports.attempts.v1";
+/** Fired on window after a graded try is logged, so a daily's share card can redraw. */
+export const ATTEMPTS_EVENT = "datadraft:attempts";
 /** Enough to see a struggle, not enough to fill the browser's storage. */
 const MAX_PER_QUESTION = 30;
 const MAX_QUESTIONS = 400;
@@ -87,6 +89,11 @@ export function logAttempt(questionId: string, attempt: Omit<Attempt, "t"> & { t
     window.localStorage.setItem(KEY, JSON.stringify(book));
   } catch {
     /* storage full or blocked: this submit still grades */
+  }
+  try {
+    window.dispatchEvent(new Event(ATTEMPTS_EVENT));
+  } catch {
+    /* no window: nothing listening */
   }
   return book[questionId] ?? [next];
 }

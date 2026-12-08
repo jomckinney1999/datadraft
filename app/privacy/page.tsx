@@ -40,7 +40,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           Your progress (lessons, solved questions, streaks, XP), your code drafts, saved questions, game results and
-          settings like your sport and the look are kept in your browser&apos;s local storage. That isn&apos;t a cookie and
+          settings like your sport and the look, and your profile picture, are kept in your browser&apos;s local storage. That isn&apos;t a cookie and
           isn&apos;t sent to us unless you sign in (see below). Clearing your browser&apos;s site data removes it.
         </p>
         <p>
@@ -69,6 +69,12 @@ const SECTIONS: LegalSection[] = [
           <li>
             <strong>Your progress</strong>: the same things kept in your browser (lessons, solved questions, streaks, XP,
             attempts, your sport, team and username), so it can sync between devices.
+          </li>
+          <li>
+            <strong>Your profile picture</strong>, if you choose one: which kind (a photo, your Google or GitHub
+            picture, your team&apos;s crest or your initials) and, for a photo you upload, a small copy (256 by 256
+            pixels, cropped in your browser). It&apos;s stored on your account row, not at a public address, and
+            isn&apos;t shown to anyone else. Remove it or switch to initials any time on the account page.
           </li>
           <li>
             <strong>How many times you&apos;ve asked Coach today</strong>, to keep the AI tutor within its daily limit.
