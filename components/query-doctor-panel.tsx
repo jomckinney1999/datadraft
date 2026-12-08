@@ -23,6 +23,7 @@ export default function QueryDoctorPanel({
   prompt,
   returns,
   questionId,
+  tables,
 }: {
   findings: Finding[];
   sql: string;
@@ -30,6 +31,8 @@ export default function QueryDoctorPanel({
   returns: string;
   /** When set, Ask Coach hears how many graded tries this question already took. */
   questionId?: string;
+  /** The question's tables and columns, so Coach names only things that exist. */
+  tables?: { table: string; columns: string[] }[];
 }) {
   const [coach, setCoach] = useState<{ state: "idle" | "loading" | "done" | "off" | "limited" | "offer"; text?: string }>({ state: "idle" });
 
@@ -70,6 +73,7 @@ export default function QueryDoctorPanel({
           exerciseType: "sql",
           prompt: `${prompt}\nReturn: ${returns}`,
           learnerAnswer: sql,
+          schema: tables?.map((t) => `${t.table}(${t.columns.join(", ")})`).join("\n"),
           findings: findings.map((f) => `${f.title} ${f.detail}`).join("\n"),
           attempts: last
             ? { tries: tally.tries, lastKind: last.kind satisfies AttemptKind, hints: last.hints }
