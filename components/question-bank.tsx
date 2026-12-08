@@ -39,6 +39,7 @@ import {
 } from "@/lib/question-meta";
 import { EMPTY_PROGRESS, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
 import QuestionArt from "@/components/question-art";
+import LazySlot from "@/components/lazy-slot";
 import DifficultyChip from "@/components/difficulty-chip";
 import AppNav from "@/components/app-nav";
 import QotdCard from "@/components/qotd-card";
@@ -793,7 +794,7 @@ export default function QuestionBank({
 
         {/* ── The list ────────────────────────────────────── */}
         <ul data-bank-list className="mt-3 space-y-2">
-          {shown.map((q) => {
+          {shown.map((q, i) => {
             const done = hydrated && solved.has(q.id);
             return (
               <li key={q.id}>
@@ -801,9 +802,12 @@ export default function QuestionBank({
                   href={`/questions/${q.id}`}
                   className="lift surface flex items-center gap-4 rounded-xl border border-panel-border bg-panel px-4 py-3 transition-colors hover:border-turf/40"
                 >
-                  <span data-deco className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60 sm:h-14 sm:w-[76px]">
+                  <LazySlot
+                    eager={i < 12}
+                    className="h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60 sm:h-14 sm:w-[76px]"
+                  >
                     <QuestionArt art={q.art} className="h-full w-full" />
-                  </span>
+                  </LazySlot>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-display text-[15px] font-bold text-ink">
