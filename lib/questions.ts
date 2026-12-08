@@ -7321,7 +7321,8 @@ class DailySchedule {
       // the day's tier, so each tier is its own no-repeat queue.
       const tier = this.r.tier?.(day) ?? null;
       if (tier) {
-        const inTier = (allowed.length ? allowed : pool).filter((x) => tierOf(x) === tier);
+        const clear = allowed.filter((x) => tierOf(x) === tier);
+        const inTier = clear.length ? clear : pool.filter((x) => tierOf(x) === tier);
         if (inTier.length) allowed = inTier;
       }
       q = longestRested(allowed.length ? allowed : pool, this.lastShown);
@@ -7386,7 +7387,23 @@ export function questionOfTheDay(
     legacy: sport === "nfl" ? (d, pool) => legacyPick(pool, d) : undefined,
     // The football SQL daily runs Rookie to Hall of Fame across the week.
     tier: lang === "sql" && sport === "nfl" ? (d) => (d >= DAILY_TIERS_FROM ? dailyTierFor(d) : null) : undefined,
+    // The tiers bring easy questions into the daily often, and an easy daily
+    // is the home page's question that day. For their first two weeks, keep
+    // off anything the home page showed as a warm-up in the two weeks
+    // before they started, so a newcomer doesn't meet it twice inside 14 days.
+    avoid: lang === "sql" && sport === "nfl" ? (d) => warmUpsBeforeTiers(d) : undefined,
   })).pick(day);
+}
+
+/** The home page's warm-ups in the 14 days before DAILY_TIERS_FROM that are within 14 days of `day`. */
+function warmUpsBeforeTiers(day: string): Set<string> {
+  const ids = new Set<string>();
+  if (day < DAILY_TIERS_FROM || day >= addDays(DAILY_TIERS_FROM, DAILY_MIN_GAP + 1)) return ids;
+  for (let k = 1; k <= DAILY_MIN_GAP; k++) {
+    const d = addDays(day, -k);
+    if (d < DAILY_TIERS_FROM) ids.add(frontDoorQuestion(d, "nfl").question.id);
+  }
+  return ids;
 }
 
 /** The football SQL daily as it was dealt before DAILY_TIERS_FROM: no tiers, no questions added from then. */
