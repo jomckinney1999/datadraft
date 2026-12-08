@@ -1042,7 +1042,7 @@ export default function QuestionWorkspace({
                 </div>
               )}
               {outcome?.error && isSql && findings && (
-                <QueryDoctorPanel findings={findings} sql={code} prompt={`${question.ask} ${question.prompt}`} returns={question.returns} questionId={question.id} />
+                <QueryDoctorPanel findings={findings} sql={code} prompt={`${question.ask} ${question.prompt}`} returns={question.returns} questionId={question.id} tables={tables} />
               )}
 
               {verdict === "wrong" && (
@@ -1060,7 +1060,7 @@ export default function QuestionWorkspace({
                     </p>
                     {attemptNote && <p className="mt-2 text-sm text-ink-muted">{attemptNote}</p>}
                     {isSql && findings?.length ? (
-                      <QueryDoctorPanel findings={findings} sql={code} prompt={`${question.ask} ${question.prompt}`} returns={question.returns} questionId={question.id} />
+                      <QueryDoctorPanel findings={findings} sql={code} prompt={`${question.ask} ${question.prompt}`} returns={question.returns} questionId={question.id} tables={tables} />
                     ) : (
                       diag && (
                         <p className="mt-2 rounded-lg border border-ice/30 bg-night/40 px-3 py-2 font-mono text-[12px] leading-relaxed text-ice">
