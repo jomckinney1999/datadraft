@@ -239,7 +239,7 @@ export default function SqlInterviewQuestions() {
                 </span>
                 <p className="mt-2 font-display text-base font-bold text-ink">{s.t}</p>
                 <p className="mt-1 text-sm leading-relaxed text-ink-soft">{s.b}</p>
-                <Link href={s.href} className="mt-2 inline-block font-mono text-[11px] font-bold uppercase tracking-wider text-turf hover:underline">
+                <Link href={s.href} className="mt-2 inline-block py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-turf hover:underline">
                   {s.cta} →
                 </Link>
               </li>

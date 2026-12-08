@@ -60,6 +60,9 @@ type LangFilter = "all" | QuestionLang;
  */
 const LANG_KEY = "sqlsports.questions.lang";
 const LANG_VALUES: readonly string[] = ["sql", "python", "r", "excel"];
+/** Rows drawn per page of the list. */
+const BANK_PAGE = 40;
+
 type DiffFilter = "all" | QuestionDifficulty | "rookie" | "hof";
 
 const LANGS: QuestionLang[] = ["sql", "python", "r", "excel"];
@@ -334,6 +337,13 @@ export default function QuestionBank({
   };
   const base = list.filter(passes);
   const shown = topic ? base.filter((q) => q.topics.includes(topic)) : base;
+  // The list draws a page at a time (2026-12-08): all 300-odd rows made the
+  // page about 75 screens tall on a phone. Any filter change starts again
+  // at the first page; nothing is lost, "Show more" adds the next page.
+  const filterKey = [patternIds?.size ?? 0, lang, sport, diff, data, unsolvedOnly, savedOnly, query.trim(), topic ?? ""].join("|");
+  const [paging, setPaging] = useState({ key: "", n: BANK_PAGE });
+  const limit = paging.key === filterKey ? paging.n : BANK_PAGE;
+  const page = shown.slice(0, limit);
   const topicCount = (id: TopicId) => base.filter((q) => q.topics.includes(id)).length;
 
   return (
@@ -773,7 +783,7 @@ export default function QuestionBank({
             the best answer to "which one should I do?" is often "this one". */}
         <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11px] text-ink-muted">
           <span>
-            {shown.length} shown
+            {shown.length} {shown.length === 1 ? "question" : "questions"}
             {hydrated && ` · ${shown.filter((q) => solved.has(q.id)).length} solved`}
           </span>
           {hydrated && shown.some((q) => !solved.has(q.id)) && (
@@ -796,7 +806,7 @@ export default function QuestionBank({
 
         {/* ── The list ────────────────────────────────────── */}
         <ul data-bank-list className="mt-3 space-y-2">
-          {shown.map((q, i) => {
+          {page.map((q, i) => {
             const done = hydrated && solved.has(q.id);
             return (
               <li key={q.id}>
@@ -860,6 +870,18 @@ export default function QuestionBank({
             );
           })}
         </ul>
+
+        {shown.length > page.length && (
+          <div className="mt-4 text-center">
+            <button
+              type="button"
+              onClick={() => setPaging({ key: filterKey, n: limit + BANK_PAGE })}
+              className="press rounded-lg border border-turf/50 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-turf transition-colors hover:bg-turf/10"
+            >
+              Show {Math.min(BANK_PAGE, shown.length - page.length)} more · {shown.length - page.length} left
+            </button>
+          </div>
+        )}
 
         {shown.length === 0 && (
           <p className="mt-6 text-center text-sm text-ink-muted">
