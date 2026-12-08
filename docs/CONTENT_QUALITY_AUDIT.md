@@ -91,7 +91,7 @@ Nothing in this sample scored 1. Nothing in this sample scored 5. The best bank 
 
 **R and the hard end of Python and Excel are thin on purpose and by neglect.** R stays short because WebR is not in the Node verifier. That is an honest constraint, and it also caps how much R can teach. Python, R, and Excel have 8, 5, and 5 hard questions. Statistics and reshaping are the empty cells the December audit already named. Those are coverage gaps, not wording bugs. New questions wait until the voice of the existing ones is the standard.
 
-**"In the table" on a prompt** was the remaining SQL tell. Those medium and hard prompts were rewritten on 2026-12-08 so the columns sit in the sentence. An explanation may still say "in the table" when it is warning you about the rows. The Python and R tasks that said "in df" were rewritten the same day. The starter and the hint still name `df`, because that is the variable the code uses.
+**"In the table" on a prompt** was the remaining SQL tell. Those medium and hard prompts were rewritten on 2026-12-08 so the columns sit in the sentence. An explanation may still say "in the table" when it is warning you about the rows. The Python and R tasks that said "in df" were rewritten the same day. The starter still names `df`, because that is the variable the code uses. Lesson hints that pasted the finished query, formula, or program were rewritten the same day so they name the move. A hint that shows only the shape, with the cells blank, stays.
 
 ## Not scored, and not claimed
 

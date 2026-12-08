@@ -436,7 +436,7 @@ const STATS: Unit[] = [
             "Print the gap between the two averages, and whether it's bigger than the combined margin (the two margins added), as True or False.",
             "home, home_margin = 19.0, 4.0\naway, away_margin = 17.0, 4.0\n\n# print the gap, then whether gap > home_margin + away_margin\n",
             "home, home_margin = 19.0, 4.0\naway, away_margin = 17.0, 4.0\ngap = home - away\nprint(gap)\nprint(gap > home_margin + away_margin)",
-            "gap = home - away, print it, then print(gap > home_margin + away_margin).",
+            "Subtract the two averages, print that gap, then print whether the gap beats both margins added together.",
             "Adding the margins is a rough, cautious check; a proper test is a bit less strict. Either way, 2 points against 8 points of noise isn't a finding.",
           ),
           mc(
@@ -1248,7 +1248,7 @@ const R_UNITS: Unit[] = [
             "Add a ppg column (points ÷ games, rounded to one decimal) and print the data frame.",
             'suppressMessages(library(dplyr))\n\ndf <- data.frame(\n  player = c("Jackson", "Allen", "Hurts"),\n  points = c(430.4, 379.1, 315.0),\n  games = c(17, 16, 15)\n)\n\n# mutate a ppg column, rounded to 1 decimal, then print(df)\n',
             'suppressMessages(library(dplyr))\ndf <- data.frame(player = c("Jackson", "Allen", "Hurts"), points = c(430.4, 379.1, 315.0), games = c(17, 16, 15))\ndf <- df |> mutate(ppg = round(points / games, 1))\nprint(df)',
-            "df <- df |> mutate(ppg = round(points / games, 1)), then print(df).",
+            "Add a rounded points-per-game column on every row, then print the frame.",
             "Three rows in, three rows out, one new column. That's mutate.",
           ),
           fill(
@@ -1347,7 +1347,7 @@ const R_UNITS: Unit[] = [
             "Print how many weeks are missing, then the average of the weeks he played, rounded to one decimal.",
             "weeks <- c(25.1, 16.4, NA, 23.6, 33.4, NA, 34.4)\n\n# print the count of NAs, then the mean without them (1 decimal)\n",
             "weeks <- c(25.1, 16.4, NA, 23.6, 33.4, NA, 34.4)\nprint(sum(is.na(weeks)))\nprint(round(mean(weeks, na.rm = TRUE), 1))",
-            "print(sum(is.na(weeks))), then print(round(mean(weeks, na.rm = TRUE), 1)).",
+            "Print how many values are missing, then the average of the rest, rounded to one decimal.",
             "Count first, then skip. Five real games, two unknowns, and an average that only uses what happened.",
           ),
           mc(
@@ -1409,7 +1409,7 @@ const R_UNITS: Unit[] = [
             "Each player's best game: group by player, keep his top-scoring week, and print player, week and points.",
             `${R_WEEKLY}\n# group_by player, slice_max points (n = 1), select player, week, points, then print\n`,
             `${R_WEEKLY}best <- games |> group_by(player) |> slice_max(points, n = 1) |> ungroup() |> select(player, week, points)\nprint(as.data.frame(best))`,
-            "games |> group_by(player) |> slice_max(points, n = 1) |> ungroup() |> select(player, week, points), then print(as.data.frame(best)).",
+            "Group by player, keep his highest-scoring week, keep player, week, and points, and print that frame.",
             "Grouped slice_max is 'the top row of each group', the job a window function does in SQL.",
           ),
           mc(
@@ -1461,7 +1461,7 @@ const R_UNITS: Unit[] = [
             "Label each game boom (20+), solid (10 to 20) or bust (under 10), then print how many of each.",
             `${R_WEEKLY}\n# mutate a label with case_when, then count(label) and print it\n`,
             `${R_WEEKLY}out <- games |> mutate(label = case_when(points >= 20 ~ "boom", points >= 10 ~ "solid", TRUE ~ "bust")) |> count(label)\nprint(out)`,
-            'mutate(label = case_when(points >= 20 ~ "boom", points >= 10 ~ "solid", TRUE ~ "bust")), then count(label).',
+            "Label each game boom, solid, or bust, highest bar first, then count the labels.",
             "Highest bar first, a catch-all last, then count. The same three-bucket split works in SQL, pandas and Excel.",
           ),
           mc(
@@ -1512,14 +1512,14 @@ const R_UNITS: Unit[] = [
             "Write ppg(points, games) that returns points per game rounded to one decimal, then print ppg(430.4, 17).",
             "# write the function, then print(ppg(430.4, 17))\n",
             "ppg <- function(points, games) {\n  round(points / games, 1)\n}\nprint(ppg(430.4, 17))",
-            "ppg <- function(points, games) { round(points / games, 1) }, then print(ppg(430.4, 17)).",
+            "Define ppg so it rounds points divided by games to one decimal, then print it for 430.4 points over 17 games.",
             "One definition, called by name. Change the rounding inside it and every caller follows.",
           ),
           r(
             "Use your function on a whole vector: print ppg for these three seasons at once.",
             "ppg <- function(points, games) {\n  round(points / games, 1)\n}\n\npoints <- c(430.4, 379.1, 315.0)\ngames <- c(17, 16, 15)\n\n# print ppg(points, games)\n",
             "ppg <- function(points, games) {\n  round(points / games, 1)\n}\npoints <- c(430.4, 379.1, 315.0)\ngames <- c(17, 16, 15)\nprint(ppg(points, games))",
-            "print(ppg(points, games)): R divides the vectors element by element.",
+            "Call the same function on both vectors at once and print what comes back.",
             "No loop needed: R's arithmetic works on whole vectors, so a function written for one number works for many.",
           ),
           mc(

@@ -13,7 +13,7 @@ Statuses: Done, Now, Next, Later. Priorities: P0 broken or misleading, P1 hurts 
 | CQ-0 | Inventory, audit sample, style guide, review checklist | P1 | Done this pass | The files named in `docs/CONTENT_INVENTORY.md` | **Done** |
 | CQ-1 | Rewrite `u1-l1` Meet the Stat Sheet to the grammar: one hook, one idea, film that does not repeat the brief, hints that are not the query, explains that name the mistake. Keep the lesson id, the grain objective, and the same tables. | P1 | One lesson, then the verifier | Owner asked for the first code change on 8 Dec 2026 | **Done** |
 
-The first prompt list is done. SQL prompts name the columns, and the Python and R tasks no longer say "in df." Starters and hints still name the variable, because that is the code. Keys were not changed. Next is CQ-6: lesson hints that paste the finished query.
+The first prompt list is done. Lesson hints that pasted the finished query, formula, or program now name the idea. A hint that shows the shape with the values blank, such as `=SUM( range )`, stays. Keys were not changed. Next is CQ-7: lesson explains that only restate the right answer.
 
 ## Next
 
@@ -28,8 +28,8 @@ The first prompt list is done. SQL prompts name the columns, and the Python and 
 
 | Id | Work | Priority | Effort | Depends on | Status |
 |---|---|---|---|---|---|
-| CQ-6 | Lesson hints that paste the answer. Search `hint:` in the curriculum files for a string that contains the `expected` query. Rewrite those hints to name the idea. | P1 | A search plus a short edit per hit. Verify keys still match | CQ-1's hint rule | **Now** |
-| CQ-7 | Lesson explains that only restate the right answer. Replace them when the unit is already open for CQ-2. Do not do a repo-wide explain rewrite in one commit. | P2 | Per unit | CQ-2 | **Later** |
+| CQ-6 | Lesson hints that paste the answer. Search `hint:` in the curriculum files for a string that contains the `expected` query. Rewrite those hints to name the idea. | P1 | A search plus a short edit per hit. Verify keys still match | CQ-1's hint rule | **Done** |
+| CQ-7 | Lesson explains that only restate the right answer. Replace them when the unit is already open for CQ-2. Do not do a repo-wide explain rewrite in one commit. | P2 | Per unit | CQ-2 | **Now** |
 | CQ-8 | Bring the question hint ladder to lessons, or a smaller two-step version. This touches the lesson player, so it needs a conversation with the technical workstream before any component edit. | P2 | Product change, not a wording pass | Owner says lessons should have more than one hint | **Later** |
 | CQ-9 | Hard-end gaps the December audit already listed: Python, R, and Excel hard questions; statistics and reshaping; MLB and NBA dates and strings. New questions get `added` the day after they ship, per the existing rotation rule. | P2 | New content, after the voice of the current bank is the standard | CQ-5, so new questions are not written in the voice we are removing | **Later** |
 | CQ-10 | Reread guides, teasers, Rapid Fire snaps, cases, and project steps against the checklist. Score them in the audit file. | P3 | Reading, then small copy | CQ-2 under way, so the early path is not waiting on this | **Later** |

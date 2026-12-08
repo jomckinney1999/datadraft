@@ -2572,7 +2572,7 @@ export const COURSE = {
               starter:
                 'player = "Nacua"\npoints = 31.0\n\n# print: Nacua went for 31.0\n',
               expected: 'print("Nacua went for 31.0")',
-              hint: 'An f-string is the tidy way: print(f"{player} went for {points}").',
+              hint: "Build one sentence that drops the name and the points in, then print it.",
               explain:
                 "f-strings drop variables into text. That's how most readable report lines get built.",
             },
@@ -2674,7 +2674,7 @@ export const COURSE = {
               starter:
                 "weeks = [24.6, 18.2, 31.0, 12.5]\n\n# add them up, then print the total\n",
               expected: "print(24.6 + 18.2 + 31.0 + 12.5)",
-              hint: "Start a variable at 0, loop with `for w in weeks:`, and use total += w. Then print(total).",
+              hint: "Start a total at zero, add each week as you walk the list, then print that total.",
               explain:
                 "86.3. A loop plus a running total is the shape of most season math.",
             },
@@ -2769,7 +2769,7 @@ export const COURSE = {
                 'import pandas as pd\n\ndf = pd.DataFrame({\n    "player": ["Hurts", "Bijan", "Nacua", "Kelce"],\n    "points": [24.6, 18.2, 31.0, 22.4],\n})\n\n# filter to > 20, sort high to low, print the player column as a list\n',
               expected:
                 'import pandas as pd\ndf = pd.DataFrame({"player":["Hurts","Bijan","Nacua","Kelce"],"points":[24.6,18.2,31.0,22.4]})\nprint(df[df["points"] > 20].sort_values("points", ascending=False)["player"].tolist())',
-              hint: 'Filter with df[df["points"] > 20], then .sort_values("points", ascending=False), then ["player"].tolist() inside print().',
+              hint: "Keep rows over 20, sort points biggest first, and print the player column as a list.",
               explain:
                 "['Nacua', 'Hurts', 'Kelce'] — filter, sort, select. WHERE + ORDER BY + SELECT.",
             },
@@ -2782,7 +2782,7 @@ export const COURSE = {
                 'import pandas as pd\n\ndf = pd.DataFrame({\n    "position": ["RB", "WR", "RB", "WR"],\n    "points": [18.2, 31.0, 12.4, 22.4],\n})\n\n# print the mean points per position\n',
               expected:
                 'import pandas as pd\ndf = pd.DataFrame({"position":["RB","WR","RB","WR"],"points":[18.2,31.0,12.4,22.4]})\nprint(df.groupby("position")["points"].mean())',
-              hint: 'df.groupby("position")["points"].mean() — then wrap it in print().',
+              hint: "Group by position, take the mean of points, and print that.",
               explain:
                 "RB 15.3, WR 26.7. groupby + an aggregate is the move you'll use most.",
             },
@@ -3776,7 +3776,7 @@ export const COURSE = {
                 'suppressMessages(library(dplyr))\n\ndf <- data.frame(\n  player = c("Hurts", "Bijan", "Nacua", "Kelce"),\n  points = c(24.6, 18.2, 31.0, 22.4)\n)\n\n# filter to points > 20, arrange descending, then print(out$player)\n',
               expected:
                 'suppressMessages(library(dplyr))\ndf <- data.frame(player=c("Hurts","Bijan","Nacua","Kelce"), points=c(24.6,18.2,31.0,22.4))\nout <- df |> filter(points > 20) |> arrange(desc(points))\nprint(out$player)',
-              hint: "df |> filter(points > 20) |> arrange(desc(points)), store it in `out`, then print(out$player).",
+              hint: "Keep rows over 20, sort points biggest first, store that frame, and print the player column.",
               explain:
                 'Same three moves as SQL and pandas — filter, arrange, select — just spelled in dplyr.',
             },
@@ -3789,7 +3789,7 @@ export const COURSE = {
                 'suppressMessages(library(dplyr))\n\ndf <- data.frame(\n  position = c("RB", "WR", "RB", "WR"),\n  points = c(18.2, 31.0, 12.4, 22.4)\n)\n\n# group by position, summarise the mean, then print it\n',
               expected:
                 'suppressMessages(library(dplyr))\ndf <- data.frame(position=c("RB","WR","RB","WR"), points=c(18.2,31.0,12.4,22.4))\nout <- df |> group_by(position) |> summarise(avg = mean(points))\nprint(as.data.frame(out))',
-              hint: "df |> group_by(position) |> summarise(avg = mean(points)), then print(as.data.frame(out)).",
+              hint: "Group by position, average the points, and print that frame as a data frame.",
               explain:
                 "group_by + summarise is GROUP BY + AVG. Same aggregation — three languages.",
             },
@@ -4060,7 +4060,7 @@ export const COURSE = {
               starter:
                 "# define per_game, then print the rounded result for 128.4 over 6\n",
               expected: "print(round(128.4 / 6, 1))",
-              hint: "def per_game(total, games): return total / games — then print(round(per_game(128.4, 6), 1)).",
+              hint: "Define per_game so it hands total divided by games back. Print that result for 128.4 over 6 games, rounded to one decimal.",
               explain:
                 "21.4. Now the logic has a name — every caller uses the same one.",
             },
@@ -4072,7 +4072,7 @@ export const COURSE = {
               starter:
                 "scores = [24.6, 11.0, 15.2]\n\n# define tier(points), then loop and print each one\n",
               expected: 'print("Boom")\nprint("Bust")\nprint("Solid")',
-              hint: "Define tier(points) with if/elif/return, then `for s in scores: print(tier(s))`.",
+              hint: "Write a function that returns Boom, Solid, or Bust. Print that label once for each score.",
               explain:
                 "Boom, Bust, Solid. One function, three calls. Thresholds change? Edit one place.",
             },
@@ -4139,7 +4139,7 @@ export const COURSE = {
               starter:
                 '# keys: "Josh Allen" 22.9, "Travis Kelce" 12.7, "Puka Nacua" 13.7\n# print Travis Kelce\'s points\n',
               expected: "print(12.7)",
-              hint: 'ppg = {"Josh Allen": 22.9, "Travis Kelce": 12.7, "Puka Nacua": 13.7} then print(ppg["Travis Kelce"]).',
+              hint: "Make a lookup of those three players, then print the value stored under Travis Kelce.",
               explain:
                 "12.7 — and the lookup reads like the question you asked.",
             },
@@ -4227,7 +4227,7 @@ export const COURSE = {
               starter:
                 "weeks = [24.6, 8.2, 31.0, 12.5, 19.9, 22.1]\n\n# print the boom weeks as a list\n",
               expected: "print([24.6, 31.0, 22.1])",
-              hint: "print([w for w in weeks if w >= 20])",
+              hint: "Build a list of the weeks that are at least 20, and print that list.",
               explain:
                 "[24.6, 31.0, 22.1]. One line — intent right on it.",
             },
@@ -4239,7 +4239,7 @@ export const COURSE = {
               starter:
                 'names = ["Hurts", "Bijan", "Nacua"]\n\n# print the upper-cased names as a list\n',
               expected: 'print(["HURTS", "BIJAN", "NACUA"])',
-              hint: "print([n.upper() for n in names])",
+              hint: "Build a list that uppercases each name, and print that list.",
               explain:
                 "The left side can be any transformation — easy to forget while focusing on the filter.",
             },
@@ -4327,7 +4327,7 @@ export const COURSE = {
                 'import pandas as pd\n\ndf = pd.DataFrame({\n    "player": ["Hurts", "Bijan", "Nacua", "Kelce"],\n    "points": [24.6, 18.2, 31.0, 22.4],\n})\n\n# filter to > 20, sort descending, print the player column as a list\n',
               expected:
                 'import pandas as pd\ndf = pd.DataFrame({"player": ["Hurts","Bijan","Nacua","Kelce"], "points": [24.6,18.2,31.0,22.4]})\nprint(df[df["points"] > 20].sort_values("points", ascending=False)["player"].tolist())',
-              hint: 'df[df["points"] > 20].sort_values("points", ascending=False)["player"].tolist() inside print().',
+              hint: "Keep rows over 20, sort points biggest first, and print the player column as a list.",
               explain:
                 "['Nacua', 'Hurts', 'Kelce'] — filter, sort, select. Same three moves as SQL.",
             },
@@ -4339,7 +4339,7 @@ export const COURSE = {
               starter:
                 'import pandas as pd\n\ndf = pd.DataFrame({\n    "player": ["Hurts", "Bijan", "Nacua", "Kelce"],\n    "points": [24.6, 18.2, 31.0, 22.4],\n})\n\n# print the number of rows over 20\n',
               expected: "print(3)",
-              hint: 'len(df[df["points"] > 20]) — or sum the mask, since True counts as 1.',
+              hint: "Count the rows where points are over 20. A True in the mask counts as one.",
               explain:
                 "3. Summing a boolean mask is a neat trick: True is 1, so `mask.sum()` counts matches directly.",
             },
@@ -4393,7 +4393,7 @@ export const COURSE = {
                 'import pandas as pd\n\ndf = pd.DataFrame({\n    "position": ["RB", "WR", "RB", "WR", "QB"],\n    "points": [18.2, 31.0, 12.4, 22.4, 28.9],\n})\n\n# print totals per position as a dict\n',
               expected:
                 'import pandas as pd\ndf = pd.DataFrame({"position":["RB","WR","RB","WR","QB"], "points":[18.2,31.0,12.4,22.4,28.9]})\nprint(df.groupby("position")["points"].sum().round(1).to_dict())',
-              hint: 'df.groupby("position")["points"].sum().round(1).to_dict() — round to keep the floats tidy.',
+              hint: "Group by position, add the points, round to one decimal, and print that as a dict.",
               explain:
                 "{'QB': 28.9, 'RB': 30.6, 'WR': 53.4}. .to_dict() is a clean way to print a grouped result without wrestling the Series repr.",
             },
@@ -4418,7 +4418,7 @@ export const COURSE = {
               starter:
                 'import pandas as pd\n\ndf = pd.DataFrame({\n    "position": ["RB", "WR", "RB", "WR", "QB"],\n    "points": [18.2, 31.0, 12.4, 22.4, 28.9],\n})\n\n# print the max points\n',
               expected: "print(31.0)",
-              hint: 'round(df["points"].max(), 1) inside print().',
+              hint: "Take the biggest points value, round it to one decimal, and print it.",
               explain:
                 "31.0. Aggregates work on a whole column too, not just inside a groupby.",
             },
@@ -4559,7 +4559,7 @@ export const COURSE = {
               starter:
                 'import pandas as pd\n\ndf = pd.DataFrame({\n    "player": ["Hurts", "Bijan", "Kelce", "Nacua"],\n    "points": [24.6, None, 22.4, None],\n})\n\n# print the count of missing points\n',
               expected: "print(2)",
-              hint: 'df["points"].isna().sum() — wrap it in int() or print it directly.',
+              hint: "Count how many points cells are missing, and print that count.",
               explain:
                 "2. Counting the gaps before you do anything else is the habit that prevents silent wrongness.",
             },
@@ -4571,7 +4571,7 @@ export const COURSE = {
               starter:
                 'import pandas as pd\n\ndf = pd.DataFrame({\n    "player": ["Hurts", "Bijan", "Kelce", "Nacua"],\n    "points": [24.6, None, 22.4, None],\n})\n\n# drop rows missing points, then print the player list\n',
               expected: 'print(["Hurts", "Kelce"])',
-              hint: 'df.dropna(subset=["points"])["player"].tolist()',
+              hint: "Drop the rows whose points are missing, then print the player column as a list.",
               explain:
                 "['Hurts', 'Kelce']. Dropping is honest here — you can't average a score that was never recorded.",
             },
@@ -4583,7 +4583,7 @@ export const COURSE = {
               starter:
                 'import pandas as pd\n\ndf = pd.DataFrame({"points": [" 24.6", "18.2 ", " 31.0"]})\n\n# strip the whitespace, convert to float, print the rounded total\n',
               expected: "print(73.8)",
-              hint: 'df["points"].str.strip().astype(float).sum() — then round it.',
+              hint: "Strip the spaces, turn the text into numbers, add them, and round to one decimal.",
               explain:
                 "73.8. .str.strip() then .astype(float) is the two-step that rescues most badly-typed columns.",
             },
@@ -4912,7 +4912,7 @@ export const COURSE = {
                 "Points per game for the player in row 2: their points divided by their games, rounded to 2 decimals.",
               starter: "=",
               expected: "=ROUND(E2/D2,2)",
-              hint: "Points are in E, games are in D. =ROUND(E2/D2,2)",
+              hint: "Divide the points cell by the games cell, and round to two decimals.",
               explain:
                 "25.32 points per game. A rate, not a total — and now comparable to anyone else on the sheet.",
             },
@@ -5858,7 +5858,7 @@ export const COURSE = {
                 "Try to total the Raw Points column on the Import sheet (B2:B7) and see what happens.",
               starter: "=",
               expected: "=SUM(Import!B2:B7)",
-              hint: "=SUM(Import!B2:B7)",
+              hint: "Add the Raw Points range on the Import sheet, B2 through B7.",
               explain:
                 "0. Six rows of points and the total is zero — because every one of them is text, and SUM skipped them all without complaining.",
             },
@@ -6172,7 +6172,7 @@ export const COURSE = {
               expected:
                 "WITH big_games AS (SELECT player, week, fantasy_pts FROM week_results WHERE season = 2024 AND fantasy_pts > 30) SELECT * FROM big_games ORDER BY fantasy_pts DESC;",
               orderMatters: true,
-              hint: "Finish with SELECT * FROM big_games ORDER BY fantasy_pts DESC;",
+              hint: "Read every column from the name you just made, biggest fantasy points first.",
               explain:
                 "The CTE filters; the final SELECT just reads from that name like a table.",
             },
@@ -6185,7 +6185,7 @@ export const COURSE = {
               expected:
                 "WITH qb_games AS (SELECT * FROM week_results WHERE position = 'QB') SELECT player, fantasy_pts FROM qb_games WHERE season = 2024 AND week = 1;",
               orderMatters: false,
-              hint: "SELECT player, fantasy_pts FROM qb_games WHERE season = 2024 AND week = 1;",
+              hint: "From that name, keep the player and the points, and only week 1 of 2024.",
               explain:
                 "CTE narrows to QBs; outer query narrows to one week — two simple filters.",
             },
@@ -6264,7 +6264,7 @@ export const COURSE = {
               expected:
                 "WITH season_totals AS (SELECT player, SUM(fantasy_pts) AS total FROM week_results WHERE season = 2024 GROUP BY player), ranked AS (SELECT player, total, RANK() OVER (ORDER BY total DESC) AS rk FROM season_totals) SELECT player, total FROM ranked WHERE rk <= 5;",
               orderMatters: false,
-              hint: "SELECT player, total FROM ranked WHERE rk <= 5;",
+              hint: "From the ranked step, keep the player and the total where the rank is 5 or better.",
               explain: "Two clean steps beat one query that aggregates and ranks at once.",
             },
             {
@@ -6276,7 +6276,7 @@ export const COURSE = {
               expected:
                 "WITH by_position AS (SELECT position, AVG(fantasy_pts) AS avg_pts FROM week_results WHERE season = 2024 GROUP BY position), with_gap AS (SELECT position, 30 - avg_pts AS gap FROM by_position) SELECT position, gap FROM with_gap ORDER BY position;",
               orderMatters: true,
-              hint: "SELECT position, gap FROM with_gap ORDER BY position;",
+              hint: "From the gap step, keep the position and the gap, and sort by position.",
               explain: "by_position never needs to know about 30 — that math lives in the next step.",
             },
           ],
@@ -6359,7 +6359,7 @@ export const COURSE = {
               expected:
                 "WITH RECURSIVE weeks(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM weeks WHERE n < 17) SELECT n FROM weeks;",
               orderMatters: true,
-              hint: "SELECT n FROM weeks;",
+              hint: "Read the week number from the name you just built.",
               explain: "Seventeen rows, built one at a time from a single starting row.",
             },
             {
@@ -7262,7 +7262,7 @@ export const COURSE = {
               starter: "",
               expected: "EXPLAIN QUERY PLAN SELECT * FROM week_results WHERE team = 'KC';",
               orderMatters: true,
-              hint: "EXPLAIN QUERY PLAN SELECT * FROM week_results WHERE team = 'KC';",
+              hint: "Ask for the plan in front of a query that keeps every column of week_results where the team is KC.",
               explain: "Same SCAN as the rest of this lesson — no index on team yet either.",
             },
           ],
