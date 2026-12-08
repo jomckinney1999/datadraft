@@ -4,7 +4,7 @@
  * The switch between the arcade look and the minimal one (lib/look.ts).
  * `compact` is the round icon button for the headers, beside sound; the
  * default is a labelled two-way control for the question bank's header,
- * where people deciding how they like to practise will look for it.
+ * where people deciding how they like to practice will look for it.
  */
 
 import { useEffect, useState } from "react";

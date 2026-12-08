@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-
-const SUPPORT_EMAIL = "jomckinney1999@gmail.com";
+import { useEffect, useState } from "react";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 /**
  * Support panel.
@@ -12,11 +11,22 @@ const SUPPORT_EMAIL = "jomckinney1999@gmail.com";
  * a reply that never came. Until there's a real inbox behind it (LAUNCH-PLAN
  * Phase 9 wires ticketing), it hands the message to the visitor's own mail
  * client — which actually reaches a human — and says so before they type.
+ * It writes to the beta inbox, SUPPORT_EMAIL in lib/site.ts.
  */
 export default function SupportWidget() {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  // Out of the way until the visitor scrolls past the hero: on a phone the
+  // bubble sat on the corner of "Solve today's question" (2026-12-08).
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const check = () => setShown(window.scrollY > window.innerHeight * 0.6);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
+  if (!shown && !open) return null;
 
   function handleSend(e: React.FormEvent) {
     e.preventDefault();

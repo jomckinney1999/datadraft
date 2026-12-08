@@ -43,6 +43,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     at("/achievements", 0.6, "monthly"),
     at("/pricing", PAYWALL_LIVE ? 0.8 : 0.6, "monthly"),
     at("/data", 0.5, "monthly"),
+    at("/privacy", 0.2, "monthly"),
+    at("/terms", 0.2, "monthly"),
     at("/field", 0.5, "monthly"),
     at("/excel", 0.5, "monthly"),
     at("/learn/rapid", 0.4, "monthly"),

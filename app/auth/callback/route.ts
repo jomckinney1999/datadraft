@@ -1,12 +1,22 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import type { EmailOtpType } from "@supabase/supabase-js";
+
+/** The email-link kinds our templates send (`type` in the link). */
+const EMAIL_TYPES: EmailOtpType[] = ["email", "signup", "magiclink", "recovery", "invite", "email_change"];
 
 /**
  * Sign-in landing, for the email link and for Continue with Google or GitHub alike.
  * Supabase redirects here with a one-time `code`, which we exchange for a
  * session cookie and then bounce the learner to `next`. A Google or GitHub sign-in that
  * was cancelled or refused comes back with `error` and no code instead.
+ *
+ * Our own email templates (`supabase/templates/`) link here directly with a
+ * `token_hash` and `type` instead, so the link in the email is on our domain,
+ * not Supabase's (a link to a different domain than the sender is a spam
+ * signal), and it works on any device: a `code` only works in the browser that
+ * asked for the email, because PKCE keeps its other half there.
  *
  * `next` is validated as a same-site path before use — taking it raw would be
  * an open redirect, letting anyone send a DataDraft magic link that lands on
@@ -15,15 +25,18 @@ import { cookies } from "next/headers";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
+  const tokenHash = url.searchParams.get("token_hash");
+  const otpType = url.searchParams.get("type") as EmailOtpType | null;
+  const emailLink = tokenHash && otpType && EMAIL_TYPES.includes(otpType);
   const rawNext = url.searchParams.get("next") ?? "/account";
   const next = rawNext.startsWith("/") && !rawNext.startsWith("//")
     ? rawNext
     : "/account";
 
-  if (!code && url.searchParams.get("error")) {
+  if (!code && !emailLink && url.searchParams.get("error")) {
     return NextResponse.redirect(new URL("/account?error=oauth_failed", url.origin));
   }
-  if (!code) {
+  if (!code && !emailLink) {
     return NextResponse.redirect(new URL("/account?error=missing_code", url.origin));
   }
 
@@ -47,7 +60,9 @@ export async function GET(request: Request) {
     },
   });
 
-  const { data: session, error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data: session, error } = emailLink
+    ? await supabase.auth.verifyOtp({ type: otpType!, token_hash: tokenHash! })
+    : await supabase.auth.exchangeCodeForSession(code!);
   if (error) {
     return NextResponse.redirect(new URL("/account?error=link_expired", url.origin));
   }

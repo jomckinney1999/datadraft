@@ -206,7 +206,7 @@ export default function InterviewGuide({
         {/* ── Practice ────────────────────────────────────── */}
         <section className="mt-10">
           <h2 className="font-display text-2xl font-bold text-ink">
-            Practise it: {practice.length} questions, easiest first
+            Practice it: {practice.length} questions, easiest first
           </h2>
           <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {practice.map((q) => (

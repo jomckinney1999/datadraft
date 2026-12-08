@@ -1,6 +1,6 @@
 "use client";
 
-// Right-hand rail: what you have today, where else you can practise, and
+// Right-hand rail: what you have today, where else you can practice, and
 // where you stand.
 //
 // This was eight separate cards — timeouts, rapid fire, practice field, mock

@@ -73,7 +73,7 @@ export const NAV: NavSection[] = [
           { href: "/questions/prep", label: "Analyst path", blurb: "A step-by-step plan to get ready for analyst interviews", badge: "Pass" },
           { href: "/questions/screen", label: "Analyst Screen", blurb: "A timed practice test, like the ones companies send applicants", badge: "Pass" },
           { href: "/questions/teasers", label: "SQL Teasers", blurb: "Quick multiple-choice SQL puzzles. No typing", badge: "Free" },
-          { href: "/questions/mock", label: "Mock SQL screens", blurb: "Practise a timed SQL interview, then see how you did", badge: "Pass" },
+          { href: "/questions/mock", label: "Mock SQL screens", blurb: "Practice a timed SQL interview, then see how you did", badge: "Pass" },
         ],
       },
       {
@@ -121,7 +121,7 @@ export const NAV: NavSection[] = [
           { href: "/field", label: "Practice Field", blurb: "Free-play SQL on this season's real stats", badge: "Free", nflOnly: true },
           { href: "/excel", label: "Spreadsheet", blurb: "Real formulas on a real workbook", badge: "Free" },
           { href: "/viz", label: "Viz Builder", blurb: "A Tableau-style chart builder. Not Tableau itself", badge: "Free" },
-          { href: "/dax", label: "DAX Lab", blurb: "Practise DAX measures in our own evaluator. Not Power BI itself", badge: "Free" },
+          { href: "/dax", label: "DAX Lab", blurb: "Practice DAX measures in our own evaluator. Not Power BI itself", badge: "Free" },
           { href: "/data", label: "The data", blurb: "Where every row comes from, with free downloads" },
         ],
       },
