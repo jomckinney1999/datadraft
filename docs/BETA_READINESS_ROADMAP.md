@@ -130,7 +130,7 @@ Classifications:
 | A4 | P1 | ~~Sign-in on `/account` sits 1,680 px down on a phone, after a second, unrelated email field~~ **Fixed 2026-12-07:** the sign-in card comes first while signed out (263 px on a phone, 240 on a laptop, verified) | Measured (verified) | 1, 6 |
 | A5 | P1 | ~~No support contact, feedback form or bug report path~~ **Built 2026-12-07 (mailto to the beta inbox), live since 2026-12-08** | Code search, no route (verified) | 18 |
 | A6 | P1 | ~~No frontend or backend error reporting, so real users' failures are invisible~~ **Built 2026-12-08:** browser errors go to the Vercel logs as `[client-error]` lines. Live once merged | Code search (verified) | 26 |
-| A7 | P1 | ~~No published privacy notice or terms while collecting emails~~ **Beta pages built 2026-12-08 (`/privacy`, `/terms`), published once the owner has reviewed them** | `docs/legal` DRAFT, nothing in `app/` (verified) | 27 |
+| A7 | P1 | ~~No published privacy notice or terms while collecting emails~~ **Published 2026-12-08 (`/privacy`, `/terms`, PR #31)** | `docs/legal` DRAFT, nothing in `app/` (verified) | 27 |
 | A8 | P1 | Coach production state unknown. When it's off, it says so politely; when it's on, signed-out limits are per IP in memory | Code; prod unreachable from here | 19 |
 | A9 | P0 (before selling only) | Paid entitlements are client-side and the paid paths have never run | Code and CLAUDE.md | 21 |
 | A10 | P1 | ~~In the Minimal look, the sign-up intro (and case briefings, the mock-screen intro and the welcome tour) showed a blank speech bubble.~~ **Fixed 2026-12-07:** the rule meant to hide bubble tails (`.cutscene-bubble > [aria-hidden]`) also hid the spoken line, so it's now `> span[aria-hidden]`. Verified in a browser | Owner's screenshot | 1 |
@@ -188,10 +188,10 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 24 | Reliability and Trust | Security and privacy | Later |
 | 25 | Reliability and Trust | Performance | Later |
 | 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports live; Analytics and funnel left) |
-| 27 | Reliability and Trust | Legal, policies, launch readiness | **Now** |
+| 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 7 Done · 1 Now · 3 Next · 17 Later (updated 2026-12-08).
+Counts: 8 Done · 0 Now · 3 Next · 17 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -518,8 +518,9 @@ Counts: 7 Done · 1 Now · 3 Next · 17 Later (updated 2026-12-08).
 - **Acceptance:** a thrown error in the browser appears in `vercel logs`, and the funnel is readable in Analytics.
 - **Testing:** throw one on purpose.
 
-**27. Legal, policies, launch readiness · Now · M** (P1 for beta)
-- **Built 2026-12-08, waiting on the owner's review before it's published:**
+**27. Legal, policies, launch readiness · Done · M** (P1 for beta)
+- **Done 2026-12-08:** the owner reviewed and approved both pages, merged as PR #31. Checked on production: `/privacy` and `/terms` render, and the home page footer links both and the beta inbox. The docs/legal drafts are still for the paid launch.
+- **Built 2026-12-08:**
   - `/privacy`, a beta privacy notice written from what the site does today: what stays in the browser, what an account stores (email, hashed password, Google/GitHub's email, name and picture link, progress, the Coach count), what Coach sends to OpenAI and when, the waitlist and feedback, analytics, error reports and server logs, cookies (sign-in only; Google's on the account page), every service that handles data (Vercel, Supabase, Brevo, OpenAI, Google, GitHub) and the hotlinked image and runtime hosts, deleting the account, security, under-13s, changes and contact.
   - `/terms`, short beta terms: free and nothing for sale, 13+, one account per person, fair use, what's yours and what's ours (and each data source's terms), no affiliation with the leagues, AI replies can be wrong, not betting/financial/career advice, as-is with liability capped at $50, Virginia law, contact.
   - Both linked from the footer and the sitemap, and from the account page's Create account form. Coach's replies now carry "AI-written, so it can be wrong" with a link to what's sent.
