@@ -168,15 +168,15 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 4 | Foundation | Design system and consistency | Later |
 | 5 | Core Experience | Registration and account creation | Done |
 | 6 | Core Experience | Login and session management | Done |
-| 7 | Core Experience | Password recovery and account security | **Now** |
+| 7 | Core Experience | Password recovery and account security | Done |
 | 8 | Core Experience | Profiles and account settings | Later |
 | 9 | Core Experience | Cross-device progress sync | Done |
 | 10 | Core Experience | Course catalogue and discovery | Later |
 | 11 | Core Experience | Lesson experience | Later |
-| 12 | Core Experience | Coding workspace and execution | Later |
-| 13 | Core Experience | Challenge grading and feedback | Later |
+| 12 | Core Experience | Coding workspace and execution | Done |
+| 13 | Core Experience | Challenge grading and feedback | Done |
 | 14 | Core Experience | Progress, achievements and history | Later |
-| 15 | Customer Experience | First-time onboarding | Later |
+| 15 | Customer Experience | First-time onboarding | **Now** |
 | 16 | Customer Experience | Dashboard and personalisation | Later |
 | 17 | Customer Experience | Engagement and retention | Later |
 | 18 | Customer Experience | Help, feedback and support | Next |
@@ -191,7 +191,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Later |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 4 Done · 1 Now · 1 Next · 22 Later (updated 2026-12-08).
+Counts: 7 Done · 1 Now · 1 Next · 19 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -292,15 +292,18 @@ Counts: 4 Done · 1 Now · 1 Next · 22 Later (updated 2026-12-08).
   - The account API routes answer 401 signed out.
 - **Testing:** the beta script, plus curl checks for 401s.
 
-**7. Password recovery and account security · Now (built, waiting on settings and a live test) · S**
-- **Built (2026-12-07/08, PR #21):** passwords came in with the normal sign-in page. "Forgot password?" sends a reset email; its link goes through `/auth/callback` to `/account/password`, which also lets a signed-in member set or change a password. The email sign-in link is still offered.
-- **Needs the owner first:** Supabase URL Configuration on getdatadraft.com (Site URL and `https://getdatadraft.com/**`), and custom SMTP (Brevo) so reset emails arrive.
-- **Required work:**
-  - Live test: Forgot password → email → set a new password → sign in with it.
-  - Check that an expired or used link shows a readable error with a way to request another.
-- **Dependencies:** 5.
-- **Acceptance:** an expired or used link shows a message with a way to request another.
-- **Testing:** manual.
+**7. Password recovery and account security · Done (2026-12-08) · S**
+- **Done because (the owner's live test on 2026-12-08, confirmed in Supabase's auth logs):**
+  - Forgot password sent the reset email at 12:10:06 UTC, from no-reply@getdatadraft.com through Brevo, and it landed in the inbox.
+  - The link opened on getdatadraft.com and was verified by our callback at 12:10:14 (`verifyOtp` with the token hash, PR #26).
+  - The new password was saved at 12:10:19 (`user_modified`).
+  - Opening the same link again at 12:10:32 was refused as used (`otp_expired`), and the page showed the readable "link expired" message.
+  - The owner signed out and signed in with the new password.
+- **What made it work:**
+  - Passwords and the reset page came in PR #21.
+  - Reset and sign-in emails are our own templates in `supabase/templates/`, linking to our domain (PR #26), which is what took them out of spam.
+  - Brevo SMTP is set in Supabase. When it fails, the page says so in a sentence instead of `{}` (PR #25).
+- **Left for later:** Google's consent screen branding, and a GitHub OAuth app homepage on getdatadraft.com. Both are cosmetic.
 
 **8. Profiles and account settings · Later · M**
 - **Evidence:**
@@ -352,26 +355,23 @@ Counts: 4 Done · 1 Now · 1 Next · 22 Later (updated 2026-12-08).
 - **Acceptance:** each exercise type completes and records completion.
 - **Testing:** a Playwright journey.
 
-**12. Coding workspace and execution · Later · M**
-- **Evidence:**
-  - Verified: SQL and Python, including time limits.
-  - The verifier runs every key.
-  - Isolation: everything runs in the visitor's own browser (sql.js, a Pyodide worker, a WebR worker), so there's no server to attack.
-- **Required work:**
-  - Check Python and R on the production CDN.
-  - Clicking through an Excel question.
-- **Dependencies:** none.
-- **Acceptance:** each language runs a right, a wrong, an erroring and a looping answer on production.
-- **Testing:** a Playwright journey per language.
+**12. Coding workspace and execution · Done (2026-12-08) · M**
+- **Done because (Playwright against https://www.getdatadraft.com on 2026-12-08, a fresh browser, the real CDNs):** one question per language, each sent a right, a wrong, an erroring and a looping answer with Submit.
 
-**13. Challenge grading and feedback · Later · S**
-- **Evidence:**
-  - Verified: SQL and Python grading and the Query Doctor cases.
-  - Code: Excel by value, R by printed output (R can't run in Node).
-- **Required work:** R through WebR in a real browser.
-- **Dependencies:** 12.
-- **Acceptance:** a right answer passes, and a wrong one gets a shape-only explanation, in all four languages.
-- **Testing:** the verifier plus a browser run.
+  | Question | Right | Wrong | Error | Loop |
+  |---|---|---|---|---|
+  | SQL, Week 3 Hammer | Accepted (1.6 s) | Not quite | `near "SELEC": syntax error` | Stopped at 10.3 s with the recursive-CTE note |
+  | Python, Name the Leader | Accepted (6.7 s, incl. Pyodide and pandas from cdn.jsdelivr.net) | Not quite | `NameError` | Stopped at 10.2 s |
+  | Core Python, Top Scorer (function tests) | Accepted (2.6 s) | Not quite, "3 of 5 tests passed", the hidden empty-scoreboard test named, its answer not shown | `SyntaxError` | Stopped at 10.2 s |
+  | R, Name the Leader (R) | Accepted (8.7 s, real WebR from webr.r-wasm.org) | Not quite | `object 'not_a_name' not found` | Stopped at 11.7 s (interrupt plus grace) |
+  | Excel, Highest on the Sheet | Accepted (1.7 s) | Not quite | see below | n/a (a formula can't loop) |
+
+  This is the first time Python and R were run against production's CDN, and the first time R was graded in real WebR.
+- **Found and fixed:** a broken Excel formula showed a bare `#ERROR!`, whatever the mistake. `explainFormulaError` in `lib/excel-engine.ts` now keeps Excel's code and adds what kind of mistake it is: an unclosed bracket or quote, a stray `)`, a misspelt function (`#NAME?`, from the parser's own function list), text that needed quotes (`=COUNTIF(C2:C17, QB)`, `=IF(E2>400, Yes, No)`), a formula that stops after an operator, and the meaning of #N/A, #DIV/0!, #VALUE!, #REF! and #NUM!. A sheet that doesn't exist (`=Nope!A1`) came back blank with no error; it's now #REF! naming the sheets. It's in questions, lessons and the Spreadsheet, since all three call `evaluateFormula`. The verifier pins ten of these and five valid formulas that must stay valid.
+- **Testing:** the journey script is a scratch file. Putting it in the repo is stage 28's end-to-end item.
+
+**13. Challenge grading and feedback · Done (2026-12-08) · S**
+- **Done because:** in the same production run, every right answer was Accepted and every wrong one got a shape-only note, never a value: SQL by the grid, Python and R "same number of lines, different content", core Python the failing test's label, Excel "right kind of value, wrong amount". R was graded through real WebR in the browser, the item this stage was waiting on.
 
 **14. Progress, achievements and history · Later · S**
 - **Evidence:** badges are recomputed from stats (code), and the solve calendar is local by design.
@@ -382,7 +382,7 @@ Counts: 4 Done · 1 Now · 1 Next · 22 Later (updated 2026-12-08).
 
 ### Customer Experience
 
-**15. First-time onboarding · Later · M**
+**15. First-time onboarding · Now · M**
 - **Evidence:** verified that the sport gate, welcome card and one home-page ask exist. Nobody new has been watched using them.
 - **Required work:** time a newcomer from arrival to first solve.
 - **Dependencies:** 5, 6.

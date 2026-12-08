@@ -687,7 +687,7 @@ export default function QuestionBank({
                 {d.invented && (
                   <>
                     Invented data: a made-up {data === "store" ? "online store" : "fantasy football app"},
-                    for practising on the kind of schema a screen hands you.{" "}
+                    for practicing on the kind of schema a screen hands you.{" "}
                     <Link href={d.href} className="text-ice underline underline-offset-2 hover:text-ink">
                       What&apos;s in it →
                     </Link>{" "}

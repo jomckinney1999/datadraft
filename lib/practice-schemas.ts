@@ -88,7 +88,7 @@ export const NBA_TABLES = NBA_SCHEMA.map((t) => t.table);
 export const EXTRA_SCHEMA = [...SHOP_SCHEMA, ...PLAYS_SCHEMA, ...APP_SCHEMA, ...MLB_SCHEMA, ...NBA_SCHEMA];
 
 const INVENTED =
-  "Invented. Gridiron Goods is a made-up online fan store, built so you can practise on a schema that isn't the league, the way a real screen hands you one.";
+  "Invented. Gridiron Goods is a made-up online fan store, built so you can practice on a schema that isn't the league, the way a real screen hands you one.";
 
 export const SHOP_PROVENANCE: TableProvenance[] = [
   {
@@ -125,7 +125,7 @@ export const PLAYS_PROVENANCE: TableProvenance = {
 };
 
 const APP_INVENTED =
-  "Invented. Benchwarmer is a made-up fantasy football app, built so you can practise the product-analytics questions screens ask (daily actives, retention, funnels, sessions, revenue).";
+  "Invented. Benchwarmer is a made-up fantasy football app, built so you can practice the product-analytics questions screens ask (daily actives, retention, funnels, sessions, revenue).";
 
 export const APP_PROVENANCE: TableProvenance[] = [
   {

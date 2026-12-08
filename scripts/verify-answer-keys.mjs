@@ -1643,6 +1643,31 @@ for (const [sheet, f, want] of [
   }
 }
 
+// A formula the engine can't evaluate says what kind of mistake it is, after
+// Excel's own code (2026-12-08: the library answered every one with a bare
+// "#ERROR!"). Each case pins the code and a word from the sentence.
+for (const [f, code, word] of [
+  ["=SUM(E2:E17", "#ERROR!", "never closed"],
+  ["=SUM(E2:E17))", "#ERROR!", "no ( to match"],
+  ["=SUMM(E2:E17)", "#NAME?", "SUMM"],
+  ["=COUNTIF(C2:C17,QB)", "#NAME?", '"QB"'],
+  ["=IF(E2>400,Yes,No)", "#NAME?", '"Yes"'],
+  ['=COUNTIF(C2:C17,"QB)', "#ERROR!", "quote"],
+  ["=E2+", "#ERROR!", "stops in the middle"],
+  ["=Nope!A1", "#REF!", "no sheet called Nope"],
+  ['=XLOOKUP("Nobody",A2:A17,E2:E17)', "#N/A", "match"],
+  ["=1/0", "#DIV/0!", "zero"],
+]) {
+  const res = await excel.evaluateFormula(f, "Roster");
+  if (!res.error || !res.error.startsWith(code) || !res.error.includes(word)) {
+    problems.push(`excel errors: ${f} should explain itself as ${code} (…${word}…), got ${res.error ?? JSON.stringify(res.value)}`);
+  }
+}
+for (const f of ["=SUM(E:E)", '=COUNTIF(C:C,"QB")', "=Roster!E2", "=Weeks!B2", "=sum(e2:e17)"]) {
+  const res = await excel.evaluateFormula(f, "Roster");
+  if (res.error) problems.push(`excel errors: ${f} is valid but came back ${res.error}`);
+}
+
 // The Weeks sheet and the Python/R `weekly` table are the database's rows
 // (scripts/build-question-frames.mjs). Re-derive both, so a rebuild that
 // drifted from week_results can't put a wrong number in front of anyone.

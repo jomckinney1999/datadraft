@@ -108,7 +108,7 @@ export default function DataPage() {
             questions also use <code className="font-mono text-[12px] text-turf">plays</code>,
             the real play-by-play of the 2025 season, one row per snap.{" "}
             <Link href="/questions?data=plays" className="text-turf underline underline-offset-2 hover:text-gold">
-              Practise on it →
+              Practice on it →
             </Link>
           </p>
           <div className="mt-4 space-y-2">
@@ -143,7 +143,7 @@ export default function DataPage() {
         <InventedDataset
           id="practice-store"
           title="The practice store (invented)"
-          intro="Some questions in the bank use a second database: Gridiron Goods, an online fan store we made up. Its customers, orders and sales are invented, and every question on it says so. It exists because a real SQL screen hands you a schema you have never seen, usually a shop, and practising only on one league makes the first unfamiliar table harder than it needs to be. It is generated from a fixed seed, so every answer stays put, and it is messy on purpose: missing states, cancelled and returned orders, and a price rise halfway through the year."
+          intro="Some questions in the bank use a second database: Gridiron Goods, an online fan store we made up. Its customers, orders and sales are invented, and every question on it says so. It exists because a real SQL screen hands you a schema you have never seen, usually a shop, and practicing only on one league makes the first unfamiliar table harder than it needs to be. It is generated from a fixed seed, so every answer stays put, and it is messy on purpose: missing states, cancelled and returned orders, and a price rise halfway through the year."
           tables={SHOP_PROVENANCE}
           downloads={SHOP_DOWNLOADS}
           practice="/questions?data=store"
@@ -297,7 +297,7 @@ function InventedDataset({
           href={practice}
           className="border border-turf bg-turf/15 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-turf transition-colors hover:bg-turf/25"
         >
-          Practise on it →
+          Practice on it →
         </Link>
         {downloads.map((d) => (
           <a
