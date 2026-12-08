@@ -20,7 +20,7 @@ export const LIVE_LESSONS: Record<string, string[]> = {
 };
 
 export const LESSON_INFO: Record<string, { title: string; blurb: string }> = {
-  "u1-l1": {"title":"Meet the Stat Sheet","blurb":"What this course is, then the list of games you'll practice on."},
+  "u1-l1": {"title":"Meet the Stat Sheet","blurb":"One row is one player's week. Then you ask the sheet for every column."},
   "u1-l2": {"title":"Pick Your Columns","blurb":"Select only the columns you need."},
   "u1-l3": {"title":"Just a Quick Look","blurb":"LIMIT: peek without loading the whole table."},
   "f2-l1": {"title":"Ask for one column","blurb":"Two words get you your first answer: what you want, and where it lives."},

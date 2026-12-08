@@ -262,101 +262,71 @@ export const COURSE = {
       title: "Read the Stat Sheet",
       drive: "1st Drive · Own 20",
       description:
-        "What this course is, what SQL is, then the sheet you'll practice on.",
+        "One row is one player in one week. Then you ask the sheet for every column.",
       skills: ["SELECT", "FROM", "LIMIT"],
       status: "live",
       lessons: [
         {
           id: "u1-l1",
           title: "Meet the Stat Sheet",
-          blurb: "What this course is, then the list of games you'll practice on.",
+          blurb: "One row is one player's week. Then you ask the sheet for every column.",
           brief: {
-            goal: "Know what you're learning, and what the list of games in front of you is.",
+            goal: "See what one row means, then ask the sheet for every column.",
           steps: [
             {
-              title: "What you're here to do",
-              body: "You picked a job that works with information. This course teaches you to ask that information a question, instead of scrolling a giant list by hand. We practice on football games because a game is easy to picture. You don't have to follow the sport.",
+              title: "Scrolling will not settle it",
+              body: "Who scored the most in one week is a miserable thing to find by scrolling. The list is thousands of lines. You are going to ask it instead. The games are real. You don't have to follow the sport.",
             },
             {
-              title: "What to expect",
-              body: "Lessons are a few minutes each. You read a little, then you type the question yourself. If you miss, you see the right answer and why, and you can try again. Nothing to install. A free account keeps your progress.",
-            },
-            {
-              title: "Where this course sits",
-              body: "On the Data Analyst path, and on most of the others, this is the first course. The Business Analyst path starts in Excel, then comes here. The tool is called SQL. You use it to pull information out of a list. Courses after this one start from a list you can already pull.",
-            },
-            {
-              title: "Picture a printed list",
-              body: "Imagine a page of football games. Across the top are labels: who played, which team, what position, which year, which week, how many points. Down the page, each line is one player's one game. That whole page is the sheet this course uses.",
-            },
-            {
-              title: "A line on that page has a name",
-              body: "One line is called a row. It is one player in one game, not their whole career. The labels across the top are called columns. The whole sheet is called a table. We'll use those three words from here on, and they mean exactly that.",
-            },
-            {
-              title: "This sheet is real games",
-              body: `The sheet is named week_results. It holds games that were actually played, from ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, for ${FACTS.players} well-known players. Read the one line below. Left to right: the player, their team, position, year, week, and points.`,
+              title: "One line is one week",
+              body: `Read the line below, left to right: player, team, position, year, week, points. That line is one player in one week, not a career. A line is a row. The labels are columns. The sheet is a table named week_results. It runs from ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, for ${FACTS.players} players.`,
               previewSql: "SELECT * FROM week_results LIMIT 1;",
-              previewCaption: "One line from the game sheet. That line is one row.",
+              previewCaption: "One line from week_results. That line is one row.",
             },
             {
-              title: "How you ask the sheet a question",
-              body: "SQL is the wording you type. SELECT means show me. FROM names which sheet. A star means every label across the top. The line below means: show me the game sheet, and stop after five lines so we can look.",
+              title: "Ask for every column",
+              body: "SQL is the wording you type. SELECT means show me. A star means every column. FROM names the sheet. LIMIT 5 stops after five lines so you can look. Leave LIMIT off when you want the whole sheet.",
               code: "SELECT * FROM week_results LIMIT 5;",
               previewSql: "SELECT * FROM week_results LIMIT 5;",
-              previewCaption: "Five games from week_results",
+              previewCaption: "Five rows from week_results",
             },
             {
-              title: "The other two are a fantasy league",
-              body: `week_results is real NFL scoring. The other two sheets are a fantasy league built from real Sleeper data. rosters says which of five teams drafted a player: the picks follow real ${FACTS.league.season} draft rankings, and the five managers are ours. waiver_wire is Sleeper's real waiver wire from week ${FACTS.league.wireWeek} of ${FACTS.league.season}, the players most leagues had left unclaimed.`,
+              title: "Two more sheets",
+              body: `week_results is real NFL scoring. rosters is a five-team draft of those players on real ${FACTS.league.season} rankings. The five managers are ours, not a stranger's league. waiver_wire is Sleeper's real wire from week ${FACTS.league.wireWeek} of ${FACTS.league.season}: players most leagues had not rostered. A row of rosters is one drafted player. A row of waiver_wire is one available player.`,
               previewSql: "SELECT * FROM rosters;",
-              previewCaption: "rosters · the league's draft, a few of its lines",
+              previewCaption: "rosters · one row is one drafted player",
             },
           ],
           setup:
-            "This course teaches you to ask a list of real football games a question. One line on that list is one player in one game. That line is a row. The whole list is a sheet named week_results.",
+            "One line of week_results is one player in one week. That line is a row. SELECT * asks for every column.",
             previewSql: "SELECT * FROM week_results LIMIT 5;",
             previewCaption: "week_results · first 5 rows",
           },
           intro: {
-            title: "One row is one game",
-            text: "week_results is that sheet: player, team, position, season, week, points. SELECT * reads every column. You'll name the columns yourself in the next module.",
+            title: "One row is one week",
+            text: "week_results is player, team, position, season, week, points. SELECT * reads every column. The next lesson is where you name the columns yourself.",
             code: "SELECT * FROM week_results LIMIT 5;",
           },
           film: [
             {
-              title: "Why not just scroll a spreadsheet?",
-              text: "Finding “who scored most in week 3 of 2023” by hand is miserable. A database lets you ask that in one line. SQL is how you ask.",
-            },
-            {
-              title: "A table is a grid you already know",
-              text: "Rows and columns — same as a spreadsheet tab. A database is a few of those tabs living together.",
-            },
-            {
-              title: "Row = record. Column = field.",
-              text: "One row of week_results is one player's week. One column like fantasy_pts is that category on every row. Pros say row/record and column/field — both are fine.",
-              code: "player          week   fantasy_pts   <- fields (columns)\n--------------------------------------\nJosh Allen      1      31.2          <- one record (row)\nJosh Allen      2      9.8           <- another record",
-            },
-            {
-              title: "SELECT = what. FROM = where.",
-              text: "SELECT lists the columns you want. FROM names the table. A star after SELECT means “every column.”",
-              code: "SELECT *            -- every column, please\nFROM week_results   -- from this table",
-            },
-            {
               title: "End with a semicolon",
-              text: "A semicolon tells SQL “this query is done.” Build the habit now — you'll need it when you run more than one query.",
-              code: "SELECT * FROM week_results;\n--                          ^ the full stop",
+              text: "A semicolon says this query is finished. You will need that the moment you run two queries in a row.",
+              code: "SELECT * FROM week_results;\n--                          ^ done",
             },
             {
-              title: "Three tables, three jobs",
-              text: "week_results = game log. rosters = who owns whom. waiver_wire = free agents. Before you write SQL, always ask: what does one row mean? Pros call that the grain.",
+              title: "The same words, another name",
+              text: "Row and record are the same thing. Column and field are the same thing. fantasy_pts is one field on every row.",
+            },
+            {
+              title: "Ask what a row is, first",
+              text: "Before you write anything, say what one row means. That is the grain. Get it wrong and every count is counting the wrong thing.",
             },
           ],
           exercises: [
             {
               type: "mc",
               prompt:
-                "You're handed a table you've never seen. What should you figure out first?",
+                "You open a table you have never seen. What should you figure out first?",
               options: [
                 "How many rows does it have?",
                 "What does one row represent?",
@@ -378,39 +348,28 @@ export const COURSE = {
               ],
               answer: 0,
               explain:
-                "That's the grain: one row per player-week. Pros check this before anything else.",
+                "A career or a full season would be many rows. This table's grain is one player-week.",
             },
             {
               type: "fill",
               prompt:
-                "Grab every column and every row from the weekly stat sheet.",
+                "Ask week_results for every column. Fill the two blanks.",
               parts: ["SELECT ", null, " FROM ", null, ";"],
               bank: ["*", "week_results", "everything", "rosters"],
               answer: ["*", "week_results"],
               explain:
-                "* means every column. SELECT * FROM week_results returns the whole table.",
+                "A column name in the first blank is why you only got one column. The star means every column. The second blank is the sheet, week_results.",
             },
             {
               type: "query",
               prompt:
-                "Pull the entire waiver wire — every column, every row.",
+                "The waiver wire is the list of players most leagues left unclaimed. Ask for every column of waiver_wire, and do not stop early.",
               starter: "SELECT ",
               expected: "SELECT * FROM waiver_wire;",
               orderMatters: false,
-              hint: "SELECT * FROM table_name; — the table is called waiver_wire.",
+              hint: "You want every column, from the table named waiver_wire. Leave LIMIT off.",
               explain:
-                `SELECT * FROM waiver_wire; reads the whole free-agent board. ${FACTS.league.wireRows} rows — a quick look.`,
-            },
-            {
-              type: "query",
-              prompt:
-                "Same idea for rosters: every column, every row.",
-              starter: "SELECT ",
-              expected: "SELECT * FROM rosters;",
-              orderMatters: false,
-              hint: "Same shape as the last one — SELECT * FROM rosters;",
-              explain:
-                "Three tables, one pattern. Once SELECT * FROM <table> sticks, everything else builds on it.",
+                `Naming week_results here reads the game log, not the free agents. The star is what pulls every column. ${FACTS.league.wireRows} rows come back, because nothing tells the query to stop.`,
             },
             {
               type: "mc",
@@ -424,7 +383,7 @@ export const COURSE = {
               ],
               answer: 0,
               explain:
-                "SELECT * with nothing else returns the full table — all columns, all rows.",
+                "Nothing after the table name means you did not stop early. LIMIT is what cuts the list short, and this query has none.",
             },
           ],
         },
