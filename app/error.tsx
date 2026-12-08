@@ -4,7 +4,7 @@
  * When a page throws, this is what's left on screen instead of Next's bare
  * "Application error". It keeps the nav, says plainly that the problem is
  * ours, offers a retry (which re-renders the segment), and three ways back.
- * The error itself goes to the console for whoever's debugging; the digest
+ * The error goes to the console and to the Vercel logs (lib/report-error.ts); the digest
  * Next attaches to a server error is shown, so a report can quote it.
  */
 
@@ -13,10 +13,12 @@ import Link from "next/link";
 import AppNav from "@/components/app-nav";
 import Coach from "@/components/coach";
 import FeedbackLink from "@/components/feedback-link";
+import { reportError } from "@/lib/report-error";
 
 export default function RouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error("[route]", error);
+    reportError({ kind: "route", message: error.message || "Page error", stack: error.stack, digest: error.digest });
   }, [error]);
 
   return (

@@ -128,8 +128,8 @@ Classifications:
 | A2 | P1 | ~~Migration 0010 (attempts on the account) isn't applied~~ **Applied to production 2026-12-07** (the owner's go-ahead; the `attempts` column was checked present) | `list_migrations` (verified) | 9 |
 | A3 | P1 | ~~Migration 0011 isn't applied, and as written it can't stop a user resetting their Coach count~~ **Rewritten and applied 2026-12-07:** the count lives in `public.coach_usage` (RLS on, no grants to anon or authenticated, checked with `has_table_privilege`). The coach route reads and writes it with the service role. **It takes effect in production when this branch is merged** | Table-level UPDATE for `authenticated` (verified). Postgres semantics | 19, 22 |
 | A4 | P1 | ~~Sign-in on `/account` sits 1,680 px down on a phone, after a second, unrelated email field~~ **Fixed 2026-12-07:** the sign-in card comes first while signed out (263 px on a phone, 240 on a laptop, verified) | Measured (verified) | 1, 6 |
-| A5 | P1 | ~~No support contact, feedback form or bug report path~~ **Built 2026-12-07 (mailto to the beta inbox), live on the next deploy** | Code search, no route (verified) | 18 |
-| A6 | P1 | No frontend or backend error reporting, so real users' failures are invisible | Code search (verified) | 26 |
+| A5 | P1 | ~~No support contact, feedback form or bug report path~~ **Built 2026-12-07 (mailto to the beta inbox), live since 2026-12-08** | Code search, no route (verified) | 18 |
+| A6 | P1 | ~~No frontend or backend error reporting, so real users' failures are invisible~~ **Built 2026-12-08:** browser errors go to the Vercel logs as `[client-error]` lines. Live once merged | Code search (verified) | 26 |
 | A7 | P1 | No published privacy notice or terms while collecting emails | `docs/legal` DRAFT, nothing in `app/` (verified) | 27 |
 | A8 | P1 | Coach production state unknown. When it's off, it says so politely; when it's on, signed-out limits are per IP in memory | Code; prod unreachable from here | 19 |
 | A9 | P0 (before selling only) | Paid entitlements are client-side and the paid paths have never run | Code and CLAUDE.md | 21 |
@@ -176,10 +176,10 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 12 | Core Experience | Coding workspace and execution | Done |
 | 13 | Core Experience | Challenge grading and feedback | Done |
 | 14 | Core Experience | Progress, achievements and history | Later |
-| 15 | Customer Experience | First-time onboarding | **Now** |
+| 15 | Customer Experience | First-time onboarding | Next (five newcomer sessions left, parked by the owner) |
 | 16 | Customer Experience | Dashboard and personalisation | Later |
 | 17 | Customer Experience | Engagement and retention | Later |
-| 18 | Customer Experience | Help, feedback and support | Next |
+| 18 | Customer Experience | Help, feedback and support | Next (live; one test report left) |
 | 19 | Monetization | AI Coach reliability | Later |
 | 20 | Monetization | Pricing and subscription experience | Later |
 | 21 | Monetization | Payment infrastructure and entitlements | Later |
@@ -187,11 +187,11 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 23 | Reliability and Trust | Database and backend reliability | Later |
 | 24 | Reliability and Trust | Security and privacy | Later |
 | 25 | Reliability and Trust | Performance | Later |
-| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Later |
+| 26 | Reliability and Trust | Monitoring, analytics, error reporting | **Now** |
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Later |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 7 Done · 1 Now · 1 Next · 19 Later (updated 2026-12-08).
+Counts: 7 Done · 1 Now · 2 Next · 18 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -382,7 +382,7 @@ Counts: 7 Done · 1 Now · 1 Next · 19 Later (updated 2026-12-08).
 
 ### Customer Experience
 
-**15. First-time onboarding · Now · M**
+**15. First-time onboarding · Next · M** (the newcomer sessions are parked until later, the owner's call on 2026-12-08)
 - **Walkthrough (2026-12-08, a fresh browser on getdatadraft.com, an iPhone 13 and a 1366 px laptop):**
   - Home page to a question: title screen (one tap, ~5 s), then Step 1 · Pick your sport and "Solve today's question" are on the first screen at both widths.
   - On an easy question, typing a right answer to Accepted took ~10 s of use. Accepted shows the solve counts, a "Welcome to the bank" line, the answer replay, Next question and Back to the bank.
@@ -413,9 +413,10 @@ Counts: 7 Done · 1 Now · 1 Next · 19 Later (updated 2026-12-08).
 - **Acceptance:** retention is measured.
 - **Testing:** analytics.
 
-**18. Help, feedback and support · Next · S** (built 2026-12-07; goes live with the next deploy)
+**18. Help, feedback and support · Next · S** (live since 2026-12-08)
+- **Live on production (checked 2026-12-08):** the mailto to the beta inbox, with the page filled in, is in the home page's footer and on the dashboard and account pages, and in the profile menu and menu drawer on every in-app page. The FAQ now answers "Something broke. How do I tell you?" with where the link is and the address.
 - **Built:** `SUPPORT_EMAIL` (datadraftofficial@gmail.com, the owner's call) and `feedbackHref()` in `lib/site.ts`, plus `components/feedback-link.tsx`, a mailto with the page and any error reference filled in. It's in the in-app menu drawer, the dashboard, the account page's "Help and feedback" card, the error page and the footer. Verified in a browser locally.
-- **Left before Done:** deploy, then send one test report from a phone.
+- **Left before Done:** the owner sends one test report from a phone and confirms it lands in the inbox.
 - **Evidence:** nothing exists (verified).
 - **Required work:**
   - A "Send feedback" link in the footer and the account page that opens a short form, or a `mailto:` to a beta address the owner picks.
@@ -501,8 +502,13 @@ Counts: 7 Done · 1 Now · 1 Next · 19 Later (updated 2026-12-08).
 - **Acceptance:** LCP under 2.5 s on a mid phone for those three pages.
 - **Testing:** Lighthouse.
 
-**26. Monitoring, analytics, error reporting · Later · S** (P1, pull forward)
-- **Evidence:** no error reporting (verified). Vercel Analytics is in the code, and whether it's enabled is unknown.
+**26. Monitoring, analytics, error reporting · Now · S** (P1, pull forward)
+- **Built 2026-12-08:**
+  - `POST /api/report-error` prints one `[client-error]` JSON line to the Vercel logs: the kind (error, rejection, route), message, top of the stack, path without the query string, Next's digest, the user agent and the build's commit. Anything shaped like an email is masked, every field is clipped, bodies over 8 KB are refused, and one IP can send ten a minute.
+  - `components/error-reporter.tsx` (in the root layout) reports uncaught errors and unhandled rejections, skipping "Script error.", ResizeObserver's loop warning and browser extensions. `app/error.tsx` reports a page that threw, with its digest. `lib/report-error.ts` sends each message once per page load and at most eight, by `sendBeacon`.
+  - Tested on a local production build: two deliberate errors plus a repeat made two log lines, the address in the message read `[email]`, `?x=secret` didn't appear, the 11th post in a minute got 429, and a non-JSON body got 400 (429 there, as it came after the limit).
+- **Left before Done:** merge, throw one on production and find it with `vercel logs` or the dashboard's Logs tab (searching `[client-error]`); the owner enables Analytics; the signup / first-solve / day-7 funnel.
+- **Evidence (before):** no error reporting (verified). Vercel Analytics is in the code, and whether it's enabled is unknown.
 - **Required work:**
   - A small `/api/report-error` endpoint that logs the message, path and build to Vercel logs from `app/error.tsx` and `window.onerror`, with no extra service needed.
   - Enable Analytics.
