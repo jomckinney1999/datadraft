@@ -37,7 +37,7 @@ import {
   type QuestionDifficulty,
   type QuestionLang,
 } from "@/lib/question-meta";
-import { EMPTY_PROGRESS, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
+import { EMPTY_PROGRESS, liveQotdStreak, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
 import QuestionArt from "@/components/question-art";
 import LazySlot from "@/components/lazy-slot";
 import DifficultyChip from "@/components/difficulty-chip";
@@ -386,7 +386,7 @@ export default function QuestionBank({
                     <QotdCard
                       question={sportDailies[sp]}
                       done={qotdDone}
-                      streak={progress.qotdStreak}
+                      streak={liveQotdStreak(progress, day)}
                       hydrated={hydrated}
                       art={<QuestionArt art={sportDailies[sp].art} className="qotd-hero-art" />}
                     />
@@ -400,7 +400,7 @@ export default function QuestionBank({
                     <QotdCard
                       question={dailies[l]}
                       done={qotdDone}
-                      streak={progress.qotdStreak}
+                      streak={liveQotdStreak(progress, day)}
                       hydrated={hydrated}
                       art={<QuestionArt art={dailies[l].art} className="qotd-hero-art" />}
                     />
@@ -443,7 +443,7 @@ export default function QuestionBank({
             solved={solved}
             log={solveLog}
             day={day}
-            qotdStreak={progress.qotdStreak}
+            qotdStreak={liveQotdStreak(progress, day)}
             qotdDone={qotdDone}
           />
         ) : (

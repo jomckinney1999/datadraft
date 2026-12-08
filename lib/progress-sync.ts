@@ -100,7 +100,7 @@ export async function refreshPass(force = false): Promise<PassStatus | null> {
   }
 }
 
-type Row = {
+export type Row = {
   user_id: string;
   xp: number;
   completed_lessons: string[];
@@ -131,7 +131,7 @@ function newerQotd(local: Progress, remote: Row): Pick<Progress, "qotdStreak" | 
   return { qotdStreak: local.qotdStreak, qotdLastDay: local.qotdLastDay };
 }
 
-function merge(local: Progress, remote: Row | null): Progress {
+export function mergeProgress(local: Progress, remote: Row | null): Progress {
   if (!remote) return local;
   const lessons = new Set([
     ...local.completedLessons,
@@ -143,7 +143,15 @@ function merge(local: Progress, remote: Row | null): Progress {
     ...local,
     xp: Math.max(local.xp, remote.xp ?? 0),
     completedLessons: Array.from(lessons),
-    streak: Math.max(local.streak, remote.streak ?? 0),
+    // A streak belongs to its last day: take it from whichever side played
+    // last (max only on a tie), or a long streak that ended weeks ago on one
+    // device would come back alive beside today's date from the other.
+    streak:
+      local.lastActiveDay > (remote.last_active_day ?? "")
+        ? local.streak
+        : (remote.last_active_day ?? "") > local.lastActiveDay
+          ? (remote.streak ?? 0)
+          : Math.max(local.streak, remote.streak ?? 0),
     lastActiveDay:
       local.lastActiveDay > (remote.last_active_day ?? "")
         ? local.lastActiveDay
@@ -205,7 +213,7 @@ export async function syncProgress(): Promise<Progress | null> {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  const merged = merge(local, (remote as Row | null) ?? null);
+  const merged = mergeProgress(local, (remote as Row | null) ?? null);
   // The Season Pass comes from the server's subscription row, never from
   // what this browser happened to have stored.
   if (PAYWALL_LIVE) {
