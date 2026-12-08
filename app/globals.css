@@ -4879,7 +4879,7 @@ html[data-look="minimal"] [class*="drop-shadow"] {
   filter: none !important;
 }
 
-/* System type for headings, like the sites people practise on. */
+/* System type for headings, like the sites people practice on. */
 html[data-look="minimal"] .font-display {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.01em;
@@ -5109,4 +5109,31 @@ html[data-look="minimal"] [data-min-page] [data-min-tag] {
   padding: 0.2rem 0.6rem;
   font-size: 12px;
   color: rgb(var(--c-ink-soft));
+}
+
+
+/* Sign in with Google (components/google-signin-button.tsx): Google's real
+   button sits over ours, nearly transparent, so ours is what shows and
+   Google's is what's clicked. Not 0: a fully transparent frame can be
+   treated as hidden. Its own focus ring is invisible with it, so the face
+   takes the ring through :focus-within. */
+.gsi-slot {
+  opacity: 0.01;
+}
+.gsi-wrap:focus-within > [aria-hidden="true"] > span {
+  outline: 2px solid rgb(var(--c-turf));
+  outline-offset: 2px;
+}
+
+/* /privacy and /terms: links in running text are underlined (accessibility, 2026-10-06). */
+.legal-prose a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.legal-prose li + li {
+  margin-top: 0.35rem;
 }

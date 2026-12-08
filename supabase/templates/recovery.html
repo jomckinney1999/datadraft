@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f4f6f7;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f7;padding:32px 16px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:12px;border:1px solid #e3e7ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#131f24;">
+<tr><td style="padding:28px 32px 0;font-size:20px;font-weight:700;">Data<span style="color:#58a700;">Draft</span></td></tr>
+<tr><td style="padding:20px 32px 0;">
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;">Reset your password</h1>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.55;color:#3c4a50;">Someone asked to reset the password for {{ .Email }} on DataDraft. Choose a new one with the button below. The link works once and expires in an hour.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:#58cc02;">
+<a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/account/password" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:700;color:#131f24;text-decoration:none;">Choose a new password</a>
+</td></tr></table>
+<p style="margin:24px 0 0;font-size:13px;line-height:1.55;color:#5b6a70;">Or paste this into your browser:<br><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/account/password" style="color:#1c7fb6;word-break:break-all;">{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/account/password</a></p>
+</td></tr>
+<tr><td style="padding:24px 32px 28px;font-size:13px;line-height:1.55;color:#5b6a70;">If you didn't ask for this, ignore this email. Your password stays the same.</td></tr>
+</table>
+<p style="margin:16px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#7a888e;">DataDraft · learn to code on real sports data · <a href="{{ .SiteURL }}" style="color:#7a888e;">getdatadraft.com</a></p>
+</td></tr>
+</table>
+</body>
+</html>

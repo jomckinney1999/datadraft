@@ -69,7 +69,7 @@ export default function WelcomePage() {
       label: "get hired",
       title: "Interview prep",
       art: <WhyArt id="before-finished" className="h-full w-full" />,
-      what: "Follow one path: drill the nine SQL patterns, then practise the OA, the live SQL screen and the take-home — same funnel most analyst hiring uses.",
+      what: "Follow one path: drill the nine SQL patterns, then practice the OA, the live SQL screen and the take-home — same funnel most analyst hiring uses.",
       bullets: [
         { name: "Hiring prep (start here)", href: "/questions/prep", note: "Patterns first, then online assessment → SQL screen → take-home, in order." },
         { name: "Interview patterns", href: "/questions#interview", note: "Nine patterns — joins, CTEs, ranking, running totals, dates, NULLs — with your progress on each." },
@@ -110,7 +110,7 @@ export default function WelcomePage() {
           <p className="label-broadcast mt-3 text-gold">start here</p>
           <h1 className="mt-1 font-display text-3xl font-bold text-ink sm:text-5xl">Your map of DataDraft</h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
-            Practise data skills — SQL, Python, Excel and R — on the real NFL numbers you already argue about. Here&apos;s
+            Practice data skills — SQL, Python, Excel and R — on the real NFL numbers you already argue about. Here&apos;s
             everything on the field, and where to start.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">

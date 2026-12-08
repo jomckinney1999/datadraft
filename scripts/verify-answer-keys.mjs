@@ -1643,6 +1643,46 @@ for (const [sheet, f, want] of [
   }
 }
 
+// A question's page is /questions/<id>, and a folder under app/questions wins
+// over it. Until 2026-12-08 the question "roll-call" sat under the Roll Call
+// game's page and couldn't be opened, on the day it was the home page's
+// warm-up. Fail any id that a page has taken.
+{
+  const { readdirSync } = await import("node:fs");
+  const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
+  const taken = readdirSync(path.join(root, "app/questions"), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith("[") && !d.name.startsWith("("))
+    .map((d) => d.name);
+  for (const q of qs.QUESTIONS) {
+    if (taken.includes(q.id)) problems.push(`question ${q.id}: app/questions/${q.id} is a page, so /questions/${q.id} never opens the question. Rename the id (and add it to RENAMED_QUESTIONS and ORDER_ALIAS)`);
+  }
+}
+
+// A formula the engine can't evaluate says what kind of mistake it is, after
+// Excel's own code (2026-12-08: the library answered every one with a bare
+// "#ERROR!"). Each case pins the code and a word from the sentence.
+for (const [f, code, word] of [
+  ["=SUM(E2:E17", "#ERROR!", "never closed"],
+  ["=SUM(E2:E17))", "#ERROR!", "no ( to match"],
+  ["=SUMM(E2:E17)", "#NAME?", "SUMM"],
+  ["=COUNTIF(C2:C17,QB)", "#NAME?", '"QB"'],
+  ["=IF(E2>400,Yes,No)", "#NAME?", '"Yes"'],
+  ['=COUNTIF(C2:C17,"QB)', "#ERROR!", "quote"],
+  ["=E2+", "#ERROR!", "stops in the middle"],
+  ["=Nope!A1", "#REF!", "no sheet called Nope"],
+  ['=XLOOKUP("Nobody",A2:A17,E2:E17)', "#N/A", "match"],
+  ["=1/0", "#DIV/0!", "zero"],
+]) {
+  const res = await excel.evaluateFormula(f, "Roster");
+  if (!res.error || !res.error.startsWith(code) || !res.error.includes(word)) {
+    problems.push(`excel errors: ${f} should explain itself as ${code} (…${word}…), got ${res.error ?? JSON.stringify(res.value)}`);
+  }
+}
+for (const f of ["=SUM(E:E)", '=COUNTIF(C:C,"QB")', "=Roster!E2", "=Weeks!B2", "=sum(e2:e17)"]) {
+  const res = await excel.evaluateFormula(f, "Roster");
+  if (res.error) problems.push(`excel errors: ${f} is valid but came back ${res.error}`);
+}
+
 // The Weeks sheet and the Python/R `weekly` table are the database's rows
 // (scripts/build-question-frames.mjs). Re-derive both, so a rebuild that
 // drifted from week_results can't put a wrong number in front of anyone.

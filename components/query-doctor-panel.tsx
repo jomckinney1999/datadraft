@@ -23,6 +23,7 @@ export default function QueryDoctorPanel({
   prompt,
   returns,
   questionId,
+  tables,
 }: {
   findings: Finding[];
   sql: string;
@@ -30,6 +31,8 @@ export default function QueryDoctorPanel({
   returns: string;
   /** When set, Ask Coach hears how many graded tries this question already took. */
   questionId?: string;
+  /** The question's tables and columns, so Coach names only things that exist. */
+  tables?: { table: string; columns: string[] }[];
 }) {
   const [coach, setCoach] = useState<{ state: "idle" | "loading" | "done" | "off" | "limited" | "offer"; text?: string }>({ state: "idle" });
 
@@ -70,6 +73,7 @@ export default function QueryDoctorPanel({
           exerciseType: "sql",
           prompt: `${prompt}\nReturn: ${returns}`,
           learnerAnswer: sql,
+          schema: tables?.map((t) => `${t.table}(${t.columns.join(", ")})`).join("\n"),
           findings: findings.map((f) => `${f.title} ${f.detail}`).join("\n"),
           attempts: last
             ? { tries: tally.tries, lastKind: last.kind satisfies AttemptKind, hints: last.hints }
@@ -112,7 +116,12 @@ export default function QueryDoctorPanel({
         )}
         {coach.state === "offer" && <PassOffer moment="coach" />}
         {coach.state === "loading" && <p className="font-mono text-[11px] text-ink-muted">Coach is reading your query…</p>}
-        {coach.state === "done" && <p className="text-sm leading-relaxed text-ink">{coach.text}</p>}
+        {coach.state === "done" && (
+          <div>
+            <p className="text-sm leading-relaxed text-ink">{coach.text}</p>
+            <p className="mt-1.5 font-mono text-[10px] text-ink-muted">AI-written, so it can be wrong. <a href="/privacy#coach" className="underline">What&apos;s sent</a></p>
+          </div>
+        )}
         {coach.state === "limited" && (
           <p className="text-xs text-ink-muted">
             {coach.text === "day"
