@@ -2242,6 +2242,24 @@ let rollCallPy = 0;
   const gen = await loadProjectTs(path.join(root, "lib/roll-call-data.generated.ts"), root);
   const crests = await loadProjectTs(path.join(root, "lib/team-colors.ts"), root);
   const share = await loadProjectTs(path.join(root, "lib/daily-share.ts"), root);
+  {
+    // The daily's share card: tries count up to the first accepted one that
+    // day, other days don't count, an unsolved day shares nothing, and the
+    // message carries the squares and the challenge link.
+    const rows = [
+      { t: 1, day: "2026-12-07", ok: false, hints: 0 },
+      { t: 2, day: "2026-12-08", ok: false, hints: 0 },
+      { t: 3, day: "2026-12-08", ok: false, hints: 1 },
+      { t: 4, day: "2026-12-08", ok: true, hints: 1 },
+      { t: 5, day: "2026-12-08", ok: true, hints: 2 },
+    ];
+    const o = share.dailyOutcome(rows, "2026-12-08");
+    if (!o || o.tries !== 3 || o.hints !== 1) problems.push(`daily share: dailyOutcome gave ${JSON.stringify(o)}, expected 3 tries with 1 hint`);
+    if (share.dailyOutcome(rows, "2026-12-07") !== null) problems.push("daily share: a day with no accepted try should share nothing");
+    const msg = share.dailyShareMessage({ lang: "SQL", sportLabel: "Baseball", number: 68, tries: 3, hints: 0, streak: 4, url: "https://x/q/vs/68-3" });
+    const want = "DataDraft Baseball Daily SQL #68\n🟨🟨🟩\nSolved in 3 tries · no hints · 🔥 4-day streak\nCan you beat it? https://x/q/vs/68-3";
+    if (msg !== want) problems.push(`daily share: message was ${JSON.stringify(msg)}`);
+  }
   const season = gen.ROLL_CALL_SEASON;
   const json = fs.readFileSync(path.join(root, `public/roll-call/${season}.json`), "utf8");
   const table = JSON.parse(json);

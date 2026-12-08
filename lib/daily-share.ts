@@ -101,3 +101,55 @@ export async function shareText(text: string): Promise<"shared" | "copied" | "fa
     return "failed";
   }
 }
+
+/** How a learner's daily went, read from the attempt log for that day. */
+export type DailyOutcome = { tries: number; hints: number };
+
+type LoggedTry = { t: number; day: string; ok: boolean; hints: number };
+
+/**
+ * The graded tries on `day` up to and including the first accepted one.
+ * Null until something was accepted that day, so a share only ever reports
+ * a solve. Read from the stored log, so it survives a reload and comes back
+ * on another device once the log has synced.
+ */
+export function dailyOutcome(rows: LoggedTry[], day: string): DailyOutcome | null {
+  const today = rows.filter((r) => r.day === day).sort((a, b) => a.t - b.t);
+  const at = today.findIndex((r) => r.ok);
+  if (at < 0) return null;
+  return { tries: at + 1, hints: today[at].hints };
+}
+
+/**
+ * The text people paste into a group chat. Wordle-shaped: a title line with
+ * the number, the squares, one line of numbers to compare, and the link,
+ * which opens the same question with this score to beat. Nothing about the
+ * answer.
+ */
+export function dailyShareMessage(o: {
+  lang: string;
+  sportLabel?: string | null;
+  number: number;
+  tries: number;
+  hints: number;
+  streak: number;
+  url: string;
+}): string {
+  const title = ["DataDraft", o.sportLabel, "Daily", o.lang, `#${o.number}`].filter(Boolean).join(" ");
+  const facts = [
+    `Solved in ${o.tries} ${o.tries === 1 ? "try" : "tries"}`,
+    o.hints === 0 ? "no hints" : `${o.hints} ${o.hints === 1 ? "hint" : "hints"}`,
+    o.streak > 1 ? `🔥 ${o.streak}-day streak` : null,
+  ].filter(Boolean);
+  return `${title}\n${triesSquares(o.tries)}\n${facts.join(" · ")}\nCan you beat it? ${o.url}`;
+}
+
+/** Straight to the clipboard, for the Copy button (Share may open a sheet). */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}

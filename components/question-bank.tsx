@@ -411,6 +411,7 @@ export default function QuestionBank({
                   <div data-min-hide>
                     <QotdCard
                       question={dailies[l]}
+                      day={day}
                       done={qotdDone}
                       streak={liveQotdStreak(progress, day)}
                       hydrated={hydrated}
