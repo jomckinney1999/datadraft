@@ -25,6 +25,7 @@ import { PASS_PLANS, PAYWALL_LIVE } from "@/lib/season-pass";
 import Coach from "@/components/coach";
 import GoogleMark from "@/components/google-mark";
 import GitHubMark from "@/components/github-mark";
+import GoogleSignInButton from "@/components/google-signin-button";
 import { DDMark } from "@/components/brand-mark";
 import AppNav from "@/components/app-nav";
 import LockerCard from "@/components/locker-card";
@@ -206,6 +207,30 @@ export default function AccountPage() {
       setError(oauthError.message);
       setOauthBusy(null);
     }
+  }
+
+  // Google's own button on this page hands us an ID token; Supabase turns it
+  // into a session here, so nobody is sent to Supabase's address to sign in.
+  async function signInWithGoogleToken(token: string, nonce: string) {
+    setError(null);
+    setOauthBusy("google");
+    const supabase = createClient();
+    const { data, error: idError } = await supabase.auth.signInWithIdToken({ provider: "google", token, nonce });
+    if (idError || !data.user) {
+      setError(idError ? friendly(idError.message) : "Google sign-in didn't finish. Try again.");
+      setOauthBusy(null);
+      return;
+    }
+    // The same landing as /auth/callback: the team draft for a new member,
+    // otherwise straight on to where they were going.
+    const next = nextPath();
+    const { data: row, error: rowError } = await supabase
+      .from("learner_progress")
+      .select("favorite_team")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+    window.location.href =
+      !rowError && !row?.favorite_team ? `/account?onboard=1&next=${encodeURIComponent(next)}` : next;
   }
 
   function switchMode(next: Mode) {
@@ -458,7 +483,8 @@ export default function AccountPage() {
                     <span className="h-px flex-1 bg-panel-border" />
                   </div>
                   <div className="flex flex-col gap-2.5">
-                    {OAUTH.filter((o) => providers[o.id]).map((o) => (
+                    {OAUTH.filter((o) => providers[o.id]).map((o) => {
+                      const redirectButton = (
                       <button
                         key={o.id}
                         type="button"
@@ -469,7 +495,14 @@ export default function AccountPage() {
                         {o.id === "google" ? <GoogleMark size={16} /> : <GitHubMark size={16} />}
                         {oauthBusy === o.id ? `Opening ${o.label}…` : `Continue with ${o.label}`}
                       </button>
-                    ))}
+                      );
+                      if (o.id !== "google") return redirectButton;
+                      return oauthBusy === "google" ? (
+                        <p key={o.id} className="py-2.5 text-center text-sm text-ink-muted">Signing you in…</p>
+                      ) : (
+                        <GoogleSignInButton key={o.id} onToken={signInWithGoogleToken} fallback={redirectButton} />
+                      );
+                    })}
                   </div>
                 </>
               )}

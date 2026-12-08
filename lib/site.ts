@@ -8,6 +8,15 @@ export const SITE_URL = "https://data-draft.vercel.app";
 export const REPO = "jomckinney1999/datadraft";
 export const REPO_URL = `https://github.com/${REPO}`;
 
+/**
+ * The Google OAuth client the "Sign in with Google" button uses. It's public
+ * by design (it ships in every page that shows the button); the secret that
+ * goes with it lives only in Supabase. NEXT_PUBLIC_GOOGLE_CLIENT_ID overrides it.
+ */
+export const GOOGLE_CLIENT_ID =
+  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+  "890755959069-fich6uur73uu3t581q0pn6r7eef81j3m.apps.googleusercontent.com";
+
 /** Where beta feedback, bug reports and support questions go (the owner's call, 2026-12-07). */
 export const SUPPORT_EMAIL = "datadraftofficial@gmail.com";
 
