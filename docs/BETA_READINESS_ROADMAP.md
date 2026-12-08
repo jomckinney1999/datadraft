@@ -164,8 +164,8 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 |---|---|---|---|
 | 1 | Foundation | Complete visual and UX audit | Done |
 | 2 | Foundation | Navigation and information architecture | Later |
-| 3 | Foundation | Responsive design and accessibility | Later |
-| 4 | Foundation | Design system and consistency | Later |
+| 3 | Foundation | Responsive design and accessibility | Next |
+| 4 | Foundation | Design system and consistency | Next |
 | 5 | Core Experience | Registration and account creation | Done |
 | 6 | Core Experience | Login and session management | Done |
 | 7 | Core Experience | Password recovery and account security | Done |
@@ -187,11 +187,11 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 23 | Reliability and Trust | Database and backend reliability | Done |
 | 24 | Reliability and Trust | Security and privacy | Done |
 | 25 | Reliability and Trust | Performance | Next |
-| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports live; Analytics and funnel left) |
+| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports and funnel live; Analytics check left) |
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
+Counts: 13 Done · 0 Now · 7 Next · 8 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -222,7 +222,8 @@ Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
 - **Acceptance:** four of five people complete each task unaided.
 - **Testing:** recorded sessions or notes.
 
-**3. Responsive design and accessibility · Later · M**
+**3. Responsive design and accessibility · Next · M**
+- **2026-12-08:** axe (serious and critical) ran on all 93 pages at 390 and 1280 px on the Next 15 build: no findings except one, the dimmed "2nd Drive" label inside a locked unit card on course pages, which is the documented exemption (an inactive control; checked, it sits under the locked card's 0.55 opacity). No page scrolls sideways at either width. Left: the core flows on a real iPhone and Android (the owner's).
 - **Evidence:**
   - An axe pass was clean on 2026-10-06 (CLAUDE.md).
   - The workspace layout has changed since.
@@ -232,7 +233,8 @@ Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
 - **Acceptance:** axe shows no serious or critical findings on 16 pages, and the core flows work on an iPhone and an Android.
 - **Testing:** an axe script plus a device check.
 
-**4. Design system and consistency · Later · M**
+**4. Design system and consistency · Next · M**
+- **2026-12-08:** one `components/result-grid.tsx` replaces the six copies of the learner's result table (question workspace, home page panel, mock and Analyst screens, cases, Data Challenge). They had drifted (NULL muted in one and plain in the next, capitals in some headers), and all keyed headers by column name, so a self-join returning two `player` columns gave React duplicate keys; checked in a browser with exactly that query. The Analyst Screen now passes its query, so an empty result there says why too. The account page's player card no longer has a third frame inside it (the tenure box is a divider and a bar), and the team row wraps on a phone instead of cutting "No team drafted" to "No team draf…". Left: the acceptance's cards and buttons haven't been audited.
 - **Evidence:** tokens are centralised (verified by `scripts/verify-contrast.mjs`). Six result-table components exist.
 - **Required work:**
   - One `ResultGrid`.
