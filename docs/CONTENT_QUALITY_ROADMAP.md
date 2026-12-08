@@ -13,7 +13,7 @@ Statuses: Done, Now, Next, Later. Priorities: P0 broken or misleading, P1 hurts 
 | CQ-0 | Inventory, audit sample, style guide, review checklist | P1 | Done this pass | The files named in `docs/CONTENT_INVENTORY.md` | **Done** |
 | CQ-1 | Rewrite `u1-l1` Meet the Stat Sheet to the grammar: one hook, one idea, film that does not repeat the brief, hints that are not the query, explains that name the mistake. Keep the lesson id, the grain objective, and the same tables. | P1 | One lesson, then the verifier | Owner asked for the first code change on 8 Dec 2026 | **Done** |
 
-Easy SQL prompts that hid the columns are done. The Python, R, and Excel examples in the style guide are now the live prompts. The next batch is the medium and hard SQL prompts that still say "in the table."
+The medium and hard SQL prompts that said "in the table" now name the columns. Explanations that use the phrase as a warning stay. Keys were not changed. The next batch is the Python and R asks that still say "in df."
 
 ## Next
 
