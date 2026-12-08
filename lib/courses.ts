@@ -9,9 +9,10 @@
  * Advanced) rather than one; every other language is still one card. Full
  * lesson-by-lesson plans live in docs/COURSE-CATALOG.md.
  *
- * `lessons` / `projects` describe the SPEC (what the finished course covers),
- * while `builtLessons` is computed from the real curriculum at render time.
- * Keep those two honest about each other — the card shows both.
+ * `lessons` is the number you can play today. It matches `LIVE_LESSONS`
+ * for that module (counted 8 Dec 2026). The longer plan stays in
+ * docs/COURSE-CATALOG.md and is not shown as if it were already built.
+ * `hours` is still the planned length.
  */
 
 import { ALL_MODULE } from "./all-module";
@@ -27,7 +28,7 @@ export type Course = {
   mark: string;
   blurb: string;
   hours: number;
-  /** Lessons in the full spec (docs/COURSE-CATALOG.md), not what's built. */
+  /** Lessons you can play today. Matches LIVE_LESSONS for moduleId. */
   lessons: number;
   projects: number;
   level: string;
@@ -65,7 +66,7 @@ export const COURSES: Course[] = [
     blurb:
       "Sixteen modules in order, from what a table is through JOINs and a capstone. Every module has lessons you can play.",
     hours: 10,
-    lessons: 60,
+    lessons: 36,
     projects: 2,
     level: "Beginner",
     accent: "turf",
@@ -89,7 +90,7 @@ export const COURSES: Course[] = [
     blurb:
       "CTEs, window functions, and the queries after that, run here. Views, indexes, and triggers are lessons on the same path.",
     hours: 6,
-    lessons: 25,
+    lessons: 45,
     projects: 1,
     level: "Advanced",
     accent: "turf",
@@ -105,7 +106,7 @@ export const COURSES: Course[] = [
     blurb:
       "Variables to DataFrames, with real Python executing as you type. Every SQL verb you know has a pandas twin — you already understand half of it.",
     hours: 14,
-    lessons: 64,
+    lessons: 12,
     projects: 1,
     level: "Beginner → Advanced",
     accent: "gold",
@@ -121,7 +122,7 @@ export const COURSES: Course[] = [
     blurb:
       "Sample size, significance, and regression to the mean. The course that stops you confidently reporting a fluke — and the reason anyone trusts your numbers.",
     hours: 11,
-    lessons: 54,
+    lessons: 10,
     projects: 1,
     level: "Beginner → Advanced",
     accent: "turf",
@@ -137,7 +138,7 @@ export const COURSES: Course[] = [
     blurb:
       "Lookups, PivotTables, and formulas that run in this browser, graded on the value they produce.",
     hours: 10,
-    lessons: 52,
+    lessons: 17,
     projects: 1,
     level: "Beginner → Advanced",
     accent: "gold",
@@ -153,7 +154,7 @@ export const COURSES: Course[] = [
     blurb:
       "What a Tableau view, calculation, and dashboard are for. You build a chart here. The Tableau file is made in Tableau Public.",
     hours: 10,
-    lessons: 48,
+    lessons: 12,
     projects: 2,
     level: "Beginner → Advanced",
     accent: "turf",
@@ -169,7 +170,7 @@ export const COURSES: Course[] = [
     blurb:
       "What a model and a DAX measure are for. You write the measure here. Power BI Desktop is not on this page.",
     hours: 11,
-    lessons: 50,
+    lessons: 12,
     projects: 2,
     level: "Beginner → Advanced",
     accent: "gold",
@@ -185,7 +186,7 @@ export const COURSES: Course[] = [
     blurb:
       "What commits, branches, and pull requests do, and the README that carries a project. Git runs on your machine.",
     hours: 6,
-    lessons: 40,
+    lessons: 10,
     projects: 1,
     level: "Beginner → Intermediate",
     accent: "turf",
@@ -201,7 +202,7 @@ export const COURSES: Course[] = [
     blurb:
       "dplyr runs live in your browser; ggplot2 is taught, not drawn here. A huge share of public sports analytics is published in R — reading it is a real edge.",
     hours: 9,
-    lessons: 46,
+    lessons: 10,
     projects: 1,
     level: "Beginner → Intermediate",
     accent: "gold",
@@ -217,7 +218,7 @@ export const COURSES: Course[] = [
     blurb:
       "How to prompt, what to check, and why a generated query still has to be run by you.",
     hours: 9,
-    lessons: 44,
+    lessons: 10,
     projects: 1,
     level: "Beginner → Intermediate",
     accent: "turf",

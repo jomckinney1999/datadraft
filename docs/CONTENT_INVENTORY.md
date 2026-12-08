@@ -27,22 +27,22 @@ Learner-facing courses are `MODULES` in `lib/curriculum.ts`. A lesson has no lan
 
 ## Courses learners can open
 
-`COURSES[].lessons` in `lib/courses.ts` is the planned count from `docs/COURSE-CATALOG.md`. `built` is how many live lessons the roadmap actually has (`LIVE_LESSONS` in `lib/lesson-index.generated.ts`). The catalog still promises more lessons than exist. That is a content promise, not a missing file.
+`COURSES[].lessons` in `lib/courses.ts` is the number you can play. It matches `LIVE_LESSONS`. The longer plan stays in `docs/COURSE-CATALOG.md` and is not printed on the cards. `hours` on the card is still the planned length.
 
 `PAYWALL_LIVE` is false, so every live lesson opens. When it flips, only the first unit of each course stays free.
 
-| Course id | Title | Built lessons | Catalog says | First lesson | Runs code? | How you get there |
+| Course id | Title | Built lessons | Card says | First lesson | Runs code? | How you get there |
 |---|---|---:|---:|---|---|---|
-| sql-fundamentals | SQL Fundamentals | 36 | 60 | `u1-l1` Meet the Stat Sheet | SQL | `/learn`, nav |
-| sql-advanced | Advanced SQL | 45 | 25 | `sa-models-l1` What one row is | SQL, except views, temp tables, triggers, indexes (multiple choice and fill only) | `/learn`, nav |
-| python | Python & pandas | 12 | 64 | `u7-l1` Your First Python Line | Python | `/learn`, nav |
-| excel | Excel for Analysts | 17 | 52 | `u15-l1` The Grid | Excel formulas | `/learn`, nav |
-| stats | Statistics That Hold Up | 10 | 54 | `u8-l1` Averages Lie | Judgment, then Python in later units | `/learn`, nav |
-| tableau | Tableau | 12 | 48 | `tb-start-l1` | Our chart builder, not Tableau | `/learn`, nav |
-| powerbi | Power BI & DAX | 12 | 50 | `pb-start-l1` | Our DAX evaluator, not Power BI | `/learn`, nav |
-| git | Git & GitHub | 10 | 40 | `u10-l1` Save States for Code | No. Multiple choice and fill | `/learn`, nav |
-| r | R & the Tidyverse | 10 | 46 | `u11-l1` Why R Is Still Here | R, dplyr only. ggplot2 is taught, not drawn | `/learn`, nav |
-| ai | LLMs & AI for Analysts | 10 | 44 | `ai-how-l1` It continues the text | No model call. Multiple choice and fill | `/learn`, nav |
+| sql-fundamentals | SQL Fundamentals | 36 | 36 | `u1-l1` Meet the Stat Sheet | SQL | `/learn`, nav |
+| sql-advanced | Advanced SQL | 45 | 45 | `sa-models-l1` What one row is | SQL, except views, temp tables, triggers, indexes (multiple choice and fill only) | `/learn`, nav |
+| python | Python & pandas | 12 | 12 | `u7-l1` Your First Python Line | Python | `/learn`, nav |
+| excel | Excel for Analysts | 17 | 17 | `u15-l1` The Grid | Excel formulas | `/learn`, nav |
+| stats | Statistics That Hold Up | 10 | 10 | `u8-l1` Averages Lie | Judgment, then Python in later units | `/learn`, nav |
+| tableau | Tableau | 12 | 12 | `tb-start-l1` | Our chart builder, not Tableau | `/learn`, nav |
+| powerbi | Power BI & DAX | 12 | 12 | `pb-start-l1` | Our DAX evaluator, not Power BI | `/learn`, nav |
+| git | Git & GitHub | 10 | 10 | `u10-l1` Save States for Code | No. Multiple choice and fill | `/learn`, nav |
+| r | R & the Tidyverse | 10 | 10 | `u11-l1` Why R Is Still Here | R, dplyr only. ggplot2 is taught, not drawn | `/learn`, nav |
+| ai | LLMs & AI for Analysts | 10 | 10 | `ai-how-l1` It continues the text | No model call. Multiple choice and fill | `/learn`, nav |
 | viz | Visualization | 10 | not a catalog card | `u9-l1` Pick the Right Chart | Chart builder | Nav chip and `/learn/track/viz` only. Not on the course catalogue |
 | sql-foundations | SQL Foundations | 5 | not a card | `f2-l1` Ask for one column | SQL | Direct URL only. Same five lessons already inside SQL Fundamentals. Held off the catalogue while the voice is reviewed |
 | all | All-in-one path | 184 | not a card | `u1-l1` | Mixed | `/learn/track/all` |
