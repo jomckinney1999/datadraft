@@ -606,6 +606,42 @@ ${q.expected}`);
   }
 }
 
+// Rookie and Hall of Fame: the SQL daily's two extra tiers (TIER_WEEK in
+// lib/question-meta.ts). A Rookie question is easy football SQL with one
+// idea: one table, no grouping, no aggregate, no join, no subquery. A Hall of
+// Fame one is hard football SQL. Each tier needs enough questions that a
+// weekly slot keeps the two-week gap with room to spare.
+{
+  const tiers = { rookie: [], hof: [] };
+  for (const q of questions.QUESTIONS) {
+    if (!q.tier) continue;
+    const label = `question ${q.id} (${q.tier})`;
+    if (!(q.tier in tiers)) {
+      problems.push(`${label}: unknown tier`);
+      continue;
+    }
+    tiers[q.tier].push(q);
+    if (q.lang !== "sql" || questions.sportOf(q) !== "nfl") problems.push(`${label}: tiers are for football SQL only`);
+    if (q.tier === "hof" && q.difficulty !== "hard") problems.push(`${label}: a Hall of Fame question is hard`);
+    if (q.tier === "rookie") {
+      if (q.difficulty !== "easy") problems.push(`${label}: a Rookie question is easy`);
+      const sql = q.expected.toUpperCase();
+      const banned = [/\bGROUP\s+BY\b/, /\bJOIN\b/, /\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/, /\bHAVING\b/, /\bWITH\b/, /\bCASE\b/];
+      for (const re of banned) if (re.test(sql)) problems.push(`${label}: a Rookie key uses ${re.source}`);
+      if ((sql.match(/\bSELECT\b/g) ?? []).length !== 1) problems.push(`${label}: a Rookie key is one SELECT`);
+      if (q.tables.length !== 1) problems.push(`${label}: a Rookie question uses one table`);
+    }
+  }
+  if (tiers.rookie.length < 8) problems.push(`only ${tiers.rookie.length} Rookie questions; the daily needs at least 8`);
+  if (tiers.hof.length < 8) problems.push(`only ${tiers.hof.length} Hall of Fame questions; the daily needs at least 8`);
+  const week = questions.TIER_WEEK;
+  if (week.length !== 7) problems.push(`TIER_WEEK has ${week.length} days`);
+  for (const t of ["rookie", "easy", "medium", "hard", "hof"]) {
+    if (!week.includes(t)) problems.push(`TIER_WEEK never deals a ${t} daily`);
+  }
+  console.log(`daily tiers     : ${tiers.rookie.length} Rookie, ${tiers.hof.length} Hall of Fame, a week of ${week.join(" ")}`);
+}
+
 // No question repeats until every question in its language has had a day,
 // and nothing comes back inside two weeks: the language dailies and the home
 // page's warm-up alike. The old stride walk only held while a pool stayed the
@@ -658,18 +694,26 @@ ${q.expected}`);
         // no-repeat rule below still holds, so the floor is its size.
         const poolNow = isFront
           ? questions.QUESTIONS.filter((x) => x.lang === "sql" && x.difficulty === "easy" && questions.sportOf(x) === rot.sport && (!x.added || x.added <= day)).length
-          : all.filter((x) => !x.added || x.added <= day).length;
+          : all.filter((x) => (!x.added || x.added <= day) && (!(rot.lang === "sql" && rot.sport === "nfl" && day >= questions.DAILY_TIERS_FROM) || questions.tierOf(x) === questions.tierOf(q))).length;
         const floor = Math.min(GAP, poolNow - 1);
         if (gap <= floor) {
           problems.push(`${lang} rotation: "${q.id}" on ${day} again after ${gap} days (it was on ${last.get(q.id)})`);
           bad++;
         }
       }
+      // The football SQL daily deals by weekday tier from DAILY_TIERS_FROM,
+      // so each tier is its own pool for the rules below.
+      const tiered = rot.lang === "sql" && rot.sport === "nfl" && !isFront && day >= questions.DAILY_TIERS_FROM;
+      if (tiered && questions.tierOf(q) !== questions.dailyTierFor(day)) {
+        problems.push(`${lang} rotation: ${day} is a ${questions.dailyTierFor(day)} day but dealt "${q.id}" (${questions.tierOf(q)})`);
+        bad++;
+      }
+      const inPool = (x) => (!x.added || x.added <= day) && (!tiered || questions.tierOf(x) === questions.tierOf(q));
       if (enforce && !isFront && last.has(q.id)) {
         // A repeat is only allowed once every other question in the pool has
         // had a day since this one last did.
         const since = last.get(q.id);
-        const waiting = all.filter((x) => (!x.added || x.added <= day) && x.id !== q.id && !(last.get(x.id) > since));
+        const waiting = all.filter((x) => inPool(x) && x.id !== q.id && !(last.get(x.id) > since));
         if (waiting.length > 0) {
           problems.push(`${lang} rotation: "${q.id}" repeats on ${day} while ${waiting.length} questions (e.g. "${waiting[0].id}") haven't had a day since it last did`);
           bad++;
