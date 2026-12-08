@@ -13,13 +13,13 @@ Statuses: Done, Now, Next, Later. Priorities: P0 broken or misleading, P1 hurts 
 | CQ-0 | Inventory, audit sample, style guide, review checklist | P1 | Done this pass | The files named in `docs/CONTENT_INVENTORY.md` | **Done** |
 | CQ-1 | Rewrite `u1-l1` Meet the Stat Sheet to the grammar: one hook, one idea, film that does not repeat the brief, hints that are not the query, explains that name the mistake. Keep the lesson id, the grain objective, and the same tables. | P1 | One lesson, then the verifier | Owner asked for the first code change on 8 Dec 2026 | **Done** |
 
-`u1` through `u3` were read on 8 Dec 2026. In `u3`, both lessons were a 2 because the hint was the `ORDER BY`. Those hints were rewritten and the keys were not. The next unit is the null lessons, `sf-null`.
+The SQL Fundamentals path, including the final, was read on 8 Dec 2026. Hints that were the finished statement were rewritten. Keys were not. `u6` window functions were not in this batch. The next batch is the shared course welcome, `u8-l1`.
 
 ## Next
 
 | Id | Work | Priority | Effort | Depends on | Status |
 |---|---|---|---|---|---|
-| CQ-2 | Read and score every lesson in SQL Fundamentals: `u1`, `f2`, `u2`, `u3`, then the `sf-*` units and `u4`, `u5`. Add the scores to `docs/CONTENT_QUALITY_AUDIT.md`. Rewrite only the ones at 2 or below, one unit at a time. | P1 | Several sessions. Do not batch the whole course into one edit | CQ-1 shipped on 8 Dec 2026 | **Now** |
+| CQ-2 | Read and score every lesson in SQL Fundamentals: `u1`, `f2`, `u2`, `u3`, then the `sf-*` units and `u4`, `u5`. Add the scores to `docs/CONTENT_QUALITY_AUDIT.md`. Rewrite only the ones at 2 or below, one unit at a time. | P1 | Several sessions. Do not batch the whole course into one edit | CQ-1 shipped on 8 Dec 2026 | **Done** |
 | CQ-3 | Stop the shared opening ("What you're here to do / What to expect / Where this course sits") on `u8-l1` and any other lesson that copies it. Course placement stays in `lib/course-intros.ts`. | P1 | Small, after a search for that heading | CQ-1, so the replacement shape is settled | **Next** |
 | CQ-4 | Make the catalog counts match built lessons, or label them as the plan. `lib/courses.ts` and the catalogue page. SQL 36 not 60, Python 12 not 64, and the same for the rest of the inventory table. | P1 | Copy only. Do not add lessons to hit the old number | None, but it is a promise on `/learn`. Confirm the numbers against `LIVE_LESSONS` the day it ships | **Next** |
 | CQ-5 | Question prompts that hide the contract. First list: every prompt that says "settle it," "in the table," or "using df," without naming the columns. Merge the decision into `prompt`. Do not change `expected`, ids, or `added` dates. | P2 | One language at a time, SQL easy questions first. Re-run `scripts/audit-questions.mjs --lint` and the verifier | The style guide's question example | **Next** |

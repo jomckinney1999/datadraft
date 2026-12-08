@@ -35,6 +35,34 @@ The problem is unevenness, and it is worst in the first lessons a person sees an
 | `u2-l3` Any of These | `lib/curriculum.ts` | **2**, before the hint fix | Both query hints wrote the clause. The last prompt called quarterbacks pass catchers. The walk-in named `IN` and `BETWEEN` without showing those rows. | `OR` versus `AND` on one team is the right mistake, and `BETWEEN` including both ends is right. Hints no longer contain the clause. The last prompt says quarterbacks and tight ends. Both filters now show rows. |
 | `u3-l1` Rank the Board | `lib/curriculum.ts` | **2**, before the hint fix | The first hint was `ORDER BY trend DESC`. The second named `ORDER BY pct_rostered`. The fill explain only restated the right clause. | The opening idea is right: row order is not a promise. Hints now say which column and which direction. The sort is shown. Keys unchanged. |
 | `u3-l2` Top N | `lib/curriculum.ts` | **2**, before the hint fix | Both query hints were the finished `ORDER BY` plus `LIMIT`. | Sort-then-cut is the right lesson, and the tie film card is the right warning. Hints now name the keys and the direction without writing the clause. Keys unchanged. |
+
+The rest of SQL Fundamentals was read on 2026-12-08. A 2 means a hint was the finished statement. Those hints were rewritten. Keys were not.
+
+| Item | Overall | What changed, if anything |
+|---|---:|---|
+| `sf-null-l1` Find the missing row | **4** | Left. `= NULL` versus `IS NULL` is the right trap. |
+| `sf-null-l2` Fill the blank with zero | **4** | Left. `COALESCE` is taught as a fallback, not a deletion. |
+| `sf-calc-l1` A column you invent | **2** | The last hint was `fantasy_pts - 2 AS adjusted`. It now says to subtract 2 and name the result. |
+| `sf-calc-l2` Label a row with CASE | **2** | Both hints were the finished `CASE`. They now name the test and the labels. |
+| `sf-fn-l1` How many rows | **2** | The second hint was `COUNT(*)` plus the quarterback filter. It now says to count the rows and keep quarterbacks. |
+| `sf-fn-l2` Round the points | **2** | Both hints were the function call. They now say what to wrap and what to name it. |
+| `u4-l1` Season Totals | **2** | The average hint was `ROUND(AVG(fantasy_pts), 1)` plus the two filters. It now says whose rows and which season. |
+| `u4-l2` One Number Per Player | **3** | Left. The hints name the clause order. The grain question is the right one. |
+| `u4-l3` The Cut Line | **2** | The second hint listed `GROUP BY`, `HAVING`, and `ORDER BY` with the columns filled in. It now says one row per player, the cut, and the tie-break. |
+| `u5-l1` Two Sheets, One Question | **3** | Left. The hint is the join plan, and the nine-rows question is the injury. |
+| `u5-l2` Short Names for Tables | **2** | The first hint was the `JOIN` and the `WHERE`. It now says which table and which filters. The "no join" question stayed. |
+| `u5-l3` Keep Everyone | **4** | Left. The hint says the season filter belongs in `ON`, not `WHERE`. |
+| `u5-l4` Finding What's Missing | **2** | The second hint was the `LEFT JOIN` and `IS NULL`. It now says to reuse the shape on the waiver wire. |
+| `u5-l5` Score the Matchup | **3** | Left. The hints are the clause plan for a join plus a total. |
+| `sf-sub-l1` Better than the average week | **2** | The hint pasted the average subquery. It now says to replace 15 with that season's average. |
+| `sf-sub-l2` Anyone on this list | **2** | Both hints pasted the `IN` subquery. They now say where the list comes from. |
+| `sf-set-l1` One list from two tables | **2** | The hint was `UNION` plus the second `SELECT`. It now says to stack the wire names and drop duplicates. |
+| `sf-dml-l1` Add a row, then look | **4** | Left. The drills are the keyword, then read the row back. |
+| `sf-dml-l2` Change one cell | **4** | Left. The lesson is the missing `WHERE`. |
+| `sf-ddl-l1` Name the table before the rows | **4** | Left. `PRIMARY KEY` and `NOT NULL` are the drills. |
+| `sf-clean-l1` Spaces that break a match | **2** | The last hint was `DISTINCT UPPER(TRIM(position))`. It now says strip, then capitals, then once each. |
+| `sf-debug-l1` Read the error, then the query | **3** | Left. The fix is a prefix, and the hint says which side. |
+| `u23-l1` Trade Deadline Desk | **3** | Left. The final's hints name the clause plan. They are not the full statement. |
 | `u8-l1` Averages Lie | `lib/curriculum.ts` | **3** | Opens with the same three orientation steps as `u1-l1` ("What you're here to do," "What to expect," "Where this course sits"). "Picture five weeks" is a dressed-up "imagine." The film card repeats the intro. | 4, 5, 6, 7, 48 is a real teaching example. Mean 14 and median 6 are right, and the point (report both) transfers off football. |
 | `week-3-hammer` | `lib/questions.ts` | **4** | The prompt is "Settle it." The actual task is only in `ask` and `returns`. "Settle it" shows up on more than one question. | The ask is one player, one week, one season. The hint says filter, then sort, then stop. The explain says why `LIMIT` without `ORDER BY` is wrong. Key was checked on 2026-12-07. |
 | `rough-afternoon` | `lib/questions.ts` | **3** | "In the table" never names `week_results`. "Somebody started these guys" is flavour with no decision attached. A learner can sort the wrong column and still feel they followed the prompt. | `returns` names the tie-break. The hint points at sort direction. The explain distinguishes `ASC` and `DESC`. |
@@ -67,7 +95,7 @@ Nothing in this sample scored 1. Nothing in this sample scored 5. The best bank 
 
 ## Not scored, and not claimed
 
-- Every SQL Fundamentals lesson after `u3`. `u1`, `f2`, `u2`, and `u3` were read on 2026-12-08. `u8-l1` was read with the first sample. `sf-null` is next.
+- Lessons outside SQL Fundamentals, other than `u8-l1`. The SQL Fundamentals path through the final was read on 2026-12-08. Window functions (`u6`) are the advanced course and were not in this batch.
 - Every question except the six named above.
 - Guides, teasers, Rapid Fire, arcade, cases, the data challenge, and project steps other than the one chart step.
 - Whether Ask Coach's generated reply matches this standard. A live call on 2026-12-08 returned a tip. That tip was not reviewed as curriculum.
