@@ -606,6 +606,42 @@ ${q.expected}`);
   }
 }
 
+// Rookie and Hall of Fame: the SQL daily's two extra tiers (TIER_WEEK in
+// lib/question-meta.ts). A Rookie question is easy football SQL with one
+// idea: one table, no grouping, no aggregate, no join, no subquery. A Hall of
+// Fame one is hard football SQL. Each tier needs enough questions that a
+// weekly slot keeps the two-week gap with room to spare.
+{
+  const tiers = { rookie: [], hof: [] };
+  for (const q of questions.QUESTIONS) {
+    if (!q.tier) continue;
+    const label = `question ${q.id} (${q.tier})`;
+    if (!(q.tier in tiers)) {
+      problems.push(`${label}: unknown tier`);
+      continue;
+    }
+    tiers[q.tier].push(q);
+    if (q.lang !== "sql" || questions.sportOf(q) !== "nfl") problems.push(`${label}: tiers are for football SQL only`);
+    if (q.tier === "hof" && q.difficulty !== "hard") problems.push(`${label}: a Hall of Fame question is hard`);
+    if (q.tier === "rookie") {
+      if (q.difficulty !== "easy") problems.push(`${label}: a Rookie question is easy`);
+      const sql = q.expected.toUpperCase();
+      const banned = [/\bGROUP\s+BY\b/, /\bJOIN\b/, /\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/, /\bHAVING\b/, /\bWITH\b/, /\bCASE\b/];
+      for (const re of banned) if (re.test(sql)) problems.push(`${label}: a Rookie key uses ${re.source}`);
+      if ((sql.match(/\bSELECT\b/g) ?? []).length !== 1) problems.push(`${label}: a Rookie key is one SELECT`);
+      if (q.tables.length !== 1) problems.push(`${label}: a Rookie question uses one table`);
+    }
+  }
+  if (tiers.rookie.length < 8) problems.push(`only ${tiers.rookie.length} Rookie questions; the daily needs at least 8`);
+  if (tiers.hof.length < 8) problems.push(`only ${tiers.hof.length} Hall of Fame questions; the daily needs at least 8`);
+  const week = questions.TIER_WEEK;
+  if (week.length !== 7) problems.push(`TIER_WEEK has ${week.length} days`);
+  for (const t of ["rookie", "easy", "medium", "hard", "hof"]) {
+    if (!week.includes(t)) problems.push(`TIER_WEEK never deals a ${t} daily`);
+  }
+  console.log(`daily tiers     : ${tiers.rookie.length} Rookie, ${tiers.hof.length} Hall of Fame, a week of ${week.join(" ")}`);
+}
+
 // No question repeats until every question in its language has had a day,
 // and nothing comes back inside two weeks: the language dailies and the home
 // page's warm-up alike. The old stride walk only held while a pool stayed the
@@ -658,18 +694,26 @@ ${q.expected}`);
         // no-repeat rule below still holds, so the floor is its size.
         const poolNow = isFront
           ? questions.QUESTIONS.filter((x) => x.lang === "sql" && x.difficulty === "easy" && questions.sportOf(x) === rot.sport && (!x.added || x.added <= day)).length
-          : all.filter((x) => !x.added || x.added <= day).length;
+          : all.filter((x) => (!x.added || x.added <= day) && (!(rot.lang === "sql" && rot.sport === "nfl" && day >= questions.DAILY_TIERS_FROM) || questions.tierOf(x) === questions.tierOf(q))).length;
         const floor = Math.min(GAP, poolNow - 1);
         if (gap <= floor) {
           problems.push(`${lang} rotation: "${q.id}" on ${day} again after ${gap} days (it was on ${last.get(q.id)})`);
           bad++;
         }
       }
+      // The football SQL daily deals by weekday tier from DAILY_TIERS_FROM,
+      // so each tier is its own pool for the rules below.
+      const tiered = rot.lang === "sql" && rot.sport === "nfl" && !isFront && day >= questions.DAILY_TIERS_FROM;
+      if (tiered && questions.tierOf(q) !== questions.dailyTierFor(day)) {
+        problems.push(`${lang} rotation: ${day} is a ${questions.dailyTierFor(day)} day but dealt "${q.id}" (${questions.tierOf(q)})`);
+        bad++;
+      }
+      const inPool = (x) => (!x.added || x.added <= day) && (!tiered || questions.tierOf(x) === questions.tierOf(q));
       if (enforce && !isFront && last.has(q.id)) {
         // A repeat is only allowed once every other question in the pool has
         // had a day since this one last did.
         const since = last.get(q.id);
-        const waiting = all.filter((x) => (!x.added || x.added <= day) && x.id !== q.id && !(last.get(x.id) > since));
+        const waiting = all.filter((x) => inPool(x) && x.id !== q.id && !(last.get(x.id) > since));
         if (waiting.length > 0) {
           problems.push(`${lang} rotation: "${q.id}" repeats on ${day} while ${waiting.length} questions (e.g. "${waiting[0].id}") haven't had a day since it last did`);
           bad++;
@@ -1115,6 +1159,30 @@ let doctorChecked = 0;
       problems.push("Solve calendar: 26 Sunday-first weeks should end on the week holding today");
     }
     if (sl.milestoneCrossed(9, 10) !== 10 || sl.milestoneCrossed(10, 11) !== null) problems.push("Solve milestones: 10 should be crossed once");
+  }
+  // Cross-device merge: what a new device shows once the account's row lands.
+  // A streak belongs to its last day, so it comes from whichever side played
+  // last; lessons and solves are unions; counters are the larger.
+  {
+    const ps = await loadProjectTs(path.join(root, "lib/progress-sync.ts"), root);
+    const pr = await loadProjectTs(path.join(root, "lib/progress.ts"), root);
+    const row = (o) => ({ user_id: "u", xp: 0, completed_lessons: [], streak: 0, last_active_day: "", playbook_style: null, username: null, drafted_track: null, sport: null, module_id: null, badges: [], best_combo: 0, perfect_lessons: 0, total_yards: 0, favorite_team: null, solved_questions: [], qotd_streak: 0, qotd_last_day: "", days_active: 0, ...o });
+    const fresh = { ...pr.EMPTY_PROGRESS };
+    const onNew = ps.mergeProgress(fresh, row({ xp: 420, completed_lessons: ["u1-l1", "u1-l2"], streak: 4, last_active_day: "2026-12-07", solved_questions: ["week-3-hammer"], qotd_streak: 2, qotd_last_day: "2026-12-07", days_active: 6, badges: ["first-snap"] }));
+    if (onNew.xp !== 420 || onNew.completedLessons.length !== 2 || onNew.streak !== 4 || onNew.solvedQuestions.length !== 1 || onNew.qotdStreak !== 2 || onNew.daysActive !== 6 || onNew.badges.length !== 1) {
+      problems.push(`Progress merge: a new device should take the account's numbers whole, got ${JSON.stringify({ xp: onNew.xp, lessons: onNew.completedLessons.length, streak: onNew.streak, qotd: onNew.qotdStreak })}`);
+    }
+    const local = { ...pr.EMPTY_PROGRESS, xp: 100, completedLessons: ["u1-l3"], streak: 2, lastActiveDay: "2026-12-08", solvedQuestions: ["the-quarterbacks"] };
+    const both = ps.mergeProgress(local, row({ xp: 420, completed_lessons: ["u1-l1"], streak: 10, last_active_day: "2026-11-01", solved_questions: ["week-3-hammer"] }));
+    if (both.streak !== 2 || both.lastActiveDay !== "2026-12-08") problems.push(`Progress merge: an old 10-day streak came back beside today's date (streak ${both.streak})`);
+    if (both.xp !== 420 || both.completedLessons.length !== 2 || both.solvedQuestions.length !== 2) problems.push("Progress merge: lessons and solves should union and XP take the larger");
+    const tie = ps.mergeProgress({ ...local, streak: 3 }, row({ streak: 5, last_active_day: "2026-12-08" }));
+    if (tie.streak !== 5) problems.push("Progress merge: on the same last day the longer streak should win");
+    const live = (q, d) => pr.liveQotdStreak({ ...pr.EMPTY_PROGRESS, qotdStreak: 7, qotdLastDay: q }, d);
+    if (live("2026-12-08", "2026-12-08") !== 7 || live("2026-12-07", "2026-12-08") !== 7 || live("2026-12-05", "2026-12-08") !== 0 || live("2026-11-30", "2026-12-01") !== 7) {
+      problems.push("Daily streak: alive through yesterday (across a month boundary), ended after a missed day");
+    }
+    console.log("progress merge         : a new device, a stale streak and a tie all come out right");
   }
   const doc = await loadProjectTs(path.join(root, "lib/query-doctor.ts"), root);
   const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);

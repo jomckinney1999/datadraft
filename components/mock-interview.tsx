@@ -43,7 +43,7 @@ import {
 } from "@/lib/mock-interview";
 import { gameMoment } from "@/lib/big-moments";
 import { useBigMoments } from "@/components/big-moment";
-import EmptyRows from "./empty-rows";
+import ResultGrid from "./result-grid";
 
 type Live = {
   v: 1;
@@ -542,46 +542,10 @@ function Screen({
               Return line and try again. The report will show you what was off.
             </p>
           )}
-          {result?.grid && <Grid res={result.grid} sql={sql} />}
+          {result?.grid && <ResultGrid maxHeight="max-h-72" className="mt-3" res={result.grid} sql={sql} />}
           {result && !result.error && !result.grid && <p className="mt-3 font-mono text-[12px] text-ink-muted">No rows.</p>}
         </section>
       </div>
-    </div>
-  );
-}
-
-function Grid({ res, sql }: { res: QueryExecResult; sql?: string }) {
-  if (!res.values.length) {
-    return (
-      <div className="mt-3 rounded-lg border border-dashed border-panel-border">
-        <EmptyRows sql={sql} compact />
-      </div>
-    );
-  }
-  return (
-    <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-panel-border">
-      <table className="w-full text-left font-mono text-[11.5px]">
-        <thead className="sticky top-0 bg-panel">
-          <tr className="text-ink-muted">
-            {res.columns.map((c) => (
-              <th key={c} className="whitespace-nowrap px-3 py-1.5 font-semibold">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {res.values.map((row, i) => (
-            <tr key={i} className="border-t border-panel-border/50 text-ink-soft">
-              {row.map((v, j) => (
-                <td key={j} className="whitespace-nowrap px-3 py-1">
-                  {v === null ? "NULL" : String(v)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

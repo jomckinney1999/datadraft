@@ -37,7 +37,7 @@ import {
   type QuestionDifficulty,
   type QuestionLang,
 } from "@/lib/question-meta";
-import { EMPTY_PROGRESS, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
+import { EMPTY_PROGRESS, liveQotdStreak, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
 import QuestionArt from "@/components/question-art";
 import LazySlot from "@/components/lazy-slot";
 import DifficultyChip from "@/components/difficulty-chip";
@@ -60,7 +60,7 @@ type LangFilter = "all" | QuestionLang;
  */
 const LANG_KEY = "sqlsports.questions.lang";
 const LANG_VALUES: readonly string[] = ["sql", "python", "r", "excel"];
-type DiffFilter = "all" | QuestionDifficulty;
+type DiffFilter = "all" | QuestionDifficulty | "rookie" | "hof";
 
 const LANGS: QuestionLang[] = ["sql", "python", "r", "excel"];
 
@@ -113,7 +113,7 @@ function FlameIcon({ lit }: { lit: boolean }) {
  * The minimal look's daily: one row, like the rest of the list, instead of
  * the hero card. Hidden in the arcade look (CSS on data-min-only).
  */
-function MinDaily({ q, n, done }: { q: Pick<Question, "id" | "title" | "difficulty">; n?: number; done: boolean }) {
+function MinDaily({ q, n, done }: { q: Pick<Question, "id" | "title" | "difficulty" | "tier">; n?: number; done: boolean }) {
   return (
     <Link
       data-min-only
@@ -126,13 +126,13 @@ function MinDaily({ q, n, done }: { q: Pick<Question, "id" | "title" | "difficul
         {q.title}
       </span>
       {done && <span className="text-turf" title="Solved">✓</span>}
-      <DifficultyChip difficulty={q.difficulty} />
+      <DifficultyChip difficulty={q.difficulty} tier={q.tier} />
     </Link>
   );
 }
 
 /** What the list shows for one question: no key, prelude or hints. */
-export type BankItem = Pick<Question, "id" | "title" | "lang" | "difficulty" | "tags" | "tables" | "prompt" | "ask"> & {
+export type BankItem = Pick<Question, "id" | "title" | "lang" | "difficulty" | "tier" | "tags" | "tables" | "prompt" | "ask"> & {
   art: QuestionArtId;
   /** LeetCode-style topics, worked out on the server (lib/topics.ts). */
   topics: TopicId[];
@@ -316,7 +316,8 @@ export default function QuestionBank({
     if (patternIds && !patternIds.has(q.id)) return false;
     if (lang !== "all" && q.lang !== lang) return false;
     if (sport !== "all" && sportOfTables(q.tables) !== sport) return false;
-    if (diff !== "all" && q.difficulty !== diff) return false;
+    // Rookie and Hall of Fame are tiers inside Easy and Hard (lib/question-meta.ts).
+    if (diff === "rookie" || diff === "hof" ? q.tier !== diff : diff !== "all" && q.difficulty !== diff) return false;
     if (data !== "all" && datasetOf(q.tables) !== data) return false;
     if (unsolvedOnly && solved.has(q.id)) return false;
     if (savedOnly && !saved.has(q.id)) return false;
@@ -385,8 +386,9 @@ export default function QuestionBank({
                     <div data-min-hide>
                     <QotdCard
                       question={sportDailies[sp]}
+                      day={day}
                       done={qotdDone}
-                      streak={progress.qotdStreak}
+                      streak={liveQotdStreak(progress, day)}
                       hydrated={hydrated}
                       art={<QuestionArt art={sportDailies[sp].art} className="qotd-hero-art" />}
                     />
@@ -400,7 +402,7 @@ export default function QuestionBank({
                     <QotdCard
                       question={dailies[l]}
                       done={qotdDone}
-                      streak={progress.qotdStreak}
+                      streak={liveQotdStreak(progress, day)}
                       hydrated={hydrated}
                       art={<QuestionArt art={dailies[l].art} className="qotd-hero-art" />}
                     />
@@ -443,7 +445,7 @@ export default function QuestionBank({
             solved={solved}
             log={solveLog}
             day={day}
-            qotdStreak={progress.qotdStreak}
+            qotdStreak={liveQotdStreak(progress, day)}
             qotdDone={qotdDone}
           />
         ) : (
@@ -713,7 +715,7 @@ export default function QuestionBank({
             <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
               Level
             </span>
-            {(["all", "easy", "medium", "hard"] as DiffFilter[]).map((d) => (
+            {(["all", "rookie", "easy", "medium", "hard", "hof"] as DiffFilter[]).map((d) => (
               <button
                 key={d}
                 type="button"
@@ -725,7 +727,7 @@ export default function QuestionBank({
                     : "border-panel-border text-ink-muted hover:border-turf/40 hover:text-ink"
                 }`}
               >
-                {d === "all" ? "All" : d}
+                {d === "all" ? "All" : d === "hof" ? "Hall of Fame" : d}
               </button>
             ))}
             <button
@@ -851,7 +853,7 @@ export default function QuestionBank({
                     <span data-min-plain className="rounded-md border border-panel-border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-soft">
                       {LANG_LABEL[q.lang]}
                     </span>
-                    <DifficultyChip difficulty={q.difficulty} />
+                    <DifficultyChip difficulty={q.difficulty} tier={q.tier} />
                   </span>
                 </Link>
               </li>

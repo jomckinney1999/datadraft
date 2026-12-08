@@ -30,7 +30,7 @@ import TablePreview from "@/components/table-preview";
 import DifficultyChip from "@/components/difficulty-chip";
 import { FaceCluster } from "@/components/face-cluster";
 import { featuredPlayers } from "@/lib/question-players";
-import EmptyRows from "./empty-rows";
+import ResultGrid from "./result-grid";
 
 export default function QotdPanel({
   question,
@@ -174,7 +174,7 @@ export default function QotdPanel({
             <span className="rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-gold">
               {isDaily ? "Question of the day" : "Today's warm-up"}
             </span>
-            <DifficultyChip difficulty={question.difficulty} />
+            <DifficultyChip difficulty={question.difficulty} tier={question.tier} />
           </div>
           <p className="mt-1 font-display text-2xl font-bold text-pop sm:text-3xl">
             {question.title}
@@ -295,47 +295,14 @@ export default function QotdPanel({
           </div>
         )}
 
-        {result && result.values.length === 0 && (
-          <div className="mt-3 rounded-lg border border-dashed border-panel-border">
-            <EmptyRows sql={sql} compact />
-          </div>
-        )}
+        {result && result.values.length === 0 && <ResultGrid res={result} sql={sql} className="mt-3" />}
         {result && result.values.length > 0 && (
           <div className="mt-3">
             <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
               {result.values.length} row
               {result.values.length === 1 ? "" : "s"}
             </p>
-            <div className="max-h-44 overflow-auto rounded-lg border border-panel-border">
-              <table className="w-full text-left font-mono text-[11px]">
-                <thead className="sticky top-0 bg-panel">
-                  <tr className="border-b border-panel-border text-ink-muted">
-                    {result.columns.map((c) => (
-                      <th
-                        key={c}
-                        className="whitespace-nowrap px-3 py-1.5 font-semibold uppercase tracking-wider"
-                      >
-                        {c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.values.map((row, i) => (
-                    <tr
-                      key={i}
-                      className="border-b border-panel-border/50 text-ink"
-                    >
-                      {row.map((cell, j) => (
-                        <td key={j} className="whitespace-nowrap px-3 py-1.5">
-                          {cell === null ? "NULL" : String(cell)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ResultGrid res={result} sql={sql} maxHeight="max-h-44" />
           </div>
         )}
       </div>
