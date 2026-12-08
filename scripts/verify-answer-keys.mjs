@@ -1643,6 +1643,21 @@ for (const [sheet, f, want] of [
   }
 }
 
+// A question's page is /questions/<id>, and a folder under app/questions wins
+// over it. Until 2026-12-08 the question "roll-call" sat under the Roll Call
+// game's page and couldn't be opened, on the day it was the home page's
+// warm-up. Fail any id that a page has taken.
+{
+  const { readdirSync } = await import("node:fs");
+  const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
+  const taken = readdirSync(path.join(root, "app/questions"), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith("[") && !d.name.startsWith("("))
+    .map((d) => d.name);
+  for (const q of qs.QUESTIONS) {
+    if (taken.includes(q.id)) problems.push(`question ${q.id}: app/questions/${q.id} is a page, so /questions/${q.id} never opens the question. Rename the id (and add it to RENAMED_QUESTIONS and ORDER_ALIAS)`);
+  }
+}
+
 // A formula the engine can't evaluate says what kind of mistake it is, after
 // Excel's own code (2026-12-08: the library answered every one with a bare
 // "#ERROR!"). Each case pins the code and a word from the sentence.

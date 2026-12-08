@@ -3242,7 +3242,11 @@ ORDER BY trend, player;`,
     art: "slide",
   },
   {
-    id: "roll-call",
+    // Was "roll-call" until 2026-12-08: the Roll Call game's page,
+    // /questions/roll-call, took that URL three days after this question
+    // shipped, so the question couldn't be opened. ORDER_ALIAS keeps its
+    // place in the daily rotations.
+    id: "teams-per-season",
     title: "Roll Call",
     ask: "For each season, count how many different NFL teams appear in week_results.",
     difficulty: "easy",
@@ -7086,8 +7090,16 @@ function addDays(day: string, n: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + n * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
+/**
+ * Ids that changed, mapped to the id the rotation always ordered them by, so a
+ * rename can't re-deal a daily. "roll-call" clashed with the Roll Call game's
+ * page (2026-12-08).
+ */
+const ORDER_ALIAS: Record<string, string> = { "teams-per-season": "roll-call" };
+
 /** A fixed, well-mixed order for a pool: FNV-1a of the id. Never random. */
-function orderKey(id: string): number {
+function orderKey(rawId: string): number {
+  const id = ORDER_ALIAS[rawId] ?? rawId;
   let h = 0x811c9dc5;
   for (let i = 0; i < id.length; i++) {
     h ^= id.charCodeAt(i);
