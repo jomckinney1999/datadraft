@@ -500,7 +500,17 @@ export default function AccountPage() {
                       return oauthBusy === "google" ? (
                         <p key={o.id} className="py-2.5 text-center text-sm text-ink-muted">Signing you in…</p>
                       ) : (
-                        <GoogleSignInButton key={o.id} onToken={signInWithGoogleToken} fallback={redirectButton} />
+                        <GoogleSignInButton
+                          key={o.id}
+                          onToken={signInWithGoogleToken}
+                          fallback={redirectButton}
+                          face={
+                            <span className="flex w-full items-center justify-center gap-2.5 rounded-md border border-panel-border bg-panel px-5 py-2.5 text-sm font-semibold text-ink transition-colors group-hover:border-ink-muted group-focus-within:border-turf">
+                              <GoogleMark size={16} />
+                              Continue with Google
+                            </span>
+                          }
+                        />
                       );
                     })}
                   </div>
