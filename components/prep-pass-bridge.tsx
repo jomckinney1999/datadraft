@@ -42,7 +42,7 @@ export default function PrepPassBridge() {
           <WaitlistForm interest="season-pass" source="prep" label="Notify me" compact />
           <Link
             href="/pricing"
-            className="mt-3 inline-block font-mono text-[11px] font-bold uppercase tracking-wider text-gold hover:underline"
+            className="mt-3 inline-block py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-gold hover:underline"
           >
             See what&apos;s in the Pass →
           </Link>
