@@ -2465,29 +2465,17 @@ export const COURSE = {
       title: "Python — The Analyst's Daily Driver",
       drive: "7th Drive · Own 25",
       description:
-        "What this course is, what Python is, then a name stuck on a number.",
+        "A name stuck on a number, then shown.",
       skills: ["Variables", "Lists", "Loops", "pandas"],
       status: "live",
       lessons: [
         {
           id: "u7-l1",
           title: "Your First Python Line",
-          blurb: "What this course is, then a name stuck on a number.",
+          blurb: "A name stuck on a number, then shown.",
           brief: {
-            goal: "Know what Python is for, then store a number under a name and show it.",
+            goal: "Store a number under a name and show it.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "You have names and numbers, and you want the computer to handle them the same way every time. This course is how you write those instructions. We practice on football scores because a number is easy to picture. You don't have to follow the sport.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You read a little, then you type, and the instructions actually run in this browser. If you miss, you see the right answer and why. Nothing to install. A free account keeps your progress.",
-        },
-        {
-          title: "Where this course sits",
-          body: "On the Data Analyst and Data Scientist paths, this comes after SQL. SQL pulls a list. This course changes that list and repeats a step. The language is called Python. When a job says you should know how to code, this is usually the one they mean.",
-        },
         {
           title: "Picture a note on a player",
           body: "Imagine a sticky note: Josh Allen, and 24.6 points. You want to use that number again without retyping 24.6. You stick a short label on it, then ask the note to show itself.",
@@ -2808,32 +2796,20 @@ export const COURSE = {
       title: "Statistical Thinking — Reading Noise",
       drive: "8th Drive · Red Zone",
       description:
-        "What this course is, then why one average can describe nobody.",
+        "Why one average can describe nobody.",
       skills: ["Mean vs median", "Sample size", "Variance", "Regression"],
       status: "live",
       lessons: [
         {
           id: "u8-l1",
           title: "Averages Lie",
-          blurb: "What this course is, then why one average can describe nobody.",
+          blurb: "One huge week pulls the average away from every real week.",
           brief: {
-            goal: "Know what this course is for, then see why one huge week wrecks an average.",
+            goal: "See why one huge week wrecks an average.",
       steps: [
         {
-          title: "What you're here to do",
-          body: "A single number can sound exact and still describe nobody. This course is how you catch that before it goes in a report. The examples are football weeks, because a score is easy to picture.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You look at a handful of numbers, then you answer. Most of this course is judgment, not a new language. A miss shows why. Nothing to install.",
-        },
-        {
-          title: "Where this course sits",
-          body: "Take this after you can get numbers out of a list, in SQL, Excel, or Python. Data Scientist takes it after Python. Business Analyst takes it after SQL. The subject is statistics: deciding what a number is allowed to mean.",
-        },
-        {
-          title: "Picture five weeks",
-          body: "A player scores 4, then 5, then 6, then 7, then 48. Four ordinary weeks, and one huge one. Add them and divide by five and you get 14. Nobody in that list actually scored near 14.",
+          title: "Four ordinary weeks, and one huge one",
+          body: "A player scores 4, then 5, then 6, then 7, then 48. Add and divide and you get 14. Nobody in that list scored near 14.",
         },
         {
           title: "Two ways to say typical",
@@ -3101,29 +3077,17 @@ export const COURSE = {
       title: "Visualization — Make the Point Land",
       drive: "9th Drive · Goal Line",
       description:
-        "What this course is, then which picture a question actually needs.",
+        "Which picture a question actually needs.",
       skills: ["Chart choice", "Axes", "Labels", "Honest scales"],
       status: "live",
       lessons: [
         {
           id: "u9-l1",
           title: "Pick the Right Chart",
-          blurb: "What this course is, then which picture a question needs.",
+          blurb: "Which picture a question needs.",
           brief: {
-            goal: "Know what this course is for, then match the picture to the question.",
+            goal: "Match the picture to the question.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "You already have a finding. This course is how you show it so someone else sees the same thing, without you standing there. The examples are football numbers, because a score is easy to picture.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You read a question, then you pick the picture that answers it. A miss shows why that picture hid the point. Nothing to install.",
-        },
-        {
-          title: "Where this course sits",
-          body: "This comes after you can pull the numbers, in SQL, Excel, or Python. The skill is called visualization: turning a list into a picture with an honest scale and a clear label.",
-        },
         {
           title: "Picture the question first",
           body: "Someone asks how one player's points moved across the season. You want time along the bottom, points up the side, and a line connecting the weeks. Someone else asks which of eight backs scored the most. You want one bar per player, longest at the top.",
@@ -3371,29 +3335,17 @@ export const COURSE = {
       title: "Git & GitHub — Show Your Work",
       drive: "10th Drive · Two-Minute Warning",
       description:
-        "What this course is, what Git is, then a save you can return to.",
+        "A save you can return to.",
       skills: ["commit", "branch", "pull request", "clone"],
       status: "live",
       lessons: [
         {
           id: "u10-l1",
           title: "Save States for Code",
-          blurb: "What this course is, then a save you can come back to.",
+          blurb: "A save you can come back to.",
           brief: {
-            goal: "Know what Git is for, then save a file as a snapshot you can return to.",
+            goal: "Save a file as a snapshot you can return to.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "You are going to change files, and you will want yesterday's version back. This course is the save system for that. The files are analysis notes. You don't have to care about the sport in the examples.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You read a command, then you fill it in. This course does not run those commands on your computer. It teaches the moves so they are familiar when you do. A miss shows the right command and why.",
-        },
-        {
-          title: "Where this course sits",
-          body: "Analytics Engineer and Data Engineer take this after SQL. Anyone with a project takes it so another person can open the work. The tool is called Git. GitHub is the website where those saved copies live.",
-        },
         {
           title: "Picture the file-name pile",
           body: "You have analysis_final.py, then analysis_final_v2.py, then analysis_final_v3_REAL.py. You are afraid to delete any of them. That pile is what happens when the only save is a new copy of the file.",
@@ -3654,29 +3606,17 @@ export const COURSE = {
       title: "R & the Tidyverse — The Other Dialect",
       drive: "11th Drive · Overtime",
       description:
-        "What this course is, what R is, then the same note stored a different way.",
+        "The same note, stored a different way.",
       skills: ["dplyr", "pipes", "ggplot2"],
       status: "live",
       lessons: [
         {
           id: "u11-l1",
           title: "Why R Is Still Here",
-          blurb: "What this course is, then why a second language is worth reading.",
+          blurb: "The same note, stored with an arrow.",
           brief: {
-            goal: "Know what R is for, and how it stores a number under a name.",
+            goal: "Store a number under a name the way R writes it.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "Some of the sports work worth reading is written in a different language than Python. This course teaches you to read it, and to ask the same kind of questions in it. Football is still just the practice list.",
-        },
-        {
-          title: "What to expect",
-          body: "Same shape as the other courses. Short lessons. You type, and the language actually runs in this browser. A miss shows the answer and why. Nothing to install.",
-        },
-        {
-          title: "Where this course sits",
-          body: "You do not need this for every job. Take it after Python if you want a second way to work with a list. The language is called R. A lot of public sports research uses it, including the package this site's football numbers come from.",
-        },
         {
           title: "Picture the same note",
           body: "You still have a player and a points number. In Python you stored the number with an equals sign. Here, a small arrow points from the number toward the name.",
@@ -4657,29 +4597,17 @@ export const COURSE = {
       title: "Excel: The Grid and Your First Formulas",
       drive: "1st Drive · Own 25",
       description:
-        "What this course is, what the roster sheet is, then how a box is named.",
+        "The roster sheet, then how a box is named.",
       skills: ["A1 notation", "SUM", "AVERAGE", "MAX / MIN", "ROUND"],
       status: "live",
       lessons: [
         {
           id: "u15-l1",
           title: "The Grid: Cells, Rows and Ranges",
-          blurb: "What this course is, then the roster sheet in front of you.",
+          blurb: "The roster sheet, then how a box is named.",
           brief: {
-            goal: "Know what this course is for, then point at a box on the roster by its address.",
+            goal: "Point at a box on the roster by its address.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "A lot of the job is a grid of names and numbers, and someone asks you a question about it. This course is how you answer on that grid without counting by hand. The grid is a football roster, because a score is easy to picture.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You type a formula, and it runs on a real workbook in this browser. We grade the number it produces, so a correct formula spelled a different way still passes. A miss shows the answer and why. Nothing to install.",
-        },
-        {
-          title: "Where this course sits",
-          body: "On the Business Analyst path, this is the first course. On Data Analyst and BI Analyst, it comes after SQL. The tool is Excel: a grid of boxes, saved as one workbook. Later courses assume you can already point at a box and get its number.",
-        },
         {
           title: "Picture the roster page",
           body: "Across the top are labels: player, team, position, games, points. Down the page, each line is one player. The first line is only the labels, not a player. The players start on the next line. That page is the sheet you will practice on. Its name is Roster.",
