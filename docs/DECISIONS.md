@@ -2,7 +2,8 @@
 
 A short log of architectural and product decisions that both AIs must respect. `CLAUDE.md` holds the full reasoning for most of them. This file is the index, so a decision isn't silently overturned. Add new decisions at the top, with the date and who decided.
 
-- **2026-12-07, owner:** apply migrations 0010 and 0011 to production. Keep Supabase's built-in mailer for the beta, and revisit SMTP later.
+- **2026-12-07, owner:** sign-in mail goes through Brevo (`smtp-relay.brevo.com`, port 587). The sender is the verified Gmail until `getdatadraft.com` is verified in Brevo. Site URL is `https://getdatadraft.com`, and that host plus `www` are on the redirect allow list. Google and GitHub stay on.
+- **2026-12-07, owner:** apply migrations 0010 and 0011 to production. The built-in mailer was kept that afternoon and replaced the same night (see the line above).
 - **2026-12-07, Claude Code:** Coach's daily count lives in its own table, `coach_usage`, with no client grants. Never put a limit or an entitlement in a column the browser can update.
 - **2026-12-07, owner:** the 13-stage roadmap in `docs/ROADMAP.md` is the plan. Only the owner changes a status.
 - **2026-12-07, owner:** no Redshift, Spark or other recurring cloud or AI cost until the Season Pass is selling.
