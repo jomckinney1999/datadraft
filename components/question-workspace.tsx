@@ -91,8 +91,8 @@ import { usePass } from "@/lib/use-pass";
 import { diagnoseSql, type Finding } from "@/lib/query-doctor";
 import type { HintStep } from "@/lib/hint-ladder";
 import { failSentence, visibleTests, type FnResult } from "@/lib/fn-tests";
-import EmptyRows from "./empty-rows";
 import { markFunnel } from "@/lib/funnel";
+import ResultGrid from "./result-grid";
 
 /** The day the after-daily Season Pass offer was last dismissed. */
 const AFTER_DAILY_KEY = "sqlsports.pass.afterDaily";
@@ -176,49 +176,6 @@ function valueDiag(mine: CellValue | boolean, key: CellValue | boolean): string 
     return `Your formula returns ${kind(mine)}; the answer is ${kind(key)}.`;
   }
   return "Right kind of value, wrong amount — check the range you pointed at.";
-}
-
-function ResultGrid({ res, sql }: { res: QueryExecResult; sql?: string }) {
-  if (!res.values.length) {
-    return (
-      <div className="rounded-lg border border-dashed border-panel-border">
-        <EmptyRows sql={sql} compact />
-      </div>
-    );
-  }
-  return (
-    <div className="max-h-56 overflow-auto rounded-lg border border-panel-border">
-      <table className="w-full text-left font-mono text-[11px]">
-        <thead className="sticky top-0 bg-panel">
-          <tr className="border-b border-panel-border text-ink-muted">
-            {res.columns.map((c) => (
-              <th
-                key={c}
-                className="whitespace-nowrap px-3 py-1.5 font-semibold uppercase tracking-wider"
-              >
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {res.values.map((row, i) => (
-            <tr key={i} className="border-b border-panel-border/50 text-ink">
-              {row.map((cell, j) => (
-                <td key={j} className="whitespace-nowrap px-3 py-1.5">
-                  {cell === null ? (
-                    <span className="text-ink-muted">NULL</span>
-                  ) : (
-                    String(cell)
-                  )}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
 }
 
 export default function QuestionWorkspace({
@@ -749,7 +706,7 @@ export default function QuestionWorkspace({
 
               <div className="p-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <DifficultyChip difficulty={question.difficulty} />
+                  <DifficultyChip difficulty={question.difficulty} tier={question.tier} />
                   <span data-min-plain className="rounded-full border border-ice/40 bg-ice/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ice">
                     {LANG_LABEL[question.lang]}
                   </span>

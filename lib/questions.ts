@@ -49,14 +49,20 @@ import { PYTHON_QUESTIONS, type PythonArt } from "@/lib/questions-python";
 // Labels, prices and the two unions live in a small module so cards can use
 // them without importing the bank; re-exported here so nothing else changes.
 import {
+  DAILY_TIERS_FROM,
   DIFFICULTY_XP,
   LANG_LABEL,
   LANG_WEIGHT,
+  TIER_LABEL,
+  TIER_WEEK,
+  dailyTierFor,
+  tierOf,
+  type DailyTier,
   type QuestionDifficulty,
   type QuestionLang,
 } from "@/lib/question-meta";
-export { DIFFICULTY_XP, LANG_LABEL, LANG_WEIGHT };
-export type { QuestionDifficulty, QuestionLang };
+export { DAILY_TIERS_FROM, DIFFICULTY_XP, LANG_LABEL, LANG_WEIGHT, TIER_LABEL, TIER_WEEK, dailyTierFor, tierOf };
+export type { DailyTier, QuestionDifficulty, QuestionLang };
 
 /**
  * Which drawn scene sits on the card. One per idea in a title, and the
@@ -88,6 +94,10 @@ export type QuestionArt =
   | "medkit"
   | "money-bag"
   | "night-game"
+  | "opening-day"
+  | "home-house"
+  | "monday-night"
+  | "lineup-card"
   | "peak"
   | "pie"
   | "podium"
@@ -415,6 +425,13 @@ export type Question = {
    * call and checks each `expect`.
    */
   tests?: FnTest[];
+  /**
+   * SQL football only: a daily tier beyond the difficulty (lib/question-meta.ts,
+   * TIER_WEEK). "rookie" is an easy question with one idea: one table, no
+   * GROUP BY, no aggregate, no join. "hof" (Hall of Fame) is one of the
+   * hardest. The verifier holds both to that.
+   */
+  tier?: "rookie" | "hof";
 };
 
 export const DIFFICULTY_LABEL: Record<QuestionDifficulty, string> = {
@@ -544,6 +561,7 @@ export const QUESTIONS: Question[] = [
     title: "Week 3 Hammer",
     ask: "Find the one player with the most fantasy points in week 3 of the 2024 season.",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     tags: ["ORDER BY", "LIMIT", "WHERE"],
     prompt:
@@ -567,6 +585,7 @@ LIMIT 1;`,
     title: "Name the Quarterbacks",
     ask: "List every quarterback in week_results once, with his team.",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     tags: ["DISTINCT", "WHERE"],
     prompt:
@@ -588,6 +607,7 @@ ORDER BY player;`,
     title: "Thirty Burger",
     ask: "List every 2024 game where a player scored 30 or more fantasy points.",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     tags: ["WHERE", "ORDER BY"],
     prompt:
@@ -632,6 +652,7 @@ ORDER BY games DESC;`,
     title: "Rough Afternoon",
     ask: "Find the five lowest single-game fantasy scores in the whole table.",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     tags: ["ORDER BY", "LIMIT"],
     prompt:
@@ -676,6 +697,7 @@ ORDER BY r.player;`,
     title: "Waiver Risers",
     ask: "List every waiver-wire player whose rostered share went up (trend above 0).",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     tags: ["WHERE", "ORDER BY"],
     prompt:
@@ -2684,6 +2706,7 @@ ORDER BY fantasy_pts DESC, team;`,
     title: "Goose Egg",
     ask: "List every game where at least one team scored 0.",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     added: "2026-10-03",
     tags: ["WHERE", "OR"],
@@ -2705,6 +2728,7 @@ ORDER BY season, week, home_team;`,
     title: "Tied Up",
     ask: "List every game that ended in a tie.",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     added: "2026-10-03",
     tags: ["WHERE", "Alias"],
@@ -2768,6 +2792,7 @@ ORDER BY season;`,
     title: "The J Team",
     ask: "List every player whose name starts with J, once each.",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     added: "2026-10-03",
     tags: ["LIKE", "DISTINCT"],
@@ -3000,6 +3025,7 @@ ORDER BY home_ppg - away_ppg DESC, w.player;`,
     title: "Winning Streak",
     ask: "Find each team's longest 2024 winning streak, keeping teams with a streak of 7 or more.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-03",
     tags: ["Gaps and islands", "ROW_NUMBER", "CTE", "UNION ALL"],
@@ -3205,6 +3231,7 @@ ORDER BY season;`,
     title: "Cold One",
     ask: "Find the three games with the coldest kickoff temperature.",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     added: "2026-10-03",
     tags: ["ORDER BY", "LIMIT", "NULL"],
@@ -3227,6 +3254,7 @@ LIMIT 3;`,
     title: "Sliding Down",
     ask: "List every waiver-wire player whose rostered share went down (trend below 0).",
     difficulty: "easy",
+    tier: "rookie",
     lang: "sql",
     added: "2026-10-03",
     tags: ["WHERE", "ORDER BY"],
@@ -3552,6 +3580,7 @@ WHERE rn IN ((n + 1) / 2, (n + 2) / 2);`,
     title: "Revenge Game",
     ask: "Find every 2024 pair of teams that met twice where the first game's loser won the second.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-03",
     tags: ["ROW_NUMBER", "Self-join", "CTE"],
@@ -3706,6 +3735,7 @@ LIMIT 5;`,
     title: "Garbage Time",
     ask: "For 2025 players with 3+ wins and 3+ losses, find those who averaged more points in team losses than in wins.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-06",
     tags: ["JOIN", "CASE", "Conditional aggregation", "HAVING"],
@@ -3863,6 +3893,7 @@ ORDER BY team;`,
     title: "Fresh Legs",
     ask: "For each 2025 player's first game after his team's bye, compare his points with his 2025 average, and show the five biggest gains.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-06",
     tags: ["CTE", "LAG", "JOIN", "UNION ALL"],
@@ -4114,6 +4145,7 @@ LIMIT 3;`,
     title: "Turnaround",
     ask: "Find the five teams whose points scored per game rose most from 2024 to 2025.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-06",
     tags: ["UNION ALL", "CTE", "Self-join"],
@@ -4176,6 +4208,7 @@ LIMIT 5;`,
     title: "Round Robin",
     ask: "Build each 2024 fantasy team's all-play record: every week, each team plays every other team, with a missing week counting as 0 points.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-06",
     tags: ["CTE", "CROSS JOIN", "LEFT JOIN", "COALESCE", "Self-join"],
@@ -4216,6 +4249,7 @@ ORDER BY wins DESC, a.team_name;`,
     title: "Road Trip",
     ask: "Find every run of 3 or more consecutive road games by one team in 2025.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-06",
     tags: ["UNION ALL", "ROW_NUMBER", "Gaps and islands", "CTE"],
@@ -4578,6 +4612,7 @@ ORDER BY revenue DESC, code;`,
     title: "Big Spenders",
     ask: "Find the Gridiron Goods customer who spent the most on delivered and shipped orders in each of CA, TX, FL and NY.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-06",
     tags: ["CTE", "ROW_NUMBER", "PARTITION BY", "JOIN"],
@@ -5483,6 +5518,7 @@ ORDER BY upgrade_pct DESC, u.channel;`,
     title: "Thirty-Minute Rule",
     ask: "Dedupe Benchwarmer's events, split each user's into sessions with a 30-minute gap rule, and count sessions and events per session.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-06",
     tags: ["LAG", "Gaps and islands", "Dedup", "CTE"],
@@ -5803,6 +5839,7 @@ ORDER BY c.player;`,
     title: "Right Name, Right Team",
     ask: "Count each player's 2025 carries and targets, matching plays by built name plus team and week so namesakes don't count.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-07",
     tags: ["JOIN", "CTE", "Strings", "Conditional aggregation"],
@@ -6162,6 +6199,7 @@ ORDER BY trend DESC, player;`,
     title: "The Aha Moment",
     ask: "Compare the Pro upgrade rate of Benchwarmer users who set a lineup in their first 7 days against those who didn't.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-07",
     tags: ["Subquery", "EXISTS", "CTE", "Dates", "Conditional aggregation"],
@@ -6382,6 +6420,7 @@ FROM (
     title: "Perfect Week",
     ask: "For each fantasy team, count the 2024 weeks where every rostered player scored 15 or more.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-07",
     tags: ["NOT EXISTS", "Subquery", "CTE", "Conditional aggregation"],
@@ -6477,6 +6516,7 @@ LIMIT 5;`,
     title: "Seven Calendar Days",
     ask: "For each day from 1 to 14 April 2025 with Gridiron Goods sales, show that day's revenue and the 7-calendar-day rolling revenue.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-07",
     tags: ["Window", "Frame", "Running total", "Dates", "julianday", "CTE"],
@@ -6511,6 +6551,7 @@ ORDER BY day;`,
     title: "Three and Out",
     ask: "Find the five offenses that went three-and-out (punt, no first down) on the smallest share of their drives.",
     difficulty: "hard",
+    tier: "hof",
     lang: "sql",
     added: "2026-10-07",
     tags: ["CTE", "JOIN", "GROUP BY", "Conditional aggregation", "LIMIT"],
@@ -7005,6 +7046,100 @@ cat(sprintf("%s (%s): %.1f pts", wrs$player, wrs$team, wrs$points), sep = "\\n")
       "19.60. The tempting answer is the average of each player's points per game, AVERAGE(E2:E17/D2:D17), which gives 19.51: it counts a 13-game season as much as a 17-game one. An average of averages is only right when every group is the same size.",
     art: "balance-scale",
   },
+  // Rookie questions (2026-12-08): one table, one idea, for the daily's
+  // Rookie days (TIER_WEEK in lib/question-meta.ts).
+  {
+    id: "opening-day",
+    title: "Opening Day",
+    ask: "Find Lamar Jackson's fantasy points in week 1 of the 2024 season.",
+    difficulty: "easy",
+    tier: "rookie",
+    lang: "sql",
+    added: "2026-12-09",
+    tags: ["WHERE", "AND"],
+    prompt:
+      "Your league took Lamar Jackson in the first round, and the group chat wants to know how his 2024 season started. One row, one number: what did week 1 put on the board?",
+    returns: "fantasy_pts — one row, one number.",
+    tables: ["week_results"],
+    expected: `SELECT fantasy_pts
+FROM week_results
+WHERE player = 'Lamar Jackson' AND season = 2024 AND week = 1;`,
+    hint: "Three conditions in one WHERE, joined with AND: the player, the season and the week.",
+    explain:
+      "25.1. Each AND narrows the rows: the player leaves his games, the season leaves his 2024 games, the week leaves one row. Then select only the column the question asks for.",
+    art: "opening-day",
+    players: ["Lamar Jackson"],
+  },
+  {
+    id: "chiefs-at-home",
+    title: "Chiefs at Home",
+    ask: "List Kansas City's 2024 home games: the week, the visiting team and the final score.",
+    difficulty: "easy",
+    tier: "rookie",
+    lang: "sql",
+    added: "2026-12-09",
+    tags: ["WHERE", "ORDER BY"],
+    prompt:
+      "You're planning a trip to see the Chiefs play at home, and you want to know how last season's home games went first. Every 2024 game where KC was the home team, in order.",
+    returns: "week, away_team, home_score, away_score — by week, earliest first.",
+    tables: ["games"],
+    expected: `SELECT week, away_team, home_score, away_score
+FROM games
+WHERE season = 2024 AND home_team = 'KC'
+ORDER BY week;`,
+    orderMatters: true,
+    hint: "KC is the home side when home_team = 'KC'. Filter on that and the season, then sort by week.",
+    explain:
+      "Eight home games, eight wins, most of them by a field goal or less. A team's whole schedule means checking home_team and away_team both; this one only needed the home side.",
+    art: "home-house",
+    players: ["Patrick Mahomes", "Travis Kelce"],
+  },
+  {
+    id: "monday-nights",
+    title: "Monday Nights",
+    ask: "List every 2024 game played on a Monday: the week, the away team and the home team.",
+    difficulty: "easy",
+    tier: "rookie",
+    lang: "sql",
+    added: "2026-12-09",
+    tags: ["WHERE", "ORDER BY"],
+    prompt:
+      "Your fantasy matchups keep coming down to the Monday night game. Which games were those in 2024? Every Monday game of the season, in order.",
+    returns: "week, away_team, home_team — by week, then home_team A–Z.",
+    tables: ["games"],
+    expected: `SELECT week, away_team, home_team
+FROM games
+WHERE season = 2024 AND weekday = 'Monday'
+ORDER BY week, home_team;`,
+    orderMatters: true,
+    hint: "weekday holds the day's name spelled out, so it's an equals test on a word. Two sort columns: week first, then home_team.",
+    explain:
+      "21 games: some weeks had two on Monday night, which is why the second sort column matters. Without it those two rows can come back in either order.",
+    art: "monday-night",
+  },
+  {
+    id: "week-one-lineup",
+    title: "Week One Lineup Card",
+    ask: "List every player who played in week 1 of the 2024 season, with his team and position.",
+    difficulty: "easy",
+    tier: "rookie",
+    lang: "sql",
+    added: "2026-12-09",
+    tags: ["WHERE", "ORDER BY"],
+    prompt:
+      "A new season starts and your league prints the lineup card: who actually suited up in week 1. Every player with a 2024 week 1 game, A to Z.",
+    returns: "player, team, position — names A–Z.",
+    tables: ["week_results"],
+    expected: `SELECT player, team, position
+FROM week_results
+WHERE season = 2024 AND week = 1
+ORDER BY player;`,
+    orderMatters: true,
+    hint: "There's one row per player per game, so one week of one season already holds each player once.",
+    explain:
+      "19 of the 20 players. Christian McCaffrey isn't there: he missed the start of 2024, and in this table a missed game is a missing row, not a zero.",
+    art: "lineup-card",
+  },
   // Baseball and basketball (2026-12-05).
   ...SPORT_QUESTIONS,
   // Core Python, graded by calling a function (2026-12-07).
@@ -7122,6 +7257,8 @@ type Rotation = {
   forced?: (day: string) => Question | null;
   /** Ids to keep off this day if anything else is left (the front door: SQL dailies two weeks either side). */
   avoid?: (day: string) => Set<string>;
+  /** The tier a day must deal, where the rotation has one (the football SQL daily, from DAILY_TIERS_FROM). */
+  tier?: (day: string) => DailyTier | null;
 };
 
 /**
@@ -7179,7 +7316,15 @@ class DailySchedule {
       // dailies two weeks either side) aren't candidates, unless that would
       // leave nothing.
       const avoid = this.r.avoid?.(day) ?? new Set<string>();
-      const allowed = pool.filter((x) => !avoid.has(x.id));
+      let allowed = pool.filter((x) => !avoid.has(x.id));
+      // A rotation with a weekly tier deals the longest-rested question of
+      // the day's tier, so each tier is its own no-repeat queue.
+      const tier = this.r.tier?.(day) ?? null;
+      if (tier) {
+        const clear = allowed.filter((x) => tierOf(x) === tier);
+        const inTier = clear.length ? clear : pool.filter((x) => tierOf(x) === tier);
+        if (inTier.length) allowed = inTier;
+      }
       q = longestRested(allowed.length ? allowed : pool, this.lastShown);
     }
     this.lastShown.set(q.id, index);
@@ -7240,6 +7385,32 @@ export function questionOfTheDay(
   return schedule(key, () => ({
     pool: livePool(lang, sport),
     legacy: sport === "nfl" ? (d, pool) => legacyPick(pool, d) : undefined,
+    // The football SQL daily runs Rookie to Hall of Fame across the week.
+    tier: lang === "sql" && sport === "nfl" ? (d) => (d >= DAILY_TIERS_FROM ? dailyTierFor(d) : null) : undefined,
+    // The tiers bring easy questions into the daily often, and an easy daily
+    // is the home page's question that day. For their first two weeks, keep
+    // off anything the home page showed as a warm-up in the two weeks
+    // before they started, so a newcomer doesn't meet it twice inside 14 days.
+    avoid: lang === "sql" && sport === "nfl" ? (d) => warmUpsBeforeTiers(d) : undefined,
+  })).pick(day);
+}
+
+/** The home page's warm-ups in the 14 days before DAILY_TIERS_FROM that are within 14 days of `day`. */
+function warmUpsBeforeTiers(day: string): Set<string> {
+  const ids = new Set<string>();
+  if (day < DAILY_TIERS_FROM || day >= addDays(DAILY_TIERS_FROM, DAILY_MIN_GAP + 1)) return ids;
+  for (let k = 1; k <= DAILY_MIN_GAP; k++) {
+    const d = addDays(day, -k);
+    if (d < DAILY_TIERS_FROM) ids.add(frontDoorQuestion(d, "nfl").question.id);
+  }
+  return ids;
+}
+
+/** The football SQL daily as it was dealt before DAILY_TIERS_FROM: no tiers, no questions added from then. */
+function sqlDailyBeforeTiers(day: string): Question {
+  return schedule("sql:before-tiers", () => ({
+    pool: (d) => livePool("sql", "nfl")(d).filter((q) => !q.added || q.added < DAILY_TIERS_FROM),
+    legacy: (d, pool) => legacyPick(pool, d),
   })).pick(day);
 }
 
@@ -7304,8 +7475,13 @@ export function frontDoorQuestion(
     // The daily is on the home page whenever it's easy, so the warm-up
     // keeps clear of any SQL daily two weeks either side.
     avoid: (d) => {
+      // Days before the weekly tiers keep the warm-up they had: they look
+      // ahead at the daily as it was dealt before the tiers (and before the
+      // questions that joined with them), so shipping the tiers didn't
+      // change the day it shipped on.
+      const daily = d < DAILY_TIERS_FROM ? sqlDailyBeforeTiers : (x: string) => questionOfTheDay(x, "sql", sport);
       const ids = new Set<string>();
-      for (let k = -DAILY_MIN_GAP; k <= DAILY_MIN_GAP; k++) ids.add(questionOfTheDay(addDays(d, k), "sql", sport).id);
+      for (let k = -DAILY_MIN_GAP; k <= DAILY_MIN_GAP; k++) ids.add(daily(addDays(d, k)).id);
       return ids;
     },
   })).pick(day);

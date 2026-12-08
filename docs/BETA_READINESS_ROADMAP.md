@@ -164,8 +164,8 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 |---|---|---|---|
 | 1 | Foundation | Complete visual and UX audit | Done |
 | 2 | Foundation | Navigation and information architecture | Later |
-| 3 | Foundation | Responsive design and accessibility | Later |
-| 4 | Foundation | Design system and consistency | Later |
+| 3 | Foundation | Responsive design and accessibility | Next |
+| 4 | Foundation | Design system and consistency | Next |
 | 5 | Core Experience | Registration and account creation | Done |
 | 6 | Core Experience | Login and session management | Done |
 | 7 | Core Experience | Password recovery and account security | Done |
@@ -175,9 +175,9 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 11 | Core Experience | Lesson experience | Done |
 | 12 | Core Experience | Coding workspace and execution | Done |
 | 13 | Core Experience | Challenge grading and feedback | Done |
-| 14 | Core Experience | Progress, achievements and history | Later |
+| 14 | Core Experience | Progress, achievements and history | Done |
 | 15 | Customer Experience | First-time onboarding | Next (five newcomer sessions left, parked by the owner) |
-| 16 | Customer Experience | Dashboard and personalisation | Later |
+| 16 | Customer Experience | Dashboard and personalisation | Next |
 | 17 | Customer Experience | Engagement and retention | Later |
 | 18 | Customer Experience | Help, feedback and support | Next (live; one test report left) |
 | 19 | Monetization | AI Coach reliability | Done |
@@ -187,11 +187,11 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 23 | Reliability and Trust | Database and backend reliability | Done |
 | 24 | Reliability and Trust | Security and privacy | Done |
 | 25 | Reliability and Trust | Performance | Next |
-| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports live; Analytics and funnel left) |
+| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports and funnel live; Analytics check left) |
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
+Counts: 14 Done · 0 Now · 8 Next · 6 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -222,7 +222,8 @@ Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
 - **Acceptance:** four of five people complete each task unaided.
 - **Testing:** recorded sessions or notes.
 
-**3. Responsive design and accessibility · Later · M**
+**3. Responsive design and accessibility · Next · M**
+- **2026-12-08:** axe (serious and critical) ran on all 93 pages at 390 and 1280 px on the Next 15 build: no findings except one, the dimmed "2nd Drive" label inside a locked unit card on course pages, which is the documented exemption (an inactive control; checked, it sits under the locked card's 0.55 opacity). No page scrolls sideways at either width. Left: the core flows on a real iPhone and Android (the owner's).
 - **Evidence:**
   - An axe pass was clean on 2026-10-06 (CLAUDE.md).
   - The workspace layout has changed since.
@@ -232,7 +233,8 @@ Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
 - **Acceptance:** axe shows no serious or critical findings on 16 pages, and the core flows work on an iPhone and an Android.
 - **Testing:** an axe script plus a device check.
 
-**4. Design system and consistency · Later · M**
+**4. Design system and consistency · Next · M**
+- **2026-12-08:** one `components/result-grid.tsx` replaces the six copies of the learner's result table (question workspace, home page panel, mock and Analyst screens, cases, Data Challenge). They had drifted (NULL muted in one and plain in the next, capitals in some headers), and all keyed headers by column name, so a self-join returning two `player` columns gave React duplicate keys; checked in a browser with exactly that query. The Analyst Screen now passes its query, so an empty result there says why too. The account page's player card no longer has a third frame inside it (the tenure box is a divider and a bar), and the team row wraps on a phone instead of cutting "No team drafted" to "No team draf…". Left: the acceptance's cards and buttons haven't been audited.
 - **Evidence:** tokens are centralised (verified by `scripts/verify-contrast.mjs`). Six result-table components exist.
 - **Required work:**
   - One `ResultGrid`.
@@ -375,7 +377,8 @@ Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
 **13. Challenge grading and feedback · Done (2026-12-08) · S**
 - **Done because:** in the same production run, every right answer was Accepted and every wrong one got a shape-only note, never a value: SQL by the grid, Python and R "same number of lines, different content", core Python the failing test's label, Excel "right kind of value, wrong amount". R was graded through real WebR in the browser, the item this stage was waiting on.
 
-**14. Progress, achievements and history · Later · S**
+**14. Progress, achievements and history · Done (2026-12-08) · S**
+- **Done because:** every dashboard number was traced to its source. Two were wrong. The dashboard and account page showed the stored day streak raw, so a streak that ended weeks ago still read 10 while the nav chip said 0; both now use `displayStreak`. The daily-question streak was shown raw in four places ("12 days running" a month after the last daily), and now goes through `liveQotdStreak` (alive through yesterday, league days). The cross-device merge took the larger of two streaks beside the newer last-played day, which would bring a long dead streak back to life on a second device; it now takes the streak from whichever side played last (the larger only on a tie). The verifier checks a new device, a stale streak, a tie and the daily streak across a month boundary; in a browser, a progress stored with a November streak shows 0 on the dashboard and no "days running". The solve calendar and its streak stay per browser by design (documented).
 - **Evidence:** badges are recomputed from stats (code), and the solve calendar is local by design.
 - **Required work:** check that dashboard numbers match after sync.
 - **Dependencies:** 9.
@@ -401,7 +404,8 @@ Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
 - **Acceptance:** median under 3 minutes to a first Accepted answer.
 - **Testing:** five sessions.
 
-**16. Dashboard and personalisation · Later · M**
+**16. Dashboard and personalisation · Next · M**
+- **2026-12-08:** the merge a new device runs is now checked by the verifier (lessons, solves, badges, XP and both streaks come over whole), and the dashboard redraws when the pull lands (`onProgressChange`). Up next is worked out from the merged lessons, so it follows. Left: one sign-in on a fresh browser with a real account that has progress, to see it end to end.
 - **Evidence:** code: the dashboard shows the daily question, up next and progress, from local data.
 - **Required work:** after sync, the dashboard reflects the account.
 - **Dependencies:** 9.
