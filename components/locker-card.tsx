@@ -100,7 +100,7 @@ export default function LockerCard({
           >
             Lv {tenure.level} · {tenure.rank.name}
           </p>
-          <div className="mt-4 w-full rounded-xl border border-panel-border/80 bg-panel/65 p-3">
+          <div className="mt-4 w-full border-t border-panel-border/60 px-1 pt-3">
             <div className="mb-2 flex items-center justify-between font-mono text-[8px] font-bold uppercase tracking-widest text-ink-muted">
               <span>Tenure</span>
               <span>{Math.round(tenure.progress * 100)}%</span>
@@ -145,8 +145,8 @@ export default function LockerCard({
             </div>
           </label>
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-ice/30 bg-gradient-to-r from-ice/10 via-night/45 to-night/45 p-4 shadow-[inset_0_1px_0_rgb(var(--c-ink)/0.05)]">
-            <div className="flex min-w-0 items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ice/30 bg-gradient-to-r from-ice/10 via-night/45 to-night/45 p-4 shadow-[inset_0_1px_0_rgb(var(--c-ink)/0.05)]">
+            <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
               {team ? (
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-ice/35 bg-ink/95 shadow-[0_0_18px_rgb(var(--c-ice)/0.22)]">
                   <TeamLogo abbr={team.abbr} size={38} showCode={false} />
@@ -160,10 +160,10 @@ export default function LockerCard({
                 <p className="font-mono text-[9px] font-black uppercase tracking-[0.18em] text-ice">
                   02 · Your team
                 </p>
-                <p className="mt-0.5 truncate font-display text-base font-black text-ink">
+                <p className="mt-0.5 font-display text-base font-black leading-tight text-ink">
                   {team?.name ?? "No team drafted"}
                 </p>
-                <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+                <p className="mt-0.5 text-[11px] text-ink-muted">
                   {team ? "Your mark everywhere" : "Pick a team to use its logo"}
                 </p>
               </div>
