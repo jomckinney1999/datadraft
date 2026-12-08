@@ -123,8 +123,9 @@ export default function WorkspaceShot() {
             Week 3 Hammer
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            Your league chat is arguing about who had the biggest week 3 of the
-            2024 season. Settle it.
+            Week 3 of the 2024 season is the one your league is still arguing
+            about. Return the single player with the most fantasy points that
+            week: player, team, fantasy_pts.
           </p>
           <div className="mt-4 rounded-xl border border-ice/30 bg-ice/5 p-3">
             <p className="font-mono text-[10px] uppercase tracking-widest text-ice">
