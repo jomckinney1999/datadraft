@@ -130,6 +130,7 @@ export const ART_TONE: Record<QuestionArt, Tone> = {
   "ice-cube": "ice",
   slide: "gold",
   clipboard: "turf",
+  "season-teams": "ice",
   fingerprint: "ice",
   balloon: "gold",
   colander: "ice",
@@ -3914,6 +3915,41 @@ function Pennants() {
   );
 }
 
+/** Teams per Season — a stack of team shields over each season, no two alike. */
+function SeasonTeams() {
+  const tones = [c("ice"), c("turf"), c("gold"), c("ink-soft"), c("ice-dim"), c("gold-dim")];
+  const cols: { x: number; label: string; n: number }[] = [
+    { x: 52, label: "'22", n: 4 },
+    { x: 100, label: "'23", n: 5 },
+    { x: 148, label: "'24", n: 3 },
+  ];
+  const shield = (cx: number, cy: number) =>
+    `M${cx - 14} ${cy - 10} H${cx + 14} V${cy} Q${cx + 14} ${cy + 9} ${cx} ${cy + 13} Q${cx - 14} ${cy + 9} ${cx - 14} ${cy} Z`;
+  return (
+    <g>
+      <Shadow y={128} rx={78} />
+      <path d="M24 118 H176" stroke={c("ink-muted")} strokeWidth="2.4" />
+      {cols.map((col, ci) => (
+        <g key={col.label}>
+          {Array.from({ length: col.n }, (_, i) => {
+            const cy = 108 - i * 18;
+            return (
+              <g key={i}>
+                <path d={shield(col.x, cy)} fill={tones[(ci * 2 + i) % tones.length]} stroke={N} strokeWidth="1.8" strokeLinejoin="round" />
+                <path d={`M${col.x - 7} ${cy - 3} H${col.x + 7}`} stroke={N} strokeWidth="1.6" opacity="0.45" strokeLinecap="round" />
+              </g>
+            );
+          })}
+          <text x={col.x} y="138" textAnchor="middle" fontSize="10" fontWeight="900" fill={c("ink-soft")} fontFamily={MONO}>
+            {col.label}
+          </text>
+        </g>
+      ))}
+      <Sparkle x={172} y={30} r={6} />
+    </g>
+  );
+}
+
 /** Above His Average — dots over a dashed average line, the ball bouncing above it. */
 function AboveLine() {
   const dots: [number, number][] = [[30, 70], [48, 96], [66, 60], [84, 104], [102, 64], [120, 58], [138, 100], [156, 66], [174, 62]];
@@ -6108,6 +6144,7 @@ const SCENES: Record<QuestionArt, () => JSX.Element> = {
   "ice-cube": IceCube,
   slide: Slide,
   clipboard: Clipboard,
+  "season-teams": SeasonTeams,
   fingerprint: Fingerprint,
   balloon: Balloon,
   colander: Colander,

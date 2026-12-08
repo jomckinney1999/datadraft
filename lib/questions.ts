@@ -199,6 +199,7 @@ export type QuestionArt =
   | "stacked-blocks"
   | "leap"
   | "pennants"
+  | "season-teams"
   | "above-line"
   | "adding-machine"
   | "middle-ball"
@@ -3242,12 +3243,12 @@ ORDER BY trend, player;`,
     art: "slide",
   },
   {
-    // Was "roll-call" until 2026-12-08: the Roll Call game's page,
+    // Was "roll-call" (title "Roll Call") until 2026-12-08: the Roll Call game's page,
     // /questions/roll-call, took that URL three days after this question
     // shipped, so the question couldn't be opened. ORDER_ALIAS keeps its
     // place in the daily rotations.
     id: "teams-per-season",
-    title: "Roll Call",
+    title: "Teams per Season",
     ask: "For each season, count how many different NFL teams appear in week_results.",
     difficulty: "easy",
     lang: "sql",
@@ -3263,7 +3264,7 @@ ORDER BY season;`,
     orderMatters: true,
     hint: "COUNT(DISTINCT team) counts each team once, however many rows it has.",
     explain: "COUNT(*) counts rows; COUNT(DISTINCT x) counts different values of x. Mixing them up is one of the most common ways a number in a report ends up quietly wrong.",
-    art: "clipboard",
+    art: "season-teams",
   },
   {
     id: "fingerprints",
