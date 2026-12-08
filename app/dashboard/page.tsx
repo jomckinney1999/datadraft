@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * Rebuilt hourly. The live panel parses a couple of megabytes of nflverse CSV
- * on the server, so it must not run per request — and an hour is far fresher
- * than a weekly NFL schedule needs.
+ * Rebuilt every 15 minutes, so the day's question turns over close to
+ * midnight Eastern. The live panel parses a couple of megabytes of nflverse
+ * CSV on the server, so it must not run per request (lib/live-nfl.ts).
  */
-export const revalidate = 3600;
+export const revalidate = 900;
 
 export default async function DashboardPage() {
   // Never throws: getLiveWeek returns null if nflverse is unreachable, and the
