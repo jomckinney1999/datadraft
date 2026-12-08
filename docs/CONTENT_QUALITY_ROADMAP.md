@@ -13,7 +13,7 @@ Statuses: Done, Now, Next, Later. Priorities: P0 broken or misleading, P1 hurts 
 | CQ-0 | Inventory, audit sample, style guide, review checklist | P1 | Done this pass | The files named in `docs/CONTENT_INVENTORY.md` | **Done** |
 | CQ-1 | Rewrite `u1-l1` Meet the Stat Sheet to the grammar: one hook, one idea, film that does not repeat the brief, hints that are not the query, explains that name the mistake. Keep the lesson id, the grain objective, and the same tables. | P1 | One lesson, then the verifier | Owner asked for the first code change on 8 Dec 2026 | **Done** |
 
-The first prompt list is done. Lesson hints that pasted the finished query, formula, or program now name the idea. A hint that shows the shape with the values blank, such as `=SUM( range )`, stays. Keys were not changed. Next is CQ-7: lesson explains that only restate the right answer.
+Lesson hints that pasted the finished query now name the idea. CQ-7 has started with Season Math (`u4`). Explains that only restated SUM, AVG, GROUP BY, or HAVING now name the miss. Keys were not changed. The next unit is Two Tables (`u5`).
 
 ## Next
 
