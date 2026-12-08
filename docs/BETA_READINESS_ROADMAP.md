@@ -138,17 +138,17 @@ Classifications:
 ## 4. Significant P2 and P3 items
 
 - ~~**P2:** Account page inner cards overflow their container at 375 px.~~ **Fixed 2026-12-07:** the locker grid uses `grid-cols-1` / `minmax(0,1fr)`, so no element passes the screen edge at 375 px (verified).
-- **P2:** `/questions` is about 60,000 px tall on a phone (about 75 screens) and 31,500 px on a laptop. The whole bank renders as one list.
-- **P2:** The course rail shows planned lesson counts and hours (see `docs/KNOWN_ISSUES.md`).
-- **P2:** Result tables are drawn by six components with slightly different spacing (earlier audit).
-- **P2:** No repeatable end-to-end test in the repo for sign-in, a solve and sync.
+- ~~**P2:** `/questions` is about 60,000 px tall on a phone (about 75 screens) and 31,500 px on a laptop. The whole bank renders as one list.~~ **Fixed 2026-12-08:** the list draws 40 rows at a time with a Show more button (filters still search the whole bank). 10,180 px on a phone, and the HTML went from 867 KB to 469 KB (measured).
+- ~~**P2:** The course rail shows planned lesson counts and hours (see `docs/KNOWN_ISSUES.md`).~~ **Already fixed, checked 2026-12-08:** the rail takes live counts per course from the lesson index (`built`) and shows no hours.
+- ~~**P2:** Result tables are drawn by six components with slightly different spacing (earlier audit).~~ **Fixed 2026-12-08 (PR #36):** one `components/result-grid.tsx` everywhere a learner runs SQL.
+- **P2, mostly done 2026-12-08:** `node scripts/smoke.mjs [url]` drives a real browser through the home page, the bank, a wrong and a right solve, an empty result, the dashboard and the account page's export, and fails on any uncaught page error (8 steps, all passing on a local production build). It uses an installed Playwright rather than adding a dependency. Sign-in and sync still need a real inbox, so they stay a hand test (stage 16).
 - **P2:** It's unknown whether Vercel Web Analytics is enabled, and the free plan can't see custom events, so signup or first-solve conversion can't be measured.
 - **P2, done the same night (the owner's call, 2026-12-07):** Brevo is the sign-in mailer. A test link arrived. The remaining limit is Supabase's custom-SMTP cap, about 30 an hour.
-- **P3:** Billing portal returns 500 instead of 503 when Supabase isn't configured.
-- **P3:** `authenticated` holds Supabase's default TRUNCATE and REFERENCES grants on public tables. PostgREST doesn't expose them, but the grants could be tightened.
-- **P3:** Supabase advisor: leaked-password protection is off. It doesn't apply to magic links, so it's harmless while passwords aren't used.
-- **P3:** Tap targets under 24 px on the guide pages and `/welcome` (earlier audit).
-- **P3:** No data export.
+- ~~**P3:** Billing portal returns 500 instead of 503 when Supabase isn't configured.~~ **Fixed 2026-12-08:** 503 when accounts or Stripe aren't set up, 502 with a logged reason when Stripe fails.
+- ~~**P3:** `authenticated` holds Supabase's default TRUNCATE and REFERENCES grants on public tables. PostgREST doesn't expose them, but the grants could be tightened.~~ **Fixed 2026-12-08:** migration 0013 revokes TRUNCATE, REFERENCES and TRIGGER from anon and authenticated, now and by default for new tables. Applied to production and checked in `information_schema.role_table_grants`.
+- **P3:** Supabase advisor: leaked-password protection is off. Passwords have been offered since 2026-12-07, so it now matters: the owner's toggle in Supabase → Authentication.
+- ~~**P3:** Tap targets under 24 px on the guide pages and `/welcome` (earlier audit).~~ **Fixed 2026-12-08:** the footer links and the guides' and `/welcome`'s small links are 25 px tall; a scan of five pages at 390 px finds none under 24 (inline links in sentences are exempt).
+- ~~**P3:** No data export.~~ **Built 2026-12-08:** Download my progress on `/account` saves this browser's DataDraft data as JSON; the privacy page says so.
 
 ---
 

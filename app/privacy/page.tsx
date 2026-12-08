@@ -179,8 +179,9 @@ const SECTIONS: LegalSection[] = [
           progress stored on the account, and clears this browser&apos;s copy when you confirm.
         </p>
         <p>
-          To get a copy of what we hold about you, correct it, or have a waitlist entry removed, email {mail} and
-          we&apos;ll do it.
+          Download my progress, on the <Link href="/account">account page</Link>, saves what this browser keeps as
+          a file. To get a copy of what we hold about you, correct it, or have a waitlist entry removed, email {mail}
+          and we&apos;ll do it.
         </p>
       </>
     ),
