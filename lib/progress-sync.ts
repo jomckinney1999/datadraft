@@ -18,6 +18,8 @@ import { readStoredModule, MODULE_STORAGE_KEY } from "@/lib/use-module";
 import { PAYWALL_LIVE, passIsActive, type PassPlan } from "@/lib/season-pass";
 import { PASS_EVENT } from "@/lib/use-pass";
 import { isNflTeam } from "@/lib/nfl-team-avatars";
+import { loadAvatar, newerAvatar, parseAvatar, saveAvatar } from "@/lib/avatar";
+import { hasSessionCookie } from "@/lib/session-hint";
 import {
   attemptsFromJson,
   loadAttempts,
@@ -238,7 +240,69 @@ export async function syncProgress(): Promise<Progress | null> {
 
   await pushProgress(merged);
   await syncAttempts();
+  await syncAvatar();
   return merged;
+}
+
+/**
+ * The profile picture (lib/avatar.ts) has its own column, `avatar`, from
+ * migration 0014, read and written on its own like `attempts`, so a missing
+ * column (before the migration) or a slow picture never fails the progress
+ * write. The newer choice wins, by its `updatedAt`.
+ */
+export async function syncAvatar(): Promise<void> {
+  if (!supabaseConfigured()) return;
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+  const { data, error } = await supabase
+    .from("learner_progress")
+    .select("avatar")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error) {
+    if (!isMissingColumn(error.message, "avatar")) console.error("avatar sync failed", error.message);
+    return;
+  }
+  const local = loadAvatar();
+  const remote = parseAvatar(data?.avatar);
+  const winner = newerAvatar(local, remote);
+  if (winner && winner !== local) saveAvatar(winner, { sync: false });
+  if (winner && winner === local && local.updatedAt !== remote?.updatedAt) await writeAvatar(supabase, user.id);
+}
+
+/** Send this device's picture up, if there's a session. Called after a change. */
+export async function pushAvatarIfSignedIn(): Promise<boolean> {
+  if (!supabaseConfigured() || !hasSessionCookie()) return false;
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+  return writeAvatar(supabase, user.id);
+}
+
+async function writeAvatar(supabase: Supabase, userId: string): Promise<boolean> {
+  const avatar = loadAvatar();
+  const update = () =>
+    supabase.from("learner_progress").update({ avatar }).eq("user_id", userId).select("user_id");
+  let { data, error } = await update();
+  // No progress row yet: create it, then write the picture.
+  if (!error && !data?.length) {
+    await pushProgress();
+    ({ data, error } = await update());
+  }
+  if (error) {
+    if (!isMissingColumn(error.message, "avatar")) console.error("avatar sync failed", error.message);
+    return false;
+  }
+  return true;
+}
+
+function isMissingColumn(message: string, column: string): boolean {
+  return message.toLowerCase().includes(column) && /column|schema cache/i.test(message);
 }
 
 /**
