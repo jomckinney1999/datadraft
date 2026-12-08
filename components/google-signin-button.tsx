@@ -9,6 +9,14 @@
 //
 // If Google's script can't load (blocked, offline), the old redirect button
 // stands in, so sign-in never disappears.
+//
+// The look is ours, the click is Google's (2026-12-08). Google draws its
+// button in its own iframe, which no stylesheet here can reach, so it showed
+// as a solid black block beside our glass GitHub button. We draw our button
+// (the same classes as GitHub's) and lay Google's real one over it, almost
+// fully transparent: the eye sees ours, the pointer and the keyboard land on
+// Google's. Hover and focus reach ours through the wrapper (:hover and
+// :focus-within apply to an iframe's ancestors).
 
 import { useEffect, useRef, useState } from "react";
 import { GOOGLE_CLIENT_ID } from "@/lib/site";
@@ -61,11 +69,14 @@ async function makeNonce(): Promise<[raw: string, hashed: string]> {
 export default function GoogleSignInButton({
   onToken,
   fallback,
+  face,
 }: {
   /** Called with Google's ID token and the nonce it was issued for. */
   onToken: (token: string, nonce: string) => void;
   /** Rendered instead if Google's script can't load. */
   fallback: React.ReactNode;
+  /** What the button looks like: drawn under Google's transparent one. */
+  face: React.ReactNode;
 }) {
   const slot = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -110,8 +121,9 @@ export default function GoogleSignInButton({
 
   if (state === "failed") return <>{fallback}</>;
   return (
-    <div className="flex min-h-[44px] w-full justify-center">
-      <div ref={slot} aria-busy={state === "loading"} />
+    <div className={`gsi-wrap group relative w-full ${state === "loading" ? "cursor-wait" : ""}`} aria-busy={state === "loading"}>
+      <div aria-hidden="true">{face}</div>
+      <div ref={slot} className="gsi-slot absolute inset-0 flex items-center justify-center overflow-hidden" />
     </div>
   );
 }
