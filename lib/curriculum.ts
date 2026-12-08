@@ -1329,7 +1329,7 @@ export const COURSE = {
               expected:
                 "SELECT ROUND(AVG(fantasy_pts), 1) FROM week_results WHERE player = 'Tyreek Hill' AND season = 2024;",
               orderMatters: false,
-              hint: "ROUND(AVG(fantasy_pts), 1), with two AND-ed WHERE conditions.",
+              hint: "Average his points, then round to one decimal. The row has to be his, and it has to be 2024.",
               explain:
                 "12.8 a game — AVG of his 2024 scores, ROUND to one decimal.",
             },
@@ -1551,7 +1551,7 @@ export const COURSE = {
               expected:
                 "SELECT player, COUNT(*) AS big_games FROM week_results WHERE fantasy_pts > 20 GROUP BY player HAVING big_games > 15 ORDER BY big_games DESC, player;",
               orderMatters: true,
-              hint: "GROUP BY player, HAVING big_games > 15, ORDER BY big_games DESC, player.",
+              hint: "One row per player. Keep players with more than 15 of those games. Biggest count first, and break a tie by name.",
               explain:
                 "WHERE, GROUP BY, HAVING, ORDER BY — that's the full stack in one query.",
             },
@@ -1752,7 +1752,7 @@ export const COURSE = {
               expected:
                 "SELECT r.team_name, w.player, w.fantasy_pts FROM rosters r JOIN week_results w ON r.player = w.player WHERE w.season = 2024 AND w.fantasy_pts > 25;",
               orderMatters: false,
-              hint: "JOIN week_results w ON r.player = w.player, then WHERE w.season = 2024 AND w.fantasy_pts > 25.",
+              hint: "Join the game log on the shared player column. Keep 2024, and keep games over 25. The points live on the game log.",
               explain:
                 "Aliases make it obvious which table each filter hits.",
             },
@@ -1951,7 +1951,7 @@ export const COURSE = {
               expected:
                 "SELECT r.player FROM rosters r LEFT JOIN waiver_wire ww ON r.player = ww.player WHERE ww.player IS NULL;",
               orderMatters: false,
-              hint: "Same shape, different tables: LEFT JOIN waiver_wire ww ON r.player = ww.player, then WHERE ww.player IS NULL.",
+              hint: "Same shape as the last one. The other table is the waiver wire. Keep the roster rows that find no match.",
               explain:
                 `All ${FACTS.league.drafted} — a drafted player is never on the wire, which is the whole point of a wire. Same pattern, new question.`,
             },
