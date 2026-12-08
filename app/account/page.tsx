@@ -1,7 +1,7 @@
 "use client";
 
 // Accounts the usual way: email and password (log in, create an account,
-// forgot password), Continue with Google once it's switched on in Supabase,
+// forgot password), Continue with Google or GitHub once switched on in Supabase,
 // and an emailed sign-in link as the fallback.
 // The free start on the homepage lands here so a learner becomes a user.
 
@@ -24,6 +24,7 @@ import {
 import { PASS_PLANS, PAYWALL_LIVE } from "@/lib/season-pass";
 import Coach from "@/components/coach";
 import GoogleMark from "@/components/google-mark";
+import GitHubMark from "@/components/github-mark";
 import { DDMark } from "@/components/brand-mark";
 import AppNav from "@/components/app-nav";
 import LockerCard from "@/components/locker-card";
@@ -35,6 +36,11 @@ import type { NflTeamAbbr } from "@/lib/nfl-team-avatars";
 
 type State = "loading" | "signed-out" | "sending" | "sent" | "signed-in";
 type Mode = "login" | "signup" | "forgot" | "link";
+type OAuthProvider = "google" | "github";
+const OAUTH: { id: OAuthProvider; label: string }[] = [
+  { id: "google", label: "Google" },
+  { id: "github", label: "GitHub" },
+];
 
 const MIN_PASSWORD = 8;
 const FIELD =
@@ -55,7 +61,7 @@ const ERRORS: Record<string, string> = {
   missing_code: "That link was missing its sign-in code. Try requesting a new one.",
   link_expired: "That link has expired or was already used. Request a fresh one.",
   not_configured: "Accounts aren't switched on yet.",
-  oauth_failed: "Google sign-in didn't finish. Try again, or use the email link instead.",
+  oauth_failed: "That sign-in didn't finish. Try again, or use your email instead.",
 };
 
 /**
@@ -87,11 +93,12 @@ export default function AccountPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [teamDraftOpen, setTeamDraftOpen] = useState(false);
   const [teamDraftRequired, setTeamDraftRequired] = useState(false);
-  // Shown only once Google is switched on in Supabase (Authentication →
-  // Providers), read from the project's public auth settings. Until then the
-  // button would land on Supabase's raw "provider is not enabled" error.
-  const [googleOn, setGoogleOn] = useState(false);
-  const [googleBusy, setGoogleBusy] = useState(false);
+  // Each sign-in provider's button shows only once it's switched on in
+  // Supabase (Authentication → Providers), read from the project's public
+  // auth settings. Until then a button would land on Supabase's raw
+  // "provider is not enabled" error.
+  const [providers, setProviders] = useState<{ google: boolean; github: boolean }>({ google: false, github: false });
+  const [oauthBusy, setOauthBusy] = useState<OAuthProvider | null>(null);
 
   const boot = useCallback(async () => {
     const params = new URLSearchParams(window.location.search);
@@ -176,26 +183,28 @@ export default function AccountPage() {
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
     fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })
       .then((r) => (r.ok ? r.json() : null))
-      .then((s: { external?: { google?: boolean } } | null) => setGoogleOn(Boolean(s?.external?.google)))
-      .catch(() => setGoogleOn(false));
+      .then((s: { external?: { google?: boolean; github?: boolean } } | null) =>
+        setProviders({ google: Boolean(s?.external?.google), github: Boolean(s?.external?.github) }),
+      )
+      .catch(() => setProviders({ google: false, github: false }));
   }, []);
 
-  async function signInWithGoogle() {
+  async function signInWith(provider: OAuthProvider) {
     setError(null);
-    setGoogleBusy(true);
+    setOauthBusy(provider);
     const supabase = createClient();
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
+      provider,
       options: {
         // The same landing as the email link: /auth/callback swaps the code
         // for a session, then the team draft for a new member, then `next`.
         redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath())}`,
       },
     });
-    // On success the browser is already leaving for Google.
+    // On success the browser is already leaving for the provider.
     if (oauthError) {
       setError(oauthError.message);
-      setGoogleBusy(false);
+      setOauthBusy(null);
     }
   }
 
@@ -441,22 +450,27 @@ export default function AccountPage() {
                 </button>
               </form>
 
-              {googleOn && (mode === "login" || mode === "signup") && (
+              {(providers.google || providers.github) && (mode === "login" || mode === "signup") && (
                 <>
                   <div className="my-5 flex items-center gap-3 text-sm text-ink-muted">
                     <span className="h-px flex-1 bg-panel-border" />
                     or
                     <span className="h-px flex-1 bg-panel-border" />
                   </div>
-                  <button
-                    type="button"
-                    onClick={signInWithGoogle}
-                    disabled={googleBusy}
-                    className="flex w-full items-center justify-center gap-2.5 rounded-md border border-panel-border bg-panel px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink-muted disabled:opacity-60"
-                  >
-                    <GoogleMark size={16} />
-                    {googleBusy ? "Opening Google…" : "Continue with Google"}
-                  </button>
+                  <div className="flex flex-col gap-2.5">
+                    {OAUTH.filter((o) => providers[o.id]).map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => signInWith(o.id)}
+                        disabled={oauthBusy !== null}
+                        className="flex w-full items-center justify-center gap-2.5 rounded-md border border-panel-border bg-panel px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink-muted disabled:opacity-60"
+                      >
+                        {o.id === "google" ? <GoogleMark size={16} /> : <GitHubMark size={16} />}
+                        {oauthBusy === o.id ? `Opening ${o.label}…` : `Continue with ${o.label}`}
+                      </button>
+                    ))}
+                  </div>
                 </>
               )}
 
