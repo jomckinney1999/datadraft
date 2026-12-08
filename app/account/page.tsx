@@ -34,6 +34,7 @@ import FeedbackLink from "@/components/feedback-link";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import TeamDraftScene from "@/components/team-draft-scene";
 import type { NflTeamAbbr } from "@/lib/nfl-team-avatars";
+import { markFunnel } from "@/lib/funnel";
 
 type State = "loading" | "signed-out" | "sending" | "sent" | "signed-in";
 type Mode = "login" | "signup" | "forgot" | "link";
@@ -147,6 +148,7 @@ export default function AccountPage() {
     const current = merged ?? loadProgress();
     setProgress(current);
     setSynced(true);
+    if (params.get("onboard") === "1") markFunnel("signup");
     if (params.get("onboard") === "1" || !current.favoriteTeam) {
       setTeamDraftRequired(true);
       setTeamDraftOpen(true);

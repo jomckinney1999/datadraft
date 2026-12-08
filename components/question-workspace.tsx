@@ -92,6 +92,7 @@ import { diagnoseSql, type Finding } from "@/lib/query-doctor";
 import type { HintStep } from "@/lib/hint-ladder";
 import { failSentence, visibleTests, type FnResult } from "@/lib/fn-tests";
 import EmptyRows from "./empty-rows";
+import { markFunnel } from "@/lib/funnel";
 
 /** The day the after-daily Season Pass offer was last dismissed. */
 const AFTER_DAILY_KEY = "sqlsports.pass.afterDaily";
@@ -616,6 +617,7 @@ export default function QuestionWorkspace({
         clearDraft(question.id);
         const firstSolve = !alreadySolved;
         const beforeSolved = new Set(loadProgress().solvedQuestions);
+        if (beforeSolved.size === 0) markFunnel("first-solve");
         const streakBefore = solveStreak(loadSolveLog(), day);
         const log = logSolve(question.id, day);
         solveQuestion(
