@@ -3,9 +3,9 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 /**
- * Sign-in landing, for the email link and for Continue with Google alike.
+ * Sign-in landing, for the email link and for Continue with Google or GitHub alike.
  * Supabase redirects here with a one-time `code`, which we exchange for a
- * session cookie and then bounce the learner to `next`. A Google sign-in that
+ * session cookie and then bounce the learner to `next`. A Google or GitHub sign-in that
  * was cancelled or refused comes back with `error` and no code instead.
  *
  * `next` is validated as a same-site path before use — taking it raw would be
