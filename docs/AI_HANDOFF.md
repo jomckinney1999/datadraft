@@ -16,7 +16,7 @@ The live handoff between Claude Code and Grok Build. Put the newest entry first.
 
 **Shipped the same day:** `u1-l1` in `lib/curriculum.ts`. Four walk-in beats instead of eight. The waiver-wire hint no longer contains the statement. The duplicate rosters query was removed. The lesson id and the remaining keys are unchanged.
 
-**Still open:** CQ-5 continues with Python. The easy SQL prompts that said "settle it" or "in the table" now name the columns. Keys were not changed. Medium and hard questions that still say "in the table" were not in this batch. Claude Code still owns auth, UI, infrastructure, and launch readiness.
+**Still open:** CQ-7 is underway, one unit at a time. Season Math (`u4`), Two Tables (`u5`), and Subqueries (`sf-sub`) explains that only restated the right answer now name the miss. Next is Set Operations. Keys were not changed. Claude Code still owns auth, UI, infrastructure, and launch readiness.
 
 ## 2026-12-07 (evening) · Claude Code · Beta stages 1, 5, 18
 

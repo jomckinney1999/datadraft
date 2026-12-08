@@ -13,7 +13,7 @@ Statuses: Done, Now, Next, Later. Priorities: P0 broken or misleading, P1 hurts 
 | CQ-0 | Inventory, audit sample, style guide, review checklist | P1 | Done this pass | The files named in `docs/CONTENT_INVENTORY.md` | **Done** |
 | CQ-1 | Rewrite `u1-l1` Meet the Stat Sheet to the grammar: one hook, one idea, film that does not repeat the brief, hints that are not the query, explains that name the mistake. Keep the lesson id, the grain objective, and the same tables. | P1 | One lesson, then the verifier | Owner asked for the first code change on 8 Dec 2026 | **Done** |
 
-The catalog cards match the lessons you can play. Easy SQL prompts that said "settle it," "in the table," or "you've been handed" now name the columns. Python's "using df" prompt is next.
+Lesson hints that pasted the finished query now name the idea. CQ-7 has covered Season Math (`u4`), Two Tables (`u5`), and Subqueries (`sf-sub`). Explains that only restated the join, the subquery word, or a winning team now name the miss. Keys were not changed. The next unit is Set Operations.
 
 ## Next
 
@@ -22,14 +22,14 @@ The catalog cards match the lessons you can play. Easy SQL prompts that said "se
 | CQ-2 | Read and score every lesson in SQL Fundamentals: `u1`, `f2`, `u2`, `u3`, then the `sf-*` units and `u4`, `u5`. Add the scores to `docs/CONTENT_QUALITY_AUDIT.md`. Rewrite only the ones at 2 or below, one unit at a time. | P1 | Several sessions. Do not batch the whole course into one edit | CQ-1 shipped on 8 Dec 2026 | **Done** |
 | CQ-3 | Stop the shared opening ("What you're here to do / What to expect / Where this course sits") on `u8-l1` and any other lesson that copies it. Course placement stays in `lib/course-intros.ts`. | P1 | Small, after a search for that heading | CQ-1, so the replacement shape is settled | **Done** |
 | CQ-4 | Make the catalog counts match built lessons, or label them as the plan. `lib/courses.ts` and the catalogue page. SQL 36 not 60, Python 12 not 64, and the same for the rest of the inventory table. | P1 | Copy only. Do not add lessons to hit the old number | None, but it is a promise on `/learn`. Confirm the numbers against `LIVE_LESSONS` the day it ships | **Done** |
-| CQ-5 | Question prompts that hide the contract. First list: every prompt that says "settle it," "in the table," or "using df," without naming the columns. Merge the decision into `prompt`. Do not change `expected`, ids, or `added` dates. | P2 | One language at a time, SQL easy questions first. Re-run `scripts/audit-questions.mjs --lint` and the verifier | The style guide's question example | **Now** |
+| CQ-5 | Question prompts that hide the contract. First list: every prompt that says "settle it," "in the table," or "using df," without naming the columns. Merge the decision into `prompt`. Do not change `expected`, ids, or `added` dates. | P2 | One language at a time, SQL easy questions first. Re-run `scripts/audit-questions.mjs --lint` and the verifier | The style guide's question example | **Done** |
 
 ## Later
 
 | Id | Work | Priority | Effort | Depends on | Status |
 |---|---|---|---|---|---|
-| CQ-6 | Lesson hints that paste the answer. Search `hint:` in the curriculum files for a string that contains the `expected` query. Rewrite those hints to name the idea. | P1 | A search plus a short edit per hit. Verify keys still match | CQ-1's hint rule | **Later** |
-| CQ-7 | Lesson explains that only restate the right answer. Replace them when the unit is already open for CQ-2. Do not do a repo-wide explain rewrite in one commit. | P2 | Per unit | CQ-2 | **Later** |
+| CQ-6 | Lesson hints that paste the answer. Search `hint:` in the curriculum files for a string that contains the `expected` query. Rewrite those hints to name the idea. | P1 | A search plus a short edit per hit. Verify keys still match | CQ-1's hint rule | **Done** |
+| CQ-7 | Lesson explains that only restate the right answer. Replace them when the unit is already open for CQ-2. Do not do a repo-wide explain rewrite in one commit. | P2 | Per unit | CQ-2 | **Now** |
 | CQ-8 | Bring the question hint ladder to lessons, or a smaller two-step version. This touches the lesson player, so it needs a conversation with the technical workstream before any component edit. | P2 | Product change, not a wording pass | Owner says lessons should have more than one hint | **Later** |
 | CQ-9 | Hard-end gaps the December audit already listed: Python, R, and Excel hard questions; statistics and reshaping; MLB and NBA dates and strings. New questions get `added` the day after they ship, per the existing rotation rule. | P2 | New content, after the voice of the current bank is the standard | CQ-5, so new questions are not written in the voice we are removing | **Later** |
 | CQ-10 | Reread guides, teasers, Rapid Fire snaps, cases, and project steps against the checklist. Score them in the audit file. | P3 | Reading, then small copy | CQ-2 under way, so the early path is not waiting on this | **Later** |
