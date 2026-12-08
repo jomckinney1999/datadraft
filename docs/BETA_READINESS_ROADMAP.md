@@ -143,7 +143,7 @@ Classifications:
 - **P2:** Result tables are drawn by six components with slightly different spacing (earlier audit).
 - **P2:** No repeatable end-to-end test in the repo for sign-in, a solve and sync.
 - **P2:** It's unknown whether Vercel Web Analytics is enabled, and the free plan can't see custom events, so signup or first-solve conversion can't be measured.
-- **P2, flagged for later (the owner's call, 2026-12-07):** the beta uses Supabase's built-in mailer for now. It sends only a few emails an hour, so set up custom SMTP before the cohort grows past a handful of sign-ins a day.
+- **P2, done the same night (the owner's call, 2026-12-07):** Brevo is the sign-in mailer. A test link arrived. The remaining limit is Supabase's custom-SMTP cap, about 30 an hour.
 - **P3:** Billing portal returns 500 instead of 503 when Supabase isn't configured.
 - **P3:** `authenticated` holds Supabase's default TRUNCATE and REFERENCES grants on public tables. PostgREST doesn't expose them, but the grants could be tightened.
 - **P3:** Supabase advisor: leaked-password protection is off. It doesn't apply to magic links, so it's harmless while passwords aren't used.
@@ -248,7 +248,7 @@ Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
   - one new user, signed in 14 s after creation;
   - a `profiles` row and a session;
   - a `learner_progress` row with the browser's progress: 8 solved questions, a lesson, XP, and attempts for 2 questions.
-- **Not done here, deferred on the owner's call:** custom SMTP.
+- **Mailer, updated later the same night:** Brevo sends the sign-in mail. A test message arrived at 10:59 PM. The link itself was spent on the old site URL, before that URL was changed to `https://getdatadraft.com`.
 - **What it does:** a magic link creates the user, the profile row and the progress row.
 - **Evidence:**
   - Code: `signInWithOtp` on `/account`.

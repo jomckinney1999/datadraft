@@ -32,7 +32,7 @@ export const SPORT_QUESTIONS: Question[] = [
     lang: "sql",
     tags: ["GROUP BY", "SUM", "ORDER BY", "LIMIT"],
     prompt:
-      "mlb_batting has one row per player per 2025 game, with that game's home runs in hr. Your group chat is arguing about who led the majors in homers; settle it with the top five.",
+      "mlb_batting is one row per player per 2025 game, and hr is that game's home runs. Return the five players with the most home runs: player, hr, most first.",
     returns: "player, hr — most home runs first. Five rows.",
     tables: ["mlb_batting"],
     expected: `SELECT player, SUM(hr) AS hr
@@ -920,7 +920,7 @@ LIMIT 3;`,
     lang: "sql",
     tags: ["AVG", "ROUND", "GROUP BY"],
     prompt:
-      "Your dad swears baseball games still drag on. mlb_games has every regular-season game of 2023 to 2025 with how many minutes it lasted. Settle it, season by season.",
+      "Your dad swears baseball games still drag on. mlb_games has every regular-season game from 2023 to 2025, and minutes is how long it lasted. Return each season's average as avg_minutes, rounded to one decimal, oldest season first.",
     returns: "season, avg_minutes (rounded to 1 decimal) — oldest season first.",
     tables: ["mlb_games"],
     expected: `SELECT season, ROUND(AVG(minutes), 1) AS avg_minutes

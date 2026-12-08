@@ -262,101 +262,71 @@ export const COURSE = {
       title: "Read the Stat Sheet",
       drive: "1st Drive · Own 20",
       description:
-        "What this course is, what SQL is, then the sheet you'll practice on.",
+        "One row is one player in one week. Then you ask the sheet for every column.",
       skills: ["SELECT", "FROM", "LIMIT"],
       status: "live",
       lessons: [
         {
           id: "u1-l1",
           title: "Meet the Stat Sheet",
-          blurb: "What this course is, then the list of games you'll practice on.",
+          blurb: "One row is one player's week. Then you ask the sheet for every column.",
           brief: {
-            goal: "Know what you're learning, and what the list of games in front of you is.",
+            goal: "See what one row means, then ask the sheet for every column.",
           steps: [
             {
-              title: "What you're here to do",
-              body: "You picked a job that works with information. This course teaches you to ask that information a question, instead of scrolling a giant list by hand. We practice on football games because a game is easy to picture. You don't have to follow the sport.",
+              title: "Scrolling will not settle it",
+              body: "Who scored the most in one week is a miserable thing to find by scrolling. The list is thousands of lines. You are going to ask it instead. The games are real. You don't have to follow the sport.",
             },
             {
-              title: "What to expect",
-              body: "Lessons are a few minutes each. You read a little, then you type the question yourself. If you miss, you see the right answer and why, and you can try again. Nothing to install. A free account keeps your progress.",
-            },
-            {
-              title: "Where this course sits",
-              body: "On the Data Analyst path, and on most of the others, this is the first course. The Business Analyst path starts in Excel, then comes here. The tool is called SQL. You use it to pull information out of a list. Courses after this one start from a list you can already pull.",
-            },
-            {
-              title: "Picture a printed list",
-              body: "Imagine a page of football games. Across the top are labels: who played, which team, what position, which year, which week, how many points. Down the page, each line is one player's one game. That whole page is the sheet this course uses.",
-            },
-            {
-              title: "A line on that page has a name",
-              body: "One line is called a row. It is one player in one game, not their whole career. The labels across the top are called columns. The whole sheet is called a table. We'll use those three words from here on, and they mean exactly that.",
-            },
-            {
-              title: "This sheet is real games",
-              body: `The sheet is named week_results. It holds games that were actually played, from ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, for ${FACTS.players} well-known players. Read the one line below. Left to right: the player, their team, position, year, week, and points.`,
+              title: "One line is one week",
+              body: `Read the line below, left to right: player, team, position, year, week, points. That line is one player in one week, not a career. A line is a row. The labels are columns. The sheet is a table named week_results. It runs from ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, for ${FACTS.players} players.`,
               previewSql: "SELECT * FROM week_results LIMIT 1;",
-              previewCaption: "One line from the game sheet. That line is one row.",
+              previewCaption: "One line from week_results. That line is one row.",
             },
             {
-              title: "How you ask the sheet a question",
-              body: "SQL is the wording you type. SELECT means show me. FROM names which sheet. A star means every label across the top. The line below means: show me the game sheet, and stop after five lines so we can look.",
+              title: "Ask for every column",
+              body: "SQL is the wording you type. SELECT means show me. A star means every column. FROM names the sheet. LIMIT 5 stops after five lines so you can look. Leave LIMIT off when you want the whole sheet.",
               code: "SELECT * FROM week_results LIMIT 5;",
               previewSql: "SELECT * FROM week_results LIMIT 5;",
-              previewCaption: "Five games from week_results",
+              previewCaption: "Five rows from week_results",
             },
             {
-              title: "The other two are a fantasy league",
-              body: `week_results is real NFL scoring. The other two sheets are a fantasy league built from real Sleeper data. rosters says which of five teams drafted a player: the picks follow real ${FACTS.league.season} draft rankings, and the five managers are ours. waiver_wire is Sleeper's real waiver wire from week ${FACTS.league.wireWeek} of ${FACTS.league.season}, the players most leagues had left unclaimed.`,
+              title: "Two more sheets",
+              body: `week_results is real NFL scoring. rosters is a five-team draft of those players on real ${FACTS.league.season} rankings. The five managers are ours, not a stranger's league. waiver_wire is Sleeper's real wire from week ${FACTS.league.wireWeek} of ${FACTS.league.season}: players most leagues had not rostered. A row of rosters is one drafted player. A row of waiver_wire is one available player.`,
               previewSql: "SELECT * FROM rosters;",
-              previewCaption: "rosters · the league's draft, a few of its lines",
+              previewCaption: "rosters · one row is one drafted player",
             },
           ],
           setup:
-            "This course teaches you to ask a list of real football games a question. One line on that list is one player in one game. That line is a row. The whole list is a sheet named week_results.",
+            "One line of week_results is one player in one week. That line is a row. SELECT * asks for every column.",
             previewSql: "SELECT * FROM week_results LIMIT 5;",
             previewCaption: "week_results · first 5 rows",
           },
           intro: {
-            title: "One row is one game",
-            text: "week_results is that sheet: player, team, position, season, week, points. SELECT * reads every column. You'll name the columns yourself in the next module.",
+            title: "One row is one week",
+            text: "week_results is player, team, position, season, week, points. SELECT * reads every column. The next lesson is where you name the columns yourself.",
             code: "SELECT * FROM week_results LIMIT 5;",
           },
           film: [
             {
-              title: "Why not just scroll a spreadsheet?",
-              text: "Finding “who scored most in week 3 of 2023” by hand is miserable. A database lets you ask that in one line. SQL is how you ask.",
-            },
-            {
-              title: "A table is a grid you already know",
-              text: "Rows and columns — same as a spreadsheet tab. A database is a few of those tabs living together.",
-            },
-            {
-              title: "Row = record. Column = field.",
-              text: "One row of week_results is one player's week. One column like fantasy_pts is that category on every row. Pros say row/record and column/field — both are fine.",
-              code: "player          week   fantasy_pts   <- fields (columns)\n--------------------------------------\nJosh Allen      1      31.2          <- one record (row)\nJosh Allen      2      9.8           <- another record",
-            },
-            {
-              title: "SELECT = what. FROM = where.",
-              text: "SELECT lists the columns you want. FROM names the table. A star after SELECT means “every column.”",
-              code: "SELECT *            -- every column, please\nFROM week_results   -- from this table",
-            },
-            {
               title: "End with a semicolon",
-              text: "A semicolon tells SQL “this query is done.” Build the habit now — you'll need it when you run more than one query.",
-              code: "SELECT * FROM week_results;\n--                          ^ the full stop",
+              text: "A semicolon says this query is finished. You will need that the moment you run two queries in a row.",
+              code: "SELECT * FROM week_results;\n--                          ^ done",
             },
             {
-              title: "Three tables, three jobs",
-              text: "week_results = game log. rosters = who owns whom. waiver_wire = free agents. Before you write SQL, always ask: what does one row mean? Pros call that the grain.",
+              title: "The same words, another name",
+              text: "Row and record are the same thing. Column and field are the same thing. fantasy_pts is one field on every row.",
+            },
+            {
+              title: "Ask what a row is, first",
+              text: "Before you write anything, say what one row means. That is the grain. Get it wrong and every count is counting the wrong thing.",
             },
           ],
           exercises: [
             {
               type: "mc",
               prompt:
-                "You're handed a table you've never seen. What should you figure out first?",
+                "You open a table you have never seen. What should you figure out first?",
               options: [
                 "How many rows does it have?",
                 "What does one row represent?",
@@ -378,39 +348,28 @@ export const COURSE = {
               ],
               answer: 0,
               explain:
-                "That's the grain: one row per player-week. Pros check this before anything else.",
+                "A career or a full season would be many rows. This table's grain is one player-week.",
             },
             {
               type: "fill",
               prompt:
-                "Grab every column and every row from the weekly stat sheet.",
+                "Ask week_results for every column. Fill the two blanks.",
               parts: ["SELECT ", null, " FROM ", null, ";"],
               bank: ["*", "week_results", "everything", "rosters"],
               answer: ["*", "week_results"],
               explain:
-                "* means every column. SELECT * FROM week_results returns the whole table.",
+                "A column name in the first blank is why you only got one column. The star means every column. The second blank is the sheet, week_results.",
             },
             {
               type: "query",
               prompt:
-                "Pull the entire waiver wire — every column, every row.",
+                "The waiver wire is the list of players most leagues left unclaimed. Ask for every column of waiver_wire, and do not stop early.",
               starter: "SELECT ",
               expected: "SELECT * FROM waiver_wire;",
               orderMatters: false,
-              hint: "SELECT * FROM table_name; — the table is called waiver_wire.",
+              hint: "You want every column, from the table named waiver_wire. Leave LIMIT off.",
               explain:
-                `SELECT * FROM waiver_wire; reads the whole free-agent board. ${FACTS.league.wireRows} rows — a quick look.`,
-            },
-            {
-              type: "query",
-              prompt:
-                "Same idea for rosters: every column, every row.",
-              starter: "SELECT ",
-              expected: "SELECT * FROM rosters;",
-              orderMatters: false,
-              hint: "Same shape as the last one — SELECT * FROM rosters;",
-              explain:
-                "Three tables, one pattern. Once SELECT * FROM <table> sticks, everything else builds on it.",
+                `Naming week_results here reads the game log, not the free agents. The star is what pulls every column. ${FACTS.league.wireRows} rows come back, because nothing tells the query to stop.`,
             },
             {
               type: "mc",
@@ -424,7 +383,7 @@ export const COURSE = {
               ],
               answer: 0,
               explain:
-                "SELECT * with nothing else returns the full table — all columns, all rows.",
+                "Nothing after the table name means you did not stop early. LIMIT is what cuts the list short, and this query has none.",
             },
           ],
         },
@@ -557,6 +516,8 @@ export const COURSE = {
           body: "Put LIMIT and a number at the end. The database stops once it has that many rows. It's the first thing most people type on a new table.",
           code: "SELECT * FROM week_results LIMIT 3;",
           note: "LIMIT goes last. It's about how much you get back — so it's the final word.",
+          previewSql: "SELECT * FROM week_results LIMIT 3;",
+          previewCaption: "Three rows. The rest of the sheet stays put.",
         },
       ],
             setup:
@@ -606,7 +567,8 @@ export const COURSE = {
               parts: ["SELECT * FROM week_results ", null, " ", null, ";"],
               bank: ["LIMIT", "10", "CAP", "TEN"],
               answer: ["LIMIT", "10"],
-              explain: "LIMIT 10 — the keyword, then the number.",
+              explain:
+                "CAP and TEN are not the words SQL knows. The clause is LIMIT, then the number of rows, 10.",
             },
             {
               type: "query",
@@ -617,7 +579,7 @@ export const COURSE = {
               orderMatters: true,
               hint: "Two columns, then LIMIT 5 at the end.",
               explain:
-                "LIMIT goes after FROM (and any other clauses). Always last.",
+                "A LIMIT in the middle never runs. The database wants it after the table, as the last clause.",
             },
             {
               type: "mc",
@@ -638,7 +600,7 @@ export const COURSE = {
               starter: "SELECT ",
               expected: "SELECT * FROM rosters LIMIT 3;",
               orderMatters: true,
-              hint: "SELECT * plus LIMIT 3.",
+              hint: "Every column, then stop after three rows. LIMIT is the last word.",
               explain:
                 "Heads up: without ORDER BY, “first 3” just means whatever the database reaches first — not the best 3.",
             },
@@ -745,9 +707,9 @@ export const COURSE = {
               expected:
                 "SELECT * FROM week_results WHERE player = 'Patrick Mahomes';",
               orderMatters: false,
-              hint: "WHERE player = '…' — mind the quotes and spelling.",
+              hint: "Filter on the player's name. Text goes in single quotes, spelled the way the sheet spells it.",
               explain:
-                `One filter took you from ${FACTS.rows} rows down to every game Mahomes played.`,
+                `Leave the quotes off and SQL looks for a column named Patrick. The name has to match the sheet. One filter takes you from ${FACTS.rows} rows down to his games.`,
             },
             {
               type: "query",
@@ -756,9 +718,9 @@ export const COURSE = {
               starter: "SELECT * FROM waiver_wire\nWHERE ",
               expected: "SELECT * FROM waiver_wire WHERE position = 'RB';",
               orderMatters: false,
-              hint: "position = 'RB' — text value, single quotes.",
+              hint: "The column is position. Running back is the letters RB, in single quotes.",
               explain:
-                "Same pattern works for any column: team = 'BUF', week = 1, and so on.",
+                "Without the quotes, SQL looks for a column named RB. The same test works on a team or a week once the value is written the way that column stores it.",
             },
           ],
         },
@@ -783,6 +745,9 @@ export const COURSE = {
           title: "AND means both must be true",
           body: "Chain two tests with AND and a row only survives if it passes both. Big game, this season — one line instead of two queries you compare by eye.",
           code: "WHERE fantasy_pts > 25 AND season = 2024",
+          previewSql:
+            "SELECT player, season, week, fantasy_pts FROM week_results WHERE fantasy_pts > 25 AND season = 2024 LIMIT 5;",
+          previewCaption: "Over 25, and only the 2024 season",
         },
       ],
             setup:
@@ -830,9 +795,9 @@ export const COURSE = {
               starter: "SELECT * FROM week_results\nWHERE ",
               expected: "SELECT * FROM week_results WHERE fantasy_pts > 25;",
               orderMatters: false,
-              hint: "Numbers don't need quotes: fantasy_pts > 25.",
+              hint: "Compare the points column to 25. A number does not take quotes, and more-than leaves 25 itself out.",
               explain:
-                "Numeric comparisons are how you define boom and bust — just set the bar and keep what clears it.",
+                ">= would keep a game that landed on exactly 25. The ask was greater than 25, so the bar itself stays out.",
             },
             {
               type: "fill",
@@ -848,7 +813,7 @@ export const COURSE = {
               bank: ["AND", ">", "OR", "="],
               answer: ["AND", ">"],
               explain:
-                "AND means both tests must pass for a row to stay.",
+                "OR would keep a 2024 game under 20, or a big game from another season. AND is what makes both tests count.",
             },
             {
               type: "mc",
@@ -894,11 +859,17 @@ export const COURSE = {
           title: "IN says any of these",
           body: "Give IN a list. A row survives if the column matches anything in it. Same job as a stack of ORs, and it stays readable when the list grows.",
           code: "WHERE position IN ('QB','TE')",
+          previewSql:
+            "SELECT player, position, fantasy_pts FROM week_results WHERE position IN ('QB','TE') LIMIT 5;",
+          previewCaption: "Quarterbacks and tight ends",
         },
         {
           title: "BETWEEN covers a range, both ends in",
           body: "For numbers or weeks in a sequence, BETWEEN is shorthand for two comparisons. Both ends count: weeks 1 through 4 means four weeks, not three.",
           code: "WHERE week BETWEEN 1 AND 4",
+          previewSql:
+            "SELECT DISTINCT week FROM week_results WHERE week BETWEEN 1 AND 4 ORDER BY week;",
+          previewCaption: "Weeks 1 through 4. Both ends count.",
         },
       ],
             setup:
@@ -975,22 +946,22 @@ export const COURSE = {
               expected:
                 "SELECT * FROM week_results WHERE player = 'Derrick Henry' AND week BETWEEN 1 AND 4;",
               orderMatters: false,
-              hint: "Two conditions: player = '…' AND week BETWEEN 1 AND 4.",
+              hint: "Two tests. One is the player's name, in quotes. The other is the week range, and both ends count.",
               explain:
-                "BETWEEN handles the range; AND ties it to the player. Mix these tools freely in one WHERE.",
+                "BETWEEN includes week 1 and week 4. AND is what ties that range to Henry. Leave the name unquoted and SQL looks for a column called Derrick.",
             },
             {
               type: "query",
               prompt:
-                "Opening week pass catchers: player, team, and fantasy_pts for positions 'QB' and 'TE' in week 1 of season 2022.",
+                "Week 1 of the 2022 season, quarterbacks and tight ends. Pull player, team, and fantasy_pts.",
               starter:
                 "SELECT player, team, fantasy_pts\nFROM week_results\nWHERE ",
               expected:
                 "SELECT player, team, fantasy_pts FROM week_results WHERE position IN ('QB', 'TE') AND season = 2022 AND week = 1;",
               orderMatters: false,
-              hint: "position IN ('QB', 'TE'), plus season and week conditions with AND.",
+              hint: "The position test is a list of two text values. Season and week are two more tests, and all three have to pass.",
               explain:
-                "IN plus AND is the everyday pattern for “these kinds of players, this week.”",
+                "IN is the list. AND is what adds the season and the week. A chain of ORs on position also works, and it gets messy once the season is in there too.",
             },
           ],
         },
@@ -1022,6 +993,8 @@ export const COURSE = {
           body: "Name a column to sort by and the order stops being an accident. Smallest first is the default. DESC flips it to biggest first — what you want almost every time you're ranking anything.",
           code: "SELECT player, fantasy_pts FROM week_results ORDER BY fantasy_pts DESC;",
           note: "Clause order is fixed: WHERE first, then ORDER BY, then LIMIT. Filter, then sort, then cut.",
+          previewSql: "SELECT player, week, fantasy_pts FROM week_results ORDER BY fantasy_pts DESC LIMIT 5;",
+          previewCaption: "highest scoring weeks first",
         },
       ],
             setup:
@@ -1084,7 +1057,7 @@ export const COURSE = {
               bank: ["ORDER BY", "DESC", "SORT", "ASC"],
               answer: ["ORDER BY", "DESC"],
               explain:
-                "ORDER BY fantasy_pts DESC puts the biggest games on top.",
+                "SORT is not the SQL word. ASC would put the quietest week on top. Biggest first is ORDER BY, then DESC.",
             },
             {
               type: "query",
@@ -1093,9 +1066,9 @@ export const COURSE = {
               starter: "SELECT * FROM waiver_wire\n",
               expected: "SELECT * FROM waiver_wire ORDER BY trend DESC;",
               orderMatters: true,
-              hint: "ORDER BY trend DESC.",
+              hint: "Sort the trend column, biggest first. DESC is the word that flips the default.",
               explain:
-                "Sorting turns raw rows into a priority list you can act on.",
+                "Leave DESC off and the coldest trends come first. The column is trend.",
             },
             {
               type: "query",
@@ -1105,9 +1078,9 @@ export const COURSE = {
               expected:
                 "SELECT player, pct_rostered FROM waiver_wire ORDER BY pct_rostered ASC;",
               orderMatters: true,
-              hint: "ASC is smallest-first. It's also the default, so ORDER BY pct_rostered alone works too.",
+              hint: "Smallest rostered percentage first. That direction is the default, so you do not need a word to flip it.",
               explain:
-                "Lowest rostered percentage first — that's where the unclaimed players are.",
+                "DESC would put the most-rostered names first, which is the opposite of unclaimed.",
             },
             {
               type: "mc",
@@ -1140,6 +1113,8 @@ export const COURSE = {
           body: "That order is the whole lesson. LIMIT doesn't pick the best rows — it just stops early. Cut before you sort and you get an arbitrary handful, sorted among themselves. It looks fine. It's wrong.",
           code: "SELECT player, fantasy_pts FROM week_results ORDER BY fantasy_pts DESC LIMIT 3;",
           note: "Sorting on a second column breaks ties in the first, so two equal rows don't swap places between runs.",
+          previewSql: "SELECT player, fantasy_pts FROM week_results ORDER BY fantasy_pts DESC LIMIT 3;",
+          previewCaption: "the 3 biggest weeks in the data",
         },
       ],
             setup:
@@ -1187,9 +1162,9 @@ export const COURSE = {
               expected:
                 "SELECT player, week, fantasy_pts FROM week_results WHERE season = 2023 ORDER BY fantasy_pts DESC, player, week LIMIT 5;",
               orderMatters: true,
-              hint: "ORDER BY fantasy_pts DESC, player, week — then LIMIT 5 at the very end.",
+              hint: "Three sort keys. Points first, biggest first, then the player's name, then the week. Cut to five only after the sort.",
               explain:
-                "WHERE narrows to 2023, ORDER BY ranks, LIMIT trims. That clause order never changes.",
+                "If LIMIT comes before ORDER BY, the query does not run. Sort ascending and you get the five quietest games of 2023, not the highlight reel.",
             },
             {
               type: "fill",
@@ -1229,9 +1204,9 @@ export const COURSE = {
               expected:
                 "SELECT season, week, fantasy_pts FROM week_results WHERE player = 'Travis Kelce' ORDER BY fantasy_pts, season, week LIMIT 3;",
               orderMatters: true,
-              hint: "No DESC needed — ascending is the default. ORDER BY fantasy_pts, season, week LIMIT 3.",
+              hint: "Lowest points first, which is the default direction. Then season, then week. Stop after three.",
               explain:
-                "Ascending finds the floor games — same pattern as top-N, flipped.",
+                "DESC would give his three biggest games. Season and week only matter when the points tie.",
             },
           ],
         },
@@ -1354,7 +1329,7 @@ export const COURSE = {
               expected:
                 "SELECT ROUND(AVG(fantasy_pts), 1) FROM week_results WHERE player = 'Tyreek Hill' AND season = 2024;",
               orderMatters: false,
-              hint: "ROUND(AVG(fantasy_pts), 1), with two AND-ed WHERE conditions.",
+              hint: "Average his points, then round to one decimal. The row has to be his, and it has to be 2024.",
               explain:
                 "12.8 a game — AVG of his 2024 scores, ROUND to one decimal.",
             },
@@ -1576,7 +1551,7 @@ export const COURSE = {
               expected:
                 "SELECT player, COUNT(*) AS big_games FROM week_results WHERE fantasy_pts > 20 GROUP BY player HAVING big_games > 15 ORDER BY big_games DESC, player;",
               orderMatters: true,
-              hint: "GROUP BY player, HAVING big_games > 15, ORDER BY big_games DESC, player.",
+              hint: "One row per player. Keep players with more than 15 of those games. Biggest count first, and break a tie by name.",
               explain:
                 "WHERE, GROUP BY, HAVING, ORDER BY — that's the full stack in one query.",
             },
@@ -1777,7 +1752,7 @@ export const COURSE = {
               expected:
                 "SELECT r.team_name, w.player, w.fantasy_pts FROM rosters r JOIN week_results w ON r.player = w.player WHERE w.season = 2024 AND w.fantasy_pts > 25;",
               orderMatters: false,
-              hint: "JOIN week_results w ON r.player = w.player, then WHERE w.season = 2024 AND w.fantasy_pts > 25.",
+              hint: "Join the game log on the shared player column. Keep 2024, and keep games over 25. The points live on the game log.",
               explain:
                 "Aliases make it obvious which table each filter hits.",
             },
@@ -1976,7 +1951,7 @@ export const COURSE = {
               expected:
                 "SELECT r.player FROM rosters r LEFT JOIN waiver_wire ww ON r.player = ww.player WHERE ww.player IS NULL;",
               orderMatters: false,
-              hint: "Same shape, different tables: LEFT JOIN waiver_wire ww ON r.player = ww.player, then WHERE ww.player IS NULL.",
+              hint: "Same shape as the last one. The other table is the waiver wire. Keep the roster rows that find no match.",
               explain:
                 `All ${FACTS.league.drafted} — a drafted player is never on the wire, which is the whole point of a wire. Same pattern, new question.`,
             },
@@ -2490,29 +2465,17 @@ export const COURSE = {
       title: "Python — The Analyst's Daily Driver",
       drive: "7th Drive · Own 25",
       description:
-        "What this course is, what Python is, then a name stuck on a number.",
+        "A name stuck on a number, then shown.",
       skills: ["Variables", "Lists", "Loops", "pandas"],
       status: "live",
       lessons: [
         {
           id: "u7-l1",
           title: "Your First Python Line",
-          blurb: "What this course is, then a name stuck on a number.",
+          blurb: "A name stuck on a number, then shown.",
           brief: {
-            goal: "Know what Python is for, then store a number under a name and show it.",
+            goal: "Store a number under a name and show it.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "You have names and numbers, and you want the computer to handle them the same way every time. This course is how you write those instructions. We practice on football scores because a number is easy to picture. You don't have to follow the sport.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You read a little, then you type, and the instructions actually run in this browser. If you miss, you see the right answer and why. Nothing to install. A free account keeps your progress.",
-        },
-        {
-          title: "Where this course sits",
-          body: "On the Data Analyst and Data Scientist paths, this comes after SQL. SQL pulls a list. This course changes that list and repeats a step. The language is called Python. When a job says you should know how to code, this is usually the one they mean.",
-        },
         {
           title: "Picture a note on a player",
           body: "Imagine a sticky note: Josh Allen, and 24.6 points. You want to use that number again without retyping 24.6. You stick a short label on it, then ask the note to show itself.",
@@ -2833,32 +2796,20 @@ export const COURSE = {
       title: "Statistical Thinking — Reading Noise",
       drive: "8th Drive · Red Zone",
       description:
-        "What this course is, then why one average can describe nobody.",
+        "Why one average can describe nobody.",
       skills: ["Mean vs median", "Sample size", "Variance", "Regression"],
       status: "live",
       lessons: [
         {
           id: "u8-l1",
           title: "Averages Lie",
-          blurb: "What this course is, then why one average can describe nobody.",
+          blurb: "One huge week pulls the average away from every real week.",
           brief: {
-            goal: "Know what this course is for, then see why one huge week wrecks an average.",
+            goal: "See why one huge week wrecks an average.",
       steps: [
         {
-          title: "What you're here to do",
-          body: "A single number can sound exact and still describe nobody. This course is how you catch that before it goes in a report. The examples are football weeks, because a score is easy to picture.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You look at a handful of numbers, then you answer. Most of this course is judgment, not a new language. A miss shows why. Nothing to install.",
-        },
-        {
-          title: "Where this course sits",
-          body: "Take this after you can get numbers out of a list, in SQL, Excel, or Python. Data Scientist takes it after Python. Business Analyst takes it after SQL. The subject is statistics: deciding what a number is allowed to mean.",
-        },
-        {
-          title: "Picture five weeks",
-          body: "A player scores 4, then 5, then 6, then 7, then 48. Four ordinary weeks, and one huge one. Add them and divide by five and you get 14. Nobody in that list actually scored near 14.",
+          title: "Four ordinary weeks, and one huge one",
+          body: "A player scores 4, then 5, then 6, then 7, then 48. Add and divide and you get 14. Nobody in that list scored near 14.",
         },
         {
           title: "Two ways to say typical",
@@ -3126,29 +3077,17 @@ export const COURSE = {
       title: "Visualization — Make the Point Land",
       drive: "9th Drive · Goal Line",
       description:
-        "What this course is, then which picture a question actually needs.",
+        "Which picture a question actually needs.",
       skills: ["Chart choice", "Axes", "Labels", "Honest scales"],
       status: "live",
       lessons: [
         {
           id: "u9-l1",
           title: "Pick the Right Chart",
-          blurb: "What this course is, then which picture a question needs.",
+          blurb: "Which picture a question needs.",
           brief: {
-            goal: "Know what this course is for, then match the picture to the question.",
+            goal: "Match the picture to the question.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "You already have a finding. This course is how you show it so someone else sees the same thing, without you standing there. The examples are football numbers, because a score is easy to picture.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You read a question, then you pick the picture that answers it. A miss shows why that picture hid the point. Nothing to install.",
-        },
-        {
-          title: "Where this course sits",
-          body: "This comes after you can pull the numbers, in SQL, Excel, or Python. The skill is called visualization: turning a list into a picture with an honest scale and a clear label.",
-        },
         {
           title: "Picture the question first",
           body: "Someone asks how one player's points moved across the season. You want time along the bottom, points up the side, and a line connecting the weeks. Someone else asks which of eight backs scored the most. You want one bar per player, longest at the top.",
@@ -3396,29 +3335,17 @@ export const COURSE = {
       title: "Git & GitHub — Show Your Work",
       drive: "10th Drive · Two-Minute Warning",
       description:
-        "What this course is, what Git is, then a save you can return to.",
+        "A save you can return to.",
       skills: ["commit", "branch", "pull request", "clone"],
       status: "live",
       lessons: [
         {
           id: "u10-l1",
           title: "Save States for Code",
-          blurb: "What this course is, then a save you can come back to.",
+          blurb: "A save you can come back to.",
           brief: {
-            goal: "Know what Git is for, then save a file as a snapshot you can return to.",
+            goal: "Save a file as a snapshot you can return to.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "You are going to change files, and you will want yesterday's version back. This course is the save system for that. The files are analysis notes. You don't have to care about the sport in the examples.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You read a command, then you fill it in. This course does not run those commands on your computer. It teaches the moves so they are familiar when you do. A miss shows the right command and why.",
-        },
-        {
-          title: "Where this course sits",
-          body: "Analytics Engineer and Data Engineer take this after SQL. Anyone with a project takes it so another person can open the work. The tool is called Git. GitHub is the website where those saved copies live.",
-        },
         {
           title: "Picture the file-name pile",
           body: "You have analysis_final.py, then analysis_final_v2.py, then analysis_final_v3_REAL.py. You are afraid to delete any of them. That pile is what happens when the only save is a new copy of the file.",
@@ -3679,29 +3606,17 @@ export const COURSE = {
       title: "R & the Tidyverse — The Other Dialect",
       drive: "11th Drive · Overtime",
       description:
-        "What this course is, what R is, then the same note stored a different way.",
+        "The same note, stored a different way.",
       skills: ["dplyr", "pipes", "ggplot2"],
       status: "live",
       lessons: [
         {
           id: "u11-l1",
           title: "Why R Is Still Here",
-          blurb: "What this course is, then why a second language is worth reading.",
+          blurb: "The same note, stored with an arrow.",
           brief: {
-            goal: "Know what R is for, and how it stores a number under a name.",
+            goal: "Store a number under a name the way R writes it.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "Some of the sports work worth reading is written in a different language than Python. This course teaches you to read it, and to ask the same kind of questions in it. Football is still just the practice list.",
-        },
-        {
-          title: "What to expect",
-          body: "Same shape as the other courses. Short lessons. You type, and the language actually runs in this browser. A miss shows the answer and why. Nothing to install.",
-        },
-        {
-          title: "Where this course sits",
-          body: "You do not need this for every job. Take it after Python if you want a second way to work with a list. The language is called R. A lot of public sports research uses it, including the package this site's football numbers come from.",
-        },
         {
           title: "Picture the same note",
           body: "You still have a player and a points number. In Python you stored the number with an equals sign. Here, a small arrow points from the number toward the name.",
@@ -4682,29 +4597,17 @@ export const COURSE = {
       title: "Excel: The Grid and Your First Formulas",
       drive: "1st Drive · Own 25",
       description:
-        "What this course is, what the roster sheet is, then how a box is named.",
+        "The roster sheet, then how a box is named.",
       skills: ["A1 notation", "SUM", "AVERAGE", "MAX / MIN", "ROUND"],
       status: "live",
       lessons: [
         {
           id: "u15-l1",
           title: "The Grid: Cells, Rows and Ranges",
-          blurb: "What this course is, then the roster sheet in front of you.",
+          blurb: "The roster sheet, then how a box is named.",
           brief: {
-            goal: "Know what this course is for, then point at a box on the roster by its address.",
+            goal: "Point at a box on the roster by its address.",
       steps: [
-        {
-          title: "What you're here to do",
-          body: "A lot of the job is a grid of names and numbers, and someone asks you a question about it. This course is how you answer on that grid without counting by hand. The grid is a football roster, because a score is easy to picture.",
-        },
-        {
-          title: "What to expect",
-          body: "Lessons are a few minutes each. You type a formula, and it runs on a real workbook in this browser. We grade the number it produces, so a correct formula spelled a different way still passes. A miss shows the answer and why. Nothing to install.",
-        },
-        {
-          title: "Where this course sits",
-          body: "On the Business Analyst path, this is the first course. On Data Analyst and BI Analyst, it comes after SQL. The tool is Excel: a grid of boxes, saved as one workbook. Later courses assume you can already point at a box and get its number.",
-        },
         {
           title: "Picture the roster page",
           body: "Across the top are labels: player, team, position, games, points. Down the page, each line is one player. The first line is only the labels, not a player. The players start on the next line. That page is the sheet you will practice on. Its name is Roster.",

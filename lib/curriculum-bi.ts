@@ -72,31 +72,19 @@ export const BI_UNITS: Unit[] = [
     number: 1,
     title: "What Tableau Is",
     drive: "1st Drive · Own 25",
-    description: "What this course is, what Tableau is, then the first chart.",
+    description: "What Tableau is, then the first chart.",
     skills: ["Tableau Public", "Dimensions", "Measures"],
     status: "live",
     lessons: [
       lesson({
         id: "tb-start-l1",
         title: "A picture someone else can use",
-        blurb: "What this course is, and which Tableau you actually install.",
+        blurb: "Which Tableau you actually install.",
         brief: {
           goal: "Know what Tableau is for, and which version to open.",
           setup:
             "This course is a dashboard someone can use without you in the room. You build it in Tableau Public, which is free. This site quizzes the ideas. It does not open Tableau.",
           steps: [
-            {
-              title: "What you're here to do",
-              body: "You already have a finding. This course is how you put it on a page someone else can filter, without you standing there. The examples are football scores, because a score is easy to picture.",
-            },
-            {
-              title: "What to expect",
-              body: "Lessons are a few minutes each. You read a little, then you answer. This browser cannot run Tableau. You follow the same ideas in Tableau Public, which is free, using a CSV. A miss shows why.",
-            },
-            {
-              title: "Where this course sits",
-              body: "Data Analyst and BI Analyst take this after SQL, and often after Excel. The tool is called Tableau. SQL gets the list. Tableau turns that list into a page with filters.",
-            },
             {
               title: "Three products share the name",
               body: "Tableau Public is the free one. You publish to a public web address, so do not put private league data there. Desktop is the paid app most offices use. Cloud, which used to be called Server, is where a company hosts the file so coworkers can open it.",
@@ -868,31 +856,19 @@ export const BI_UNITS: Unit[] = [
     number: 1,
     title: "What Power BI Is",
     drive: "1st Drive · Own 25",
-    description: "What this course is, then the three views in one file.",
+    description: "The three views in one file.",
     skills: ["Desktop", "Service", "Report view"],
     status: "live",
     lessons: [
       lesson({
         id: "pb-start-l1",
         title: "The report the company already uses",
-        blurb: "What this course is, and which Power BI is free.",
+        blurb: "Which Power BI is free.",
         brief: {
           goal: "Know what Power BI is for, and which piece you install.",
           setup:
             "Power BI Desktop is a free Windows app. The Service is the website a published report lives on. This site does not run Power BI.",
           steps: [
-            {
-              title: "What you're here to do",
-              body: "A lot of companies already share numbers in Power BI. This course is how you build that kind of report: a page, a model behind it, and formulas that respect the filters. Football scores are the practice list.",
-            },
-            {
-              title: "What to expect",
-              body: "Lessons are a few minutes each. You answer questions about the ideas. You build the file yourself in Power BI Desktop. A miss shows why. This browser cannot open the app.",
-            },
-            {
-              title: "Where this course sits",
-              body: "Business Analyst takes this after Excel and SQL. BI Analyst often takes it with Tableau. The product is called Power BI. Excel is the grid. Power BI is the report other people refresh.",
-            },
             {
               title: "Desktop and Service are different places",
               body: "Desktop is where you build the file. It is free, and it runs on Windows. The file ends in .pbix. The Service is the website where you publish so other people can open it. Sharing inside a company usually needs a license. A public web publish is a separate, narrower option.",
@@ -1653,31 +1629,19 @@ export const BI_UNITS: Unit[] = [
     number: 1,
     title: "What the Model Is Doing",
     drive: "1st Drive · Own 25",
-    description: "What this course is, then why a fluent answer can be invented.",
+    description: "Why a fluent answer can be invented.",
     skills: ["Next token", "Hallucination", "Context"],
     status: "live",
     lessons: [
       lesson({
         id: "ai-how-l1",
         title: "It continues the text",
-        blurb: "What this course is, and what a model is actually doing.",
+        blurb: "A model continues the text. It does not look the answer up.",
         brief: {
           goal: "Explain a language model without treating it as a lookup.",
           setup:
             "This course is judgment. The site does not call a model for you. A model continues text. It does not look the answer up.",
           steps: [
-            {
-              title: "What you're here to do",
-              body: "These tools are useful, and they invent things in a confident voice. This course is how you use them as an analyst: what to ask, what to check, and what never to paste in. Football questions are the practice.",
-            },
-            {
-              title: "What to expect",
-              body: "Short lessons. You read a situation and decide. There is no model running behind the answer key. A miss shows why the fluent reply was still the wrong thing to trust.",
-            },
-            {
-              title: "Where this course sits",
-              body: "Take it after you can check a number, in SQL or in stats. The skill is not a product name. A language model is a system that guesses the next piece of text, called a token, given the text so far.",
-            },
             {
               title: "Picture finishing a sentence",
               body: "Someone writes 'The player who led 2024 in points was' and the model continues with a name. It continues because that name is a likely next piece, not because it opened the season file and checked.",
