@@ -417,7 +417,7 @@ const SCENES = {
   online: { tone: "ice", Scene: Online },
   sprint: { tone: "gold", Scene: Sprint },
   challenge: { tone: "turf", Scene: Challenge },
-} as const satisfies Record<string, { tone: Tone; Scene: () => JSX.Element }>;
+} as const satisfies Record<string, { tone: Tone; Scene: () => React.JSX.Element }>;
 
 export type PrepArtId = keyof typeof SCENES;
 

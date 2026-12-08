@@ -6063,7 +6063,7 @@ function ScoringDrive() {
   );
 }
 
-const SCENES: Record<QuestionArt, () => JSX.Element> = {
+const SCENES: Record<QuestionArt, () => React.JSX.Element> = {
   ...SPORT_SCENES,
   ...PYTHON_SCENES,
   hammer: Hammer,

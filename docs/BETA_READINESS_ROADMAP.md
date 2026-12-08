@@ -184,14 +184,14 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 20 | Monetization | Pricing and subscription experience | Later |
 | 21 | Monetization | Payment infrastructure and entitlements | Later |
 | 22 | Monetization | AI cost controls | Next (beta parts met) |
-| 23 | Reliability and Trust | Database and backend reliability | Next |
+| 23 | Reliability and Trust | Database and backend reliability | Done |
 | 24 | Reliability and Trust | Security and privacy | Done |
 | 25 | Reliability and Trust | Performance | Next |
 | 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports live; Analytics and funnel left) |
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
+Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -481,7 +481,9 @@ Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
 
 ### Reliability and Trust
 
-**23. Database and backend reliability · Next · M**
+**23. Database and backend reliability · Done (2026-12-08) · M**
+- **Done because:** the migration log now records 0003–0006 and 0008–0012, and 0001, 0002 and 0007 are in the database by hand (verified), so the folder is the schema. `docs/BACKUPS.md` is the runbook: what would be lost and what browsers would restore, the Free plan's lack of restorable backups and its pause after a week idle, the `supabase db dump` and `psql` steps with the auth and email settings a dump doesn't carry, and the recommendation (one manual backup before the invites, weekly during the beta, Pro before selling).
+- **Left for the owner:** take the first backup before the invites (it needs the database password, which stays off this repo).
 - **Checked 2026-12-08:** `list_migrations` records 0003–0006 and 0008–0011 (under their own timestamps). 0001, 0002 and 0007 were applied by hand before the log existed; 0007's column and check are in the database (verified), so the schema matches the folder. Left: write down the backup and restore steps for the project's Supabase plan (the owner's dashboard shows which backups the plan has).
 - **Evidence:** verified: migrations are partly applied (0010 and 0011 missing), RLS policies are present on `learner_progress`, and the advisor is clean apart from leaked-password protection.
 - **Required work:**
@@ -496,9 +498,10 @@ Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
   - A3 is fixed (the Coach meter is server-only).
   - Grants reviewed: RLS is on for every table; the two views run as the caller. As `anon` (a probe in a rolled-back transaction) every private table returns 0 rows, `coach_usage` and `weekly_challenges.answer` aren't selectable, and table UPDATE privileges have no policy to use. `profiles` holds only id, username and created_at.
   - No client-writable column holds a limit or entitlement: `learner_progress` has no pass, timeout or ticket column; the Pass is `subscriptions` (select-only for its owner).
-  - `npm audit`: every in-range fix applied (csv-parse, zod, undici, nanoid, source-map-js and the lint chain). Left: Next 14.2.35 (the last 14.x) and its bundled postcss. Not used here: Server Actions, rewrites, the Pages Router, a self-hosted image optimiser. The Server Components denial-of-service advisories do apply, and only Next 15.5+ fixes them: a major upgrade, owner's call.
+  - `npm audit`: every in-range fix applied (csv-parse, zod, undici, nanoid, source-map-js and the lint chain). Next went to 15.5.29 with React 19 on 2026-12-08 (the owner's call), which clears the Server Components denial-of-service advisories and the rest of Next's. Left: Next's own pinned postcss 8.4.31 (moderate/high, source-map file reads and a stringify XSS). It only reads our own stylesheets at build time, so no visitor input reaches it; an `overrides` entry can't replace it cleanly while Next pins the version, and Next 16 is the real fix. The upgrade was checked with a production build, the verifier, all 93 pages at phone and laptop width (no console or hydration errors, no sideways scroll), the eight lesson journeys, a question solve, both challenge links and the three link-preview images.
   - The data inventory is in `/privacy` (stage 27).
-- **Before a leaderboard ships:** `challenge_submissions` lets a user insert their own `points_awarded` and `is_correct`; scoring has to move to the server first. Supabase's leaked-password protection is off (a dashboard switch).
+- **Fixed 2026-12-08 (0012):** `challenge_submissions` let a signed-in user insert their own `points_awarded` and `is_correct`, which the leaderboard sums. The insert policy is gone and anon and authenticated have no write privileges on it (an insert as a member in a rolled-back transaction was refused; members can still read their own rows). The table had no rows and nothing in the app writes it, so a scoring route will write with the service role.
+- **Left:** Supabase's leaked-password protection is off (a dashboard switch).
 - **Evidence:**
   - Code: no server-side code execution, service-role use only in server routes, webhook signature checks.
   - Verified: the default broad table grants for `authenticated`.
@@ -514,6 +517,7 @@ Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
 **25. Performance · Next · S**
 - **Measured 2026-12-08 (Lighthouse 12, mobile, production):** home 72 (LCP 3.2 s, TBT 570 ms), a question 87 (3.3 s, 250 ms), the dashboard 91 (3.1 s, 40 ms), `/questions` 65 (4.0 s, 850 ms); accessibility 100/100/97/100, the 97 being the dashboard's stat-board dots (now 24px targets). Every LCP element is text, painted at first paint. Under 4x CPU and slow 4G in Playwright, first paint was 1.3 s on a question and 3.4 s on the home page.
 - **Fixed:** `/questions` drew all ~300 question scenes inline (1.9 MB HTML, 18,400 nodes). It now draws twelve and the rest on scroll (`LazySlot`): 94 KB compressed instead of 176, 6,400 nodes, blocking time 850 to 460 ms on a local build.
+- **Traced 2026-12-08 (local production build, 4x CPU, phone width):** the home page's main-thread time is the browser's, not ours: about 1 s of style recalculation and 0.5 s of layout, mostly while its 780 KB of HTML (80 KB on the wire) parses, plus one 160 ms recalc when the scroll reveal arms. JavaScript is about 0.6 s. `content-visibility: auto` on the below-fold sections was A/B tested (4 runs each): blocking time 270 ms against 360 ms by median, inside the noise, and it would make the `#pricing` and `#faq` jumps land short, so it wasn't shipped. The biggest single section is the course rail (105 KB, the catalogue drawn twice for its loop).
 - **Left:** LCP is over 2.5 s on Lighthouse's simulated mid phone. The home page's weight is its long scroll and its drawn art; a real-phone check (Vercel Speed Insights, or a phone on 4G) should decide whether more is worth doing.
 - **Evidence:** page weights were measured on 2026-10-05 (CLAUDE.md). `/questions` renders the whole bank (verified, 60k px on a phone).
 - **Required work:** Lighthouse on home, a question and the dashboard on production, and decide whether to paginate the bank.
@@ -527,7 +531,8 @@ Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
   - `components/error-reporter.tsx` (in the root layout) reports uncaught errors and unhandled rejections, skipping "Script error.", ResizeObserver's loop warning and browser extensions. `app/error.tsx` reports a page that threw, with its digest. `lib/report-error.ts` sends each message once per page load and at most eight, by `sendBeacon`.
   - Tested on a local production build: two deliberate errors plus a repeat made two log lines, the address in the message read `[email]`, `?x=secret` didn't appear, the 11th post in a minute got 429, and a non-JSON body got 400 (429 there, as it came after the limit).
 - **Live 2026-12-08 (PR #30):** a test report posted to production was found in the Vercel Logs tab by the owner.
-- **Left before Done:** the owner enables Analytics; the signup / first-solve / day-7 funnel.
+- **Funnel built 2026-12-08:** `lib/funnel.ts` reports each step once per browser as a page view of its own path, since custom events are paid: `/~funnel/signup` (the first team draft after an account is made, `/account?onboard=1`), `/~funnel/first-solve` (the first accepted question in this browser) and `/~funnel/day-7` (the first visit a week or more after the first). Tested on a local production build by capturing the calls to Vercel's script: a first solve sent first-solve once, a visit eight days on sent day-7 once, three days on sent nothing, and no step repeated. Signup needs a real new account, so it's untested beyond reading. Production serves `/_vercel/insights/script.js`, which suggests Analytics is on.
+- **Left before Done:** the owner confirms Analytics is enabled and sees a `~funnel` path in the Pages panel after the first solves.
 - **Evidence (before):** no error reporting (verified). Vercel Analytics is in the code, and whether it's enabled is unknown.
 - **Required work:**
   - A small `/api/report-error` endpoint that logs the message, path and build to Vercel logs from `app/error.tsx` and `window.onerror`, with no extra service needed.
