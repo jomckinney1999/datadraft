@@ -44,7 +44,7 @@ const COMPARE: [string, string, string][] = [
 const FAQ: [string, string][] = [
   [
     "Will employers take a football project seriously?",
-    "They take SQL seriously. Football is why you practised every day, and a league you modelled is a story an interviewer remembers.",
+    "They take SQL seriously. Football is why you practiced every day, and a league you modelled is a story an interviewer remembers.",
   ],
   [
     "I only know Excel.",
@@ -116,7 +116,7 @@ export default async function PricingPage() {
         </section>
 
         <section className="surface mx-auto mt-12 max-w-3xl rounded-2xl border border-panel-border bg-panel p-5 sm:p-6">
-          <p className="label-broadcast text-turf">practise the funnel first</p>
+          <p className="label-broadcast text-turf">practice the funnel first</p>
           <h2 className="mt-1 font-display text-xl font-bold text-ink">Hiring prep is free to start</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
             Drill the nine SQL patterns, then try a screen and a take-home. The Pass unlocks the rest

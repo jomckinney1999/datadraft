@@ -27,7 +27,7 @@ const STOPS: Stop[] = [
     label: "welcome",
     mood: "whistle",
     title: "Welcome to DataDraft",
-    body: "You practise data skills — SQL, Python, Excel and R — on real NFL numbers. It's free, there's no account to make, and your progress saves in this browser.",
+    body: "You practice data skills — SQL, Python, Excel and R — on real NFL numbers. It's free, there's no account to make, and your progress saves in this browser.",
     // The title card: the brand mark, since Coach is already the one talking.
     art: (
       <div className="flex h-full items-center justify-center gap-4">
@@ -60,7 +60,7 @@ const STOPS: Stop[] = [
   {
     label: "get hired",
     mood: "clipboard",
-    title: "Practise for the interview",
+    title: "Practice for the interview",
     body: "Follow the funnel: drill the nine SQL patterns, then an online assessment, a live SQL screen and a take-home. Query Doctor tells you why a query is wrong without handing you the answer.",
     art: <PrepArt id="technical" className={ART} />,
     href: "/questions/prep",
