@@ -2,6 +2,22 @@
 
 The live handoff between Claude Code and Grok Build. Put the newest entry first. Each entry covers what was done, what was verified and how, what's still open, and anything the owner has to decide. **Don't trust a "planned" line here. Check the code first.** `CLAUDE.md` is the project's standing rulebook, `docs/ROADMAP.md` is the plan and its statuses, and `docs/HANDOFF.md` is the August 2026 handoff, kept as history.
 
+## 2026-12-08 · Grok Build · Content quality, started. Beta stages paused.
+
+**What was done:** The owner paused the beta operations board (phone pass still open, nobody invited) and assigned educational content to this workstream. Five docs, no lesson or question text changed:
+
+- `docs/CONTENT_INVENTORY.md`
+- `docs/CONTENT_QUALITY_AUDIT.md`
+- `docs/CONTENT_QUALITY_ROADMAP.md`
+- `docs/CONTENT_STYLE_GUIDE.md`
+- `docs/CONTENT_REVIEW_CHECKLIST.md`
+
+**Verified by reading, not by a full reread of every lesson:** course and question counts were taken from the curriculum files and the question bank. Scored examples are the ones quoted in the audit. `docs/QUESTION-AUDIT.md` (2026-12-07) already ran the bank keys; this pass did not rerun them. `docs/ROADMAP.md` statuses were not touched.
+
+**Shipped the same day:** `u1-l1` in `lib/curriculum.ts`. Four walk-in beats instead of eight. The waiver-wire hint no longer contains the statement. The duplicate rosters query was removed. The lesson id and the remaining keys are unchanged.
+
+**Still open:** CQ-5 continues with Python. The easy SQL prompts that said "settle it" or "in the table" now name the columns. Keys were not changed. Medium and hard questions that still say "in the table" were not in this batch. Claude Code still owns auth, UI, infrastructure, and launch readiness.
+
 ## 2026-12-07 (evening) · Claude Code · Beta stages 1, 5, 18
 
 **What was done:**

@@ -188,7 +188,7 @@ export const SQL_MORE_UNITS: Unit[] = [
             "List each distinct position from week_results, trimmed and uppercased, named pos.",
             "-- your query\n",
             "SELECT DISTINCT UPPER(TRIM(position)) AS pos FROM week_results;",
-            "DISTINCT UPPER(TRIM(position))",
+            "Strip spaces, then capitals, then keep each value once. Name the column pos.",
             "Clean first, then DISTINCT, or the same position with a space counts as two.",
           ),
         ],
