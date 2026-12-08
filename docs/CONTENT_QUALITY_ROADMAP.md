@@ -13,7 +13,7 @@ Statuses: Done, Now, Next, Later. Priorities: P0 broken or misleading, P1 hurts 
 | CQ-0 | Inventory, audit sample, style guide, review checklist | P1 | Done this pass | The files named in `docs/CONTENT_INVENTORY.md` | **Done** |
 | CQ-1 | Rewrite `u1-l1` Meet the Stat Sheet to the grammar: one hook, one idea, film that does not repeat the brief, hints that are not the query, explains that name the mistake. Keep the lesson id, the grain objective, and the same tables. | P1 | One lesson, then the verifier | Owner asked for the first code change on 8 Dec 2026 | **Done** |
 
-`u1` was read on 8 Dec 2026. `u1-l2` scored 3 and was left. `u1-l3` scored 2 because the last hint was the query; that hint was rewritten and the keys were not. `f2` is the next unit to read.
+`u1`, `f2`, and `u2` were read on 8 Dec 2026. In `u2`, the hints that wrote the filter were rewritten, quarterbacks are no longer called pass catchers, and the `AND`, `IN`, and `BETWEEN` beats now show rows. Keys were not changed. `u3` is the next unit to read.
 
 ## Next
 
