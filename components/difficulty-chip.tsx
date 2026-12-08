@@ -5,6 +5,10 @@
  * the colour once. Green is not "correct" here and gold is not "reward" —
  * they are a ramp, and the ramp only reads as one if it is identical on both
  * surfaces.
+ *
+ * A question can also carry a daily tier (lib/question-meta.ts): Rookie is
+ * the gentle end of Easy (turf, filled), Hall of Fame the top of Hard (gold,
+ * filled, with a star). Pass `tier` and the chip says that instead.
  */
 
 export type ChipDifficulty = "easy" | "medium" | "hard";
@@ -21,19 +25,30 @@ const LABEL: Record<ChipDifficulty, string> = {
   hard: "Hard",
 };
 
+const TIER_STYLE = {
+  rookie: "border-turf/70 bg-turf/20 text-turf",
+  hof: "border-gold bg-gold/25 text-gold",
+} as const;
+
 export default function DifficultyChip({
   difficulty,
+  tier,
   className = "",
 }: {
   difficulty: ChipDifficulty;
+  tier?: "rookie" | "hof";
   className?: string;
 }) {
+  const style = tier ? TIER_STYLE[tier] : STYLE[difficulty];
   return (
     <span
       data-diff={difficulty}
-      className={`inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest ${STYLE[difficulty]} ${className}`}
+      data-tier={tier}
+      title={tier === "rookie" ? "Rookie: one table, one idea" : tier === "hof" ? "Hall of Fame: the hardest in the bank" : undefined}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest ${style} ${className}`}
     >
-      {LABEL[difficulty]}
+      {tier === "hof" && <span aria-hidden>★</span>}
+      {tier === "rookie" ? "Rookie" : tier === "hof" ? "Hall of Fame" : LABEL[difficulty]}
     </span>
   );
 }

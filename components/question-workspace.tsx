@@ -706,7 +706,7 @@ export default function QuestionWorkspace({
 
               <div className="p-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <DifficultyChip difficulty={question.difficulty} />
+                  <DifficultyChip difficulty={question.difficulty} tier={question.tier} />
                   <span data-min-plain className="rounded-full border border-ice/40 bg-ice/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ice">
                     {LANG_LABEL[question.lang]}
                   </span>
