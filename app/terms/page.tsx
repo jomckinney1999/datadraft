@@ -68,6 +68,7 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>try to break, overload or get around the site&apos;s limits (including the AI tutor&apos;s daily limit),</li>
           <li>scrape or copy the questions, lessons or answer keys in bulk to publish or sell elsewhere,</li>
+          <li>upload a profile picture you don&apos;t have the right to use, or one that&apos;s offensive,</li>
           <li>use the site to do anything unlawful, or to harass anyone.</li>
         </ul>
         <p>We may suspend an account that does these things.</p>

@@ -210,7 +210,7 @@ export default function LearnRail({
             kitAccent={progress.kitAccent}
             rankTone={tenure.rank.tone}
             status={tenure.rank.name}
-            favoriteTeam={progress.favoriteTeam}
+            favoriteTeam={progress.favoriteTeam} you={progress}
             size={56}
             className="shrink-0"
           />

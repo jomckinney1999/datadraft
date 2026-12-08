@@ -54,7 +54,7 @@ export default function CharacterChip({
           kitAccent={progress.kitAccent}
           rankTone={tenure.rank.tone}
           status={tenure.rank.name}
-          favoriteTeam={progress.favoriteTeam}
+          favoriteTeam={progress.favoriteTeam} you={progress}
           size={32}
           className="player-mark-glow shrink-0"
         />
@@ -82,7 +82,7 @@ export default function CharacterChip({
         kitAccent={progress.kitAccent}
         rankTone={tenure.rank.tone}
         status={tenure.rank.name}
-        favoriteTeam={progress.favoriteTeam}
+        favoriteTeam={progress.favoriteTeam} you={progress}
         size={compact ? 40 : 34}
         className={`player-mark-glow shrink-0`}
       />

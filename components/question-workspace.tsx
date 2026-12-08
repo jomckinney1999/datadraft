@@ -46,15 +46,14 @@ import { NFLVERSE_CREDIT } from "@/lib/chart";
 import { SITE_URL } from "@/lib/site";
 import {
   dailyNumber,
-  encodeDailyResult,
   shareText,
   triesSquares,
-  withIdentity,
   type DailyResult,
 } from "@/lib/daily-share";
 import { PAYWALL_LIVE } from "@/lib/season-pass";
 import { waitlistJoined } from "@/lib/waitlist-memory";
-import { consumeRankUp, RANKS, shareIdentity, tenureFrom, type Rank } from "@/lib/tenure";
+import DailyShare from "@/components/daily-share";
+import { consumeRankUp, RANKS, tenureFrom, type Rank } from "@/lib/tenure";
 import { promotedMoment } from "@/lib/big-moments";
 import { useBigMoments } from "@/components/big-moment";
 import type { CellValue } from "@/lib/excel-data";
@@ -312,7 +311,6 @@ export default function QuestionWorkspace({
   const moments = useBigMoments();
   const [nameDraft, setNameDraft] = useState("");
   const [needsName, setNeedsName] = useState(false);
-  const [shareNote, setShareNote] = useState<string | null>(null);
   /** SQL only: the query behind the result on screen, for the Film Room. */
   const [ranSql, setRanSql] = useState<string | null>(null);
   const getDb = useCallback(() => dbRef.current, []);
@@ -1004,6 +1002,12 @@ export default function QuestionWorkspace({
                 <QueryDoctorPanel findings={findings} sql={code} prompt={`${question.ask} ${question.prompt}`} returns={question.returns} questionId={question.id} tables={tables} />
               )}
 
+              {/* Back on today's daily after solving it: the result to share
+                  stays here (it renders nothing until it was solved today). */}
+              {isQotd && verdict !== "right" && (
+                <DailyShare className="mt-3" questionId={question.id} lang={question.lang} day={day} sport={sport} />
+              )}
+
               {verdict === "wrong" && (
                 <div className="mt-3 flex items-start gap-3 rounded-xl border border-ice/40 bg-ice/5 p-4">
                   <Coach mood="shrug" size={48} className="hidden shrink-0 sm:block" />
@@ -1182,37 +1186,14 @@ export default function QuestionWorkspace({
                           }}
                         />
                       )}
-                      {isQotd && tries > 0 && (
-                        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-gold/40 bg-gold/10 px-3 py-2">
-                          <span className="font-mono text-base tracking-[0.12em]" aria-hidden>
-                            {triesSquares(tries)}
-                          </span>
-                          <span className="text-xs text-ink-soft">
-                            Today&apos;s question in {tries} {tries === 1 ? "try" : "tries"}.
-                          </span>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              // The link is a challenge page: its preview shows
-                              // this score and the squares, and a friend who
-                              // opens it lands on the question with the score
-                              // to beat.
-                              const how = await shareText(
-                                withIdentity(
-                                  `DataDraft Daily ${LANG_LABEL[question.lang]} #${dailyNumber(day)} · solved in ${tries} ${tries === 1 ? "try" : "tries"}
-${triesSquares(tries)}
-Same question for everyone today:
-${SITE_URL}/questions/${question.id}/vs/${encodeDailyResult(dailyNumber(day), tries)}`,
-                                  shareIdentity(loadProgress()),
-                                ),
-                              );
-                              setShareNote(how === "copied" ? "Copied" : how === "failed" ? "Couldn't copy" : null);
-                            }}
-                            className="press ml-auto rounded-lg border border-gold/60 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-gold transition-colors hover:bg-gold/15"
-                          >
-                            {shareNote ?? "Share"}
-                          </button>
-                        </div>
+                      {isQotd && (
+                        <DailyShare
+                          className="mt-3"
+                          questionId={question.id}
+                          lang={question.lang}
+                          day={day}
+                          sport={sport}
+                        />
                       )}
                       <div className="mt-3 flex flex-wrap gap-2">
                         {nextId && (
