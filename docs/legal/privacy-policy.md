@@ -22,6 +22,8 @@ Last updated: July 18, 2026
 
 **Page analytics:** we use **Vercel Web Analytics**, which counts page views without cookies and without identifying you across sites. For each page view it records the page's path (with any query string removed, plus a short marker when you arrived through one of our own share links, such as a posted chart or a Stat Duel challenge), the referring site, and your country, browser, operating system and device type, as Vercel derives them from the request.
 
+**Error reports:** when a page breaks in your browser, it sends us a short report so we can fix it: the error message and where in our code it happened, the page's path (with any query string removed), and your browser's user agent. Anything in the message that looks like an email address is masked before it's stored. These reports go to our hosting provider's logs, not to a third-party service.
+
 **Cookies:** session cookies for authentication (via Supabase Auth), only if you sign in. Our analytics set no cookies.
 
 ## 3. How we use it
