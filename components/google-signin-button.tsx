@@ -3,7 +3,7 @@
 // Sign in with Google on our own page (2026-12-08). The redirect flow sent
 // people to Google with Supabase's address as the destination, so Google's
 // screen read "Sign in to dimllzzsccspnlcijvmd.supabase.co", which looks like
-// a phishing page. Google Identity Services signs in from data-draft.vercel.app
+// a phishing page. Google Identity Services signs in from the site
 // itself and hands us an ID token, which Supabase turns into a session
 // (signInWithIdToken). Supabase's Google provider has to list this client ID.
 //
