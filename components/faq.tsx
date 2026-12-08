@@ -40,7 +40,7 @@ const ITEMS = [
     a: "Yes, all of it, for the whole beta. No card. A free account is how you start — email yourself a link, and your progress follows you to the next device.",
   },
   {
-    q: "Which languages can I practise?",
+    q: "Which languages can I practice?",
     a: "SQL, Python, R and Excel, and all four run for real in the browser rather than being multiple choice about code. SQL and Excel start instantly. Python and R download their runtime the first time you press Run — about 12 MB and 30 MB — and are instant after that.",
   },
   {

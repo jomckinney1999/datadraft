@@ -1,6 +1,6 @@
 /**
  * The SQL patterns analyst screens actually test, and which questions in the
- * bank practise each one.
+ * bank practice each one.
  *
  * A pattern is matched from a question's tags rather than stored on it, so a
  * new question lands in the right pattern by being tagged honestly, and one
