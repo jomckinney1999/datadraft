@@ -16,7 +16,7 @@ The live handoff between Claude Code and Grok Build. Put the newest entry first.
 
 **Shipped the same day:** `u1-l1` in `lib/curriculum.ts`. Four walk-in beats instead of eight. The waiver-wire hint no longer contains the statement. The duplicate rosters query was removed. The lesson id and the remaining keys are unchanged.
 
-**Still open:** CQ-2, read and score the rest of SQL Fundamentals before rewriting another lesson. Claude Code still owns auth, UI, infrastructure, and launch readiness.
+**Still open:** CQ-2 continues at `f2`. `u1` is scored: `u1-l2` is a 3 and was left, `u1-l3` was a 2 and only its hint, two explains, and a preview changed. Claude Code still owns auth, UI, infrastructure, and launch readiness.
 
 ## 2026-12-07 (evening) · Claude Code · Beta stages 1, 5, 18
 
