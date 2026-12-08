@@ -389,7 +389,7 @@ export default function AccountPage() {
   // Signed out, the sign-in form comes first: the header's "Sign in" lands here,
   // and it sat below the player card and a waitlist box that also asks for an email.
   const accountSection = (
-        <section className="surface mb-6 border border-panel-border bg-panel/80 p-6">
+        <section className="surface mb-6 rounded-2xl border border-panel-border bg-panel/80 p-6">
           {state === "loading" && (
             <p className="font-mono text-xs text-ink-muted">Checking your account…</p>
           )}
@@ -676,20 +676,20 @@ export default function AccountPage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href="/learn"
-                  className="btn-turf border border-turf bg-turf px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-night transition-colors hover:bg-turf-dim"
+                  className="btn-turf rounded-lg border border-turf bg-turf px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-night transition-colors hover:bg-turf-dim"
                 >
                   Back to courses
                 </Link>
                 <button
                   type="button"
                   onClick={signOut}
-                  className="border border-panel-border px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted transition-colors hover:border-gold/50 hover:text-gold"
+                  className="rounded-lg border border-panel-border px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted transition-colors hover:border-gold/50 hover:text-gold"
                 >
                   Sign out
                 </button>
                 <Link
                   href="/account/password"
-                  className="border border-panel-border px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted transition-colors hover:border-ice/50 hover:text-ice"
+                  className="rounded-lg border border-panel-border px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted transition-colors hover:border-ice/50 hover:text-ice"
                 >
                   Set or change password
                 </Link>
@@ -708,7 +708,7 @@ export default function AccountPage() {
                         type="button"
                         onClick={deleteAccount}
                         disabled={deleteBusy}
-                        className="border border-panel-border px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-gold/50 hover:text-gold disabled:opacity-60"
+                        className="rounded-lg border border-panel-border px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-gold/50 hover:text-gold disabled:opacity-60"
                       >
                         {deleteBusy ? "Deleting…" : "Delete my account"}
                       </button>

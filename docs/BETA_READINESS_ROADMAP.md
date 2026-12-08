@@ -165,7 +165,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 1 | Foundation | Complete visual and UX audit | Done |
 | 2 | Foundation | Navigation and information architecture | Later |
 | 3 | Foundation | Responsive design and accessibility | Next |
-| 4 | Foundation | Design system and consistency | Next |
+| 4 | Foundation | Design system and consistency | Done |
 | 5 | Core Experience | Registration and account creation | Done |
 | 6 | Core Experience | Login and session management | Done |
 | 7 | Core Experience | Password recovery and account security | Done |
@@ -191,7 +191,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 14 Done · 0 Now · 8 Next · 6 Later (updated 2026-12-08).
+Counts: 15 Done · 0 Now · 7 Next · 6 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -233,7 +233,8 @@ Counts: 14 Done · 0 Now · 8 Next · 6 Later (updated 2026-12-08).
 - **Acceptance:** axe shows no serious or critical findings on 16 pages, and the core flows work on an iPhone and an Android.
 - **Testing:** an axe script plus a device check.
 
-**4. Design system and consistency · Next · M**
+**4. Design system and consistency · Done (2026-12-08) · M**
+- **Done because:** the learner's result table is one component everywhere (`components/result-grid.tsx`). Cards and buttons in the workspace and on the account page were audited from full-page screenshots of a production build. The workspace already used one shape (rounded panels with `.surface`, rounded mono buttons, `btn-turf` for the primary). The account page had drifted: a square-cornered sign-in card, square Notify me, Sign out, Set password and Delete buttons, and two different-sized buttons side by side under Help. All are now rounded like the rest, and the shared waitlist form is too. Cards follow `.surface` and buttons follow `.btn-turf` / `.btn-gold` and the outlined mono style, which are classes rather than React components; that's the system the site already uses, so no new component was added.
 - **2026-12-08:** one `components/result-grid.tsx` replaces the six copies of the learner's result table (question workspace, home page panel, mock and Analyst screens, cases, Data Challenge). They had drifted (NULL muted in one and plain in the next, capitals in some headers), and all keyed headers by column name, so a self-join returning two `player` columns gave React duplicate keys; checked in a browser with exactly that query. The Analyst Screen now passes its query, so an empty result there says why too. The account page's player card no longer has a third frame inside it (the tenure box is a divider and a bar), and the team row wraps on a phone instead of cutting "No team drafted" to "No team draf…". Left: the acceptance's cards and buttons haven't been audited.
 - **Evidence:** tokens are centralised (verified by `scripts/verify-contrast.mjs`). Six result-table components exist.
 - **Required work:**
