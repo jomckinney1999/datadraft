@@ -1116,6 +1116,30 @@ let doctorChecked = 0;
     }
     if (sl.milestoneCrossed(9, 10) !== 10 || sl.milestoneCrossed(10, 11) !== null) problems.push("Solve milestones: 10 should be crossed once");
   }
+  // Cross-device merge: what a new device shows once the account's row lands.
+  // A streak belongs to its last day, so it comes from whichever side played
+  // last; lessons and solves are unions; counters are the larger.
+  {
+    const ps = await loadProjectTs(path.join(root, "lib/progress-sync.ts"), root);
+    const pr = await loadProjectTs(path.join(root, "lib/progress.ts"), root);
+    const row = (o) => ({ user_id: "u", xp: 0, completed_lessons: [], streak: 0, last_active_day: "", playbook_style: null, username: null, drafted_track: null, sport: null, module_id: null, badges: [], best_combo: 0, perfect_lessons: 0, total_yards: 0, favorite_team: null, solved_questions: [], qotd_streak: 0, qotd_last_day: "", days_active: 0, ...o });
+    const fresh = { ...pr.EMPTY_PROGRESS };
+    const onNew = ps.mergeProgress(fresh, row({ xp: 420, completed_lessons: ["u1-l1", "u1-l2"], streak: 4, last_active_day: "2026-12-07", solved_questions: ["week-3-hammer"], qotd_streak: 2, qotd_last_day: "2026-12-07", days_active: 6, badges: ["first-snap"] }));
+    if (onNew.xp !== 420 || onNew.completedLessons.length !== 2 || onNew.streak !== 4 || onNew.solvedQuestions.length !== 1 || onNew.qotdStreak !== 2 || onNew.daysActive !== 6 || onNew.badges.length !== 1) {
+      problems.push(`Progress merge: a new device should take the account's numbers whole, got ${JSON.stringify({ xp: onNew.xp, lessons: onNew.completedLessons.length, streak: onNew.streak, qotd: onNew.qotdStreak })}`);
+    }
+    const local = { ...pr.EMPTY_PROGRESS, xp: 100, completedLessons: ["u1-l3"], streak: 2, lastActiveDay: "2026-12-08", solvedQuestions: ["the-quarterbacks"] };
+    const both = ps.mergeProgress(local, row({ xp: 420, completed_lessons: ["u1-l1"], streak: 10, last_active_day: "2026-11-01", solved_questions: ["week-3-hammer"] }));
+    if (both.streak !== 2 || both.lastActiveDay !== "2026-12-08") problems.push(`Progress merge: an old 10-day streak came back beside today's date (streak ${both.streak})`);
+    if (both.xp !== 420 || both.completedLessons.length !== 2 || both.solvedQuestions.length !== 2) problems.push("Progress merge: lessons and solves should union and XP take the larger");
+    const tie = ps.mergeProgress({ ...local, streak: 3 }, row({ streak: 5, last_active_day: "2026-12-08" }));
+    if (tie.streak !== 5) problems.push("Progress merge: on the same last day the longer streak should win");
+    const live = (q, d) => pr.liveQotdStreak({ ...pr.EMPTY_PROGRESS, qotdStreak: 7, qotdLastDay: q }, d);
+    if (live("2026-12-08", "2026-12-08") !== 7 || live("2026-12-07", "2026-12-08") !== 7 || live("2026-12-05", "2026-12-08") !== 0 || live("2026-11-30", "2026-12-01") !== 7) {
+      problems.push("Daily streak: alive through yesterday (across a month boundary), ended after a missed day");
+    }
+    console.log("progress merge         : a new device, a stale streak and a tie all come out right");
+  }
   const doc = await loadProjectTs(path.join(root, "lib/query-doctor.ts"), root);
   const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
   const schemaOf = (q) => qs.schemaFor(q).map((t) => ({ name: t.table, columns: t.columns }));

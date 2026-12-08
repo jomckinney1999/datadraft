@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import {
+  displayStreak,
   EMPTY_PROGRESS,
   loadProgress,
   saveProgress,
@@ -623,7 +624,7 @@ export default function AccountPage() {
                 </div>
                 <div className="bg-panel px-4 py-3">
                   <p className="label-broadcast text-[10px]">Streak</p>
-                  <p className="stat-number mt-1 text-xl">{progress.streak}</p>
+                  <p className="stat-number mt-1 text-xl">{displayStreak(progress)}</p>
                 </div>
               </div>
 

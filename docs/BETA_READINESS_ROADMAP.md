@@ -175,9 +175,9 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 11 | Core Experience | Lesson experience | Done |
 | 12 | Core Experience | Coding workspace and execution | Done |
 | 13 | Core Experience | Challenge grading and feedback | Done |
-| 14 | Core Experience | Progress, achievements and history | Later |
+| 14 | Core Experience | Progress, achievements and history | Done |
 | 15 | Customer Experience | First-time onboarding | Next (five newcomer sessions left, parked by the owner) |
-| 16 | Customer Experience | Dashboard and personalisation | Later |
+| 16 | Customer Experience | Dashboard and personalisation | Next |
 | 17 | Customer Experience | Engagement and retention | Later |
 | 18 | Customer Experience | Help, feedback and support | Next (live; one test report left) |
 | 19 | Monetization | AI Coach reliability | Done |
@@ -191,7 +191,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 13 Done · 0 Now · 7 Next · 8 Later (updated 2026-12-08).
+Counts: 14 Done · 0 Now · 8 Next · 6 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -377,7 +377,8 @@ Counts: 13 Done · 0 Now · 7 Next · 8 Later (updated 2026-12-08).
 **13. Challenge grading and feedback · Done (2026-12-08) · S**
 - **Done because:** in the same production run, every right answer was Accepted and every wrong one got a shape-only note, never a value: SQL by the grid, Python and R "same number of lines, different content", core Python the failing test's label, Excel "right kind of value, wrong amount". R was graded through real WebR in the browser, the item this stage was waiting on.
 
-**14. Progress, achievements and history · Later · S**
+**14. Progress, achievements and history · Done (2026-12-08) · S**
+- **Done because:** every dashboard number was traced to its source. Two were wrong. The dashboard and account page showed the stored day streak raw, so a streak that ended weeks ago still read 10 while the nav chip said 0; both now use `displayStreak`. The daily-question streak was shown raw in four places ("12 days running" a month after the last daily), and now goes through `liveQotdStreak` (alive through yesterday, league days). The cross-device merge took the larger of two streaks beside the newer last-played day, which would bring a long dead streak back to life on a second device; it now takes the streak from whichever side played last (the larger only on a tie). The verifier checks a new device, a stale streak, a tie and the daily streak across a month boundary; in a browser, a progress stored with a November streak shows 0 on the dashboard and no "days running". The solve calendar and its streak stay per browser by design (documented).
 - **Evidence:** badges are recomputed from stats (code), and the solve calendar is local by design.
 - **Required work:** check that dashboard numbers match after sync.
 - **Dependencies:** 9.
@@ -403,7 +404,8 @@ Counts: 13 Done · 0 Now · 7 Next · 8 Later (updated 2026-12-08).
 - **Acceptance:** median under 3 minutes to a first Accepted answer.
 - **Testing:** five sessions.
 
-**16. Dashboard and personalisation · Later · M**
+**16. Dashboard and personalisation · Next · M**
+- **2026-12-08:** the merge a new device runs is now checked by the verifier (lessons, solves, badges, XP and both streaks come over whole), and the dashboard redraws when the pull lands (`onProgressChange`). Up next is worked out from the merged lessons, so it follows. Left: one sign-in on a fresh browser with a real account that has progress, to see it end to end.
 - **Evidence:** code: the dashboard shows the daily question, up next and progress, from local data.
 - **Required work:** after sync, the dashboard reflects the account.
 - **Dependencies:** 9.

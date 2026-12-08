@@ -28,7 +28,7 @@ import { COURSES } from "@/lib/courses";
 // The lesson index, not the curriculum (~560 KB): the dashboard lists
 // lessons, it never plays one.
 import { LESSON_INFO, LIVE_LESSONS } from "@/lib/lesson-index.generated";
-import { displayStreak, EMPTY_PROGRESS, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
+import { displayStreak, EMPTY_PROGRESS, liveQotdStreak, loadProgress, onProgressChange, type Progress } from "@/lib/progress";
 import { BADGES, isEarned, nextEnshrinement, statsFrom } from "@/lib/achievements";
 import { SHORT_CREDIT } from "@/lib/data-source";
 import { weekCaveat, type LiveBoard, type LivePerformer, type LiveWeek } from "@/lib/live-nfl";
@@ -251,7 +251,7 @@ export default function Dashboard({
 
           <div className="relative mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-panel-border pt-3">
             <Stat label="XP" value={stats.xp} animate={hydrated} />
-            <Stat label="Streak" value={progress.streak} animate={hydrated} />
+            <Stat label="Streak" value={displayStreak(progress)} animate={hydrated} />
             <Stat label="Lessons" value={stats.lessonsDone} animate={hydrated} />
             <Stat
               label="Badges"
@@ -283,7 +283,7 @@ export default function Dashboard({
             <SportPicker month={Number(day.slice(5, 7))} label="Your sport" compact />
             {SPORT_IDS.map((sp) => (
               <SportOnly key={sp} sport={sp}>
-                <QotdCard question={qotdBySport[sp]} done={qotdDone} streak={progress.qotdStreak} hydrated={hydrated} variant="compact" />
+                <QotdCard question={qotdBySport[sp]} done={qotdDone} streak={liveQotdStreak(progress, day)} hydrated={hydrated} variant="compact" />
               </SportOnly>
             ))}
             <SportOnly sport="nfl">
