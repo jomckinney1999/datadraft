@@ -43,7 +43,7 @@ export default function ExportProgress({ className = "" }: { className?: string 
     <button
       type="button"
       onClick={download}
-      className={`border border-panel-border px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink-muted transition-colors hover:border-ice/50 hover:text-ice ${className}`}
+      className={`rounded-lg border border-panel-border px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted transition-colors hover:border-ice/50 hover:text-ice ${className}`}
     >
       Download my progress
     </button>
