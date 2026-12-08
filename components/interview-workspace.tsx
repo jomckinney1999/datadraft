@@ -23,42 +23,12 @@ import HomeLink from "@/components/home-link";
 import ProjectArt from "@/components/project-art";
 import Cutscene, { useSceneOnce } from "@/components/cutscene";
 import { caseBeats } from "@/lib/case-scenes";
-import EmptyRows from "./empty-rows";
+import ResultGrid from "./result-grid";
 
 function formatMs(totalSec: number): string {
   const m = Math.floor(totalSec / 60);
   const s = totalSec % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-function ResultTable({ res }: { res: QueryExecResult }) {
-  if (!res.values.length) return <EmptyRows compact />;
-  return (
-    <div className="max-h-48 overflow-auto">
-      <table className="w-full text-left font-mono text-[11px]">
-        <thead>
-          <tr className="border-b border-panel-border text-ink-muted">
-            {res.columns.map((c) => (
-              <th key={c} className="px-3 py-1.5 font-semibold uppercase tracking-wider">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {res.values.map((row, i) => (
-            <tr key={i} className="border-b border-panel-border/50 text-ink">
-              {row.map((cell, j) => (
-                <td key={j} className="px-3 py-1.5">
-                  {cell === null ? "NULL" : String(cell)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
 }
 
 export default function InterviewWorkspace({
@@ -502,7 +472,7 @@ export default function InterviewWorkspace({
               Results
             </p>
             {runResult && runResult.columns.length > 0 ? (
-              <ResultTable res={runResult} />
+              <ResultGrid bare maxHeight="max-h-48" res={runResult} />
             ) : (
               <p className="font-mono text-[11px] text-ink-muted">
                 Run a query to see results
