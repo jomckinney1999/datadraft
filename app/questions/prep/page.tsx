@@ -94,7 +94,7 @@ export default function HiringPrepPage() {
             Most analyst hiring runs three stages
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            Practise each one here. These are our own rubrics, not any company&apos;s tests.
+            Practice each one here. These are our own rubrics, not any company&apos;s tests.
           </p>
         </div>
 

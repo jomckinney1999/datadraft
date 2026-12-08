@@ -560,11 +560,20 @@ export async function evaluateFormula(
   const body = formula.trim().replace(/^=/, "").trim();
   if (!body) return { value: null, error: "Type a formula to run it." };
 
+  const book = opts.book ?? WORKBOOK;
+  let parser: Parser | null = null;
   try {
-    const book = opts.book ?? WORKBOOK;
-    const parser =
-      book === WORKBOOK ? await getParser() : await buildParser(book);
+    parser = book === WORKBOOK ? await getParser() : await buildParser(book);
     ready = true;
+    // A sheet that doesn't exist reads as an empty cell in the library, so
+    // =Nope!A1 came back blank with no error. Excel says #REF!.
+    const missing = missingSheet(body, book);
+    if (missing) {
+      return {
+        value: null,
+        error: `#REF! There's no sheet called ${missing}. The sheets are ${Object.keys(book).join(", ")}.`,
+      };
+    }
     const raw = parser.parse(body, {
       row: opts.row ?? 1,
       col: opts.col ?? 1,
@@ -573,12 +582,97 @@ export async function evaluateFormula(
 
     if (raw && typeof raw === "object" && "error" in raw) {
       const err = (raw as { error: unknown }).error;
-      return { value: null, error: String(err) };
+      return { value: null, error: explainFormulaError(String(err), body, parser) };
     }
     return { value: scalar(raw), error: null };
   } catch (err) {
-    return { value: null, error: cleanError(err) };
+    return { value: null, error: explainFormulaError(cleanError(err), body, parser) };
   }
+}
+
+/** The first sheet a formula names (Sheet!A1 or 'Sheet name'!A1) that the book doesn't have. */
+function missingSheet(body: string, book: Workbook): string | null {
+  const text = body.replace(/"[^"]*"/g, '""');
+  const names = Object.keys(book).map((n) => n.toLowerCase());
+  for (const m of Array.from(text.matchAll(/(?:'([^']+)'|([A-Za-z_][\w.]*))!/g))) {
+    const name = m[1] ?? m[2];
+    if (!names.includes(name.toLowerCase())) return name;
+  }
+  return null;
+}
+
+/**
+ * Turn the engine's bare code into the code plus a sentence (2026-12-08).
+ *
+ * The library answers every formula it can't read with "#ERROR!", which told a
+ * beginner nothing: a misspelt function, a missing bracket and unquoted text all
+ * looked the same. The code stays first, because learning Excel's error codes is
+ * part of learning Excel. The sentence says what kind of mistake, never the fix's
+ * values, the same rule as the shape notes on a wrong answer.
+ */
+export function explainFormulaError(code: string, body: string, parser: Parser | null): string {
+  const c = code.trim().toUpperCase();
+  // A bare word that isn't a function, a cell, a range or TRUE/FALSE is almost
+  // always text that needed quotes (=COUNTIF(C2:C17, QB), =IF(E2>400, Yes, No)).
+  // The workbook has no named ranges, so it's never valid; the library calls
+  // it #VALUE! or #ERROR! where Excel says #NAME?.
+  if (c === "#VALUE!" || c === "#NAME?" || c === "#ERROR!") {
+    if ((body.match(/"/g) ?? []).length % 2 === 1) {
+      return '#ERROR! A quote is never closed. Text goes between a pair of double quotes, like "QB".';
+    }
+    const word = bareWord(body);
+    if (word) return `#NAME? Excel doesn't know ${word}. If it's text, put it in quotes: "${word}".`;
+  }
+  if (c === "#N/A") return "#N/A The lookup didn't find a match. Check the value you're looking for is spelt as it is on the sheet.";
+  if (c === "#DIV/0!") return "#DIV/0! Something is divided by zero or by an empty cell.";
+  if (c === "#VALUE!") return "#VALUE! A value is the wrong type, like text where a number should be.";
+  if (c === "#REF!") return "#REF! The formula points outside the data, like a column number wider than the range.";
+  if (c === "#NUM!") return "#NUM! A number the function can't work with, like the square root of a negative.";
+  if (c === "#NAME?") return "#NAME? Excel doesn't recognise a name in this formula. Check the spelling, and put text in quotes.";
+  if (c !== "#ERROR!" && c.startsWith("#")) return code;
+
+  // Everything else is a formula the parser couldn't read. Strip quoted text
+  // first, so brackets, commas or words inside "..." don't count.
+  const text = body.replace(/"[^"]*"/g, '""');
+  let depth = 0;
+  for (const ch of text) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (depth < 0) return "#ERROR! There's a ) with no ( to match it.";
+  }
+  if (depth > 0) {
+    return depth === 1
+      ? "#ERROR! A bracket is never closed. Add a ) to match each (."
+      : `#ERROR! ${depth} brackets are never closed. Add a ) to match each (.`;
+  }
+  const known = (parser as unknown as { functions?: Record<string, unknown> } | null)?.functions;
+  if (known) {
+    for (const m of Array.from(text.matchAll(/([A-Za-z][A-Za-z0-9.]*)\s*\(/g))) {
+      if (!(m[1].toUpperCase() in known)) {
+        return `#NAME? Excel doesn't have a function called ${m[1].toUpperCase()}. Check the spelling.`;
+      }
+    }
+  }
+  if (/[+\-*/^&,=<>(:]\s*$/.test(text)) {
+    return "#ERROR! The formula stops in the middle. Something is missing after the last operator or comma.";
+  }
+  return "#ERROR! Excel couldn't read that formula. Check the brackets, commas and quotes.";
+}
+
+/** A word in the formula that is no function, cell, range, sheet or TRUE/FALSE. */
+function bareWord(body: string): string | null {
+  const text = body.replace(/"[^"]*"/g, '""').replace(/'[^']*'!|[A-Za-z_][\w.]*!/g, "");
+  const words = text.match(/[A-Za-z_][A-Za-z0-9_.]*/g) ?? [];
+  for (const w of words) {
+    if (/^\$?[A-Za-z]{1,3}\$?\d+$/.test(w) || /^(TRUE|FALSE)$/i.test(w)) continue;
+    // A function name is followed by a bracket.
+    const at = text.indexOf(w);
+    if (/^\s*\(/.test(text.slice(at + w.length))) continue;
+    // A whole column (E:E) or row reference.
+    if (/^[A-Za-z]{1,3}$/.test(w) && (/:\s*$/.test(text.slice(0, at)) || /^\s*:/.test(text.slice(at + w.length)))) continue;
+    return w;
+  }
+  return null;
 }
 
 function cleanError(err: unknown): string {

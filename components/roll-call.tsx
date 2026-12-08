@@ -561,7 +561,7 @@ function Solve({ puzzle }: { puzzle: RollCallPuzzle }) {
             </span>
           </div>
           <p className="mt-3 text-xs text-ink-muted">
-            Practise the {tab === "excel" ? "spreadsheet" : tab === "r" ? "R" : "pandas"} version of moves like this in the{" "}
+            Practice the {tab === "excel" ? "spreadsheet" : tab === "r" ? "R" : "pandas"} version of moves like this in the{" "}
             <Link href={tab === "excel" ? "/excel" : `/questions?lang=${tab}`} className="text-ice underline">
               {tab === "excel" ? "free Spreadsheet" : `${tab === "r" ? "R" : "Python"} questions`}
             </Link>

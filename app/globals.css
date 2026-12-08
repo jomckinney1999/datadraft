@@ -4879,7 +4879,7 @@ html[data-look="minimal"] [class*="drop-shadow"] {
   filter: none !important;
 }
 
-/* System type for headings, like the sites people practise on. */
+/* System type for headings, like the sites people practice on. */
 html[data-look="minimal"] .font-display {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.01em;

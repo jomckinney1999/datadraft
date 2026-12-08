@@ -72,7 +72,7 @@ export default function UseCases({
   const cases: UseCase[] = [
     {
       id: "practice",
-      title: "Practise questions",
+      title: "Practice questions",
       pitch: `Like LeetCode: pick a problem, write the query, get graded on the result. A new one every day, and ${questionCount} to work through.`,
       bestFor: "Best if you know a little SQL and want reps.",
       primary: { href: "/questions", label: "Question bank" },

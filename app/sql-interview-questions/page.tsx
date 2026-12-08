@@ -15,7 +15,7 @@ import { SITE_URL } from "@/lib/site";
 /**
  * The hub for the pattern guides: the page that should rank for "SQL
  * interview questions". Nine patterns, what each one asks, how many practice
- * questions sit behind it, and how to practise. Static; counts come from the
+ * questions sit behind it, and how to practice. Static; counts come from the
  * bank, so they're true the day a question ships.
  */
 
@@ -204,11 +204,11 @@ export default function SqlInterviewQuestions() {
           <Link href={EXCEL_GUIDE.path} className="font-semibold text-turf underline underline-offset-2 hover:text-ink">
             Excel
           </Link>
-          , each with every question in that language to practise on.
+          , each with every question in that language to practice on.
         </p>
 
         <section className="surface mt-10 rounded-2xl border border-panel-border bg-panel p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-bold text-ink">How to practise them</h2>
+          <h2 className="font-display text-2xl font-bold text-ink">How to practice them</h2>
           <ol className="mt-4 grid gap-4 sm:grid-cols-3">
             {[
               {
