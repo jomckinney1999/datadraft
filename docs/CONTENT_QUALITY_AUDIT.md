@@ -85,7 +85,7 @@ Nothing in this sample scored 1. Nothing in this sample scored 5. The best bank 
 
 **Lessons have one hint. Questions have three.** A stuck learner in a lesson chooses between one sentence and, on a miss, an explain that sometimes restates the right answer ("SELECT * FROM week_results returns the whole table"). The question ladder is the better design. Putting it on lessons is a product change, not a wording change, so it is a recommendation in the roadmap rather than a silent edit.
 
-**Explanations sometimes announce the answer instead of the mistake.** The grammar's good explain names what the learner likely did. `games-actually-played` is the model: a missed game is an absent row, which is why `COUNT(*)` is the injury story. Season Math (`u4`) through Data Cleaning (`sf-clean`) were rewritten this way on 2026-12-08. The other fundamentals units are still ahead.
+**Explanations sometimes announce the answer instead of the mistake.** The grammar's good explain names what the learner likely did. `games-actually-played` is the model: a missed game is an absent row, which is why `COUNT(*)` is the injury story. Season Math (`u4`) through SQL Debugging (`sf-debug`) were rewritten this way on 2026-12-08. The other fundamentals units are still ahead.
 
 **Catalog counts are not the course.** SQL Fundamentals is 36 live lessons and the catalog says 60. Python says 64 and has 12. A learner who picks a course from the big number is being sold a course that is not there. Fixing the number is a copy change in `lib/courses.ts` and `docs/COURSE-CATALOG.md`. It is not a curriculum-sequence change. It is still P1 because it is the first false thing on the courses page.
 

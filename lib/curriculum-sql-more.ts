@@ -240,7 +240,7 @@ export const SQL_MORE_UNITS: Unit[] = [
               "Change player to name in both tables first",
             ],
             1,
-            "SQL can see two columns with that name. You have to say which one.",
+            "Deleting a table throws away a sheet you still need. ORDER BY does not say which player you meant. Renaming both columns is a schema change for a query problem. Prefix the column so SQL knows which table it comes from.",
             "SELECT player FROM rosters r JOIN week_results w ON r.player = w.player;",
           ),
           fill(
@@ -248,7 +248,7 @@ export const SQL_MORE_UNITS: Unit[] = [
             ["SELECT ", null, ".player FROM rosters r JOIN week_results w ON r.player = w.player;"],
             ["r", "w", "ON", "AS"],
             ["r"],
-            "r is the alias for rosters. w would be the game log's player — same people, different role in the query.",
+            "w would be the game log's player. ON is the join rule, not a table. AS renames a column in the result. r is the roster side.",
           ),
           query(
             "This errors because player is ambiguous. Fix the SELECT list only.",
@@ -262,7 +262,7 @@ export const SQL_MORE_UNITS: Unit[] = [
             "-- your query\n",
             "SELECT r.team_name, w.week FROM rosters r JOIN week_results w ON r.player = w.player;",
             "r.team_name, w.week, and the join on r.player = w.player.",
-            "Prefixes aren't decoration. They're how you stop the next ambiguous-column error.",
+            "Leave a column bare and the next shared name errors the same way. A prefix says which table that column comes from.",
           ),
         ],
       }),
