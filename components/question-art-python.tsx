@@ -439,7 +439,7 @@ export const PYTHON_ART_TONE: Record<PythonArt, Tone> = {
   "rolling-waivers": "ice",
 };
 
-export const PYTHON_SCENES: Record<PythonArt, () => JSX.Element> = {
+export const PYTHON_SCENES: Record<PythonArt, () => React.JSX.Element> = {
   "top-scorer": TopScorer,
   "longest-gain": LongestGain,
   "roster-count": RosterCount,

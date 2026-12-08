@@ -77,7 +77,7 @@ export default function SportPicker({
   const current = value ?? chosen;
   // The last switch, for its moment; n remounts it so a quick second switch replays.
   const [fx, setFx] = useState<{ sport: Sport; n: number } | null>(null);
-  const fxTimer = useRef<number>();
+  const fxTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(fxTimer.current), []);
 
   return (

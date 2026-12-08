@@ -10,7 +10,8 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  * page lands here, because the question URL is one problem and can't become
  * another sport's daily by changing a stored preference.
  */
-export default function SportDailyPage({ params }: { params: { sport: string } }) {
+export default async function SportDailyPage({ params: paramsIn }: { params: Promise<{ sport: string }> }) {
+  const params = await paramsIn;
   const sport = isSport(params.sport) ? params.sport : "nfl";
   redirect(`/questions/${questionOfTheDay(leagueDay(), "sql", sport).id}`);
 }

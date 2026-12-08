@@ -3,7 +3,7 @@ import AppNav from "@/components/app-nav";
 import DraftRoom from "@/components/draft-room";
 import { FINISH_LABEL, parseResult } from "@/lib/draft-sim";
 
-type Props = { searchParams: { r?: string } };
+type Props = { searchParams: Promise<{ r?: string }> };
 
 const TITLE = "The Draft Room — DataDraft";
 const DESCRIPTION =
@@ -14,7 +14,8 @@ const DESCRIPTION =
  * the season, the seed and slot (so a friend gets the same bots), and the
  * record to beat, which the preview card shows.
  */
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata({ searchParams: searchParamsIn }: Props): Promise<Metadata> {
+  const searchParams = await searchParamsIn;
   const result = parseResult(searchParams.r);
   const image = result ? `/api/og/draft?r=${searchParams.r}` : "/api/og/draft";
   const title = result
@@ -34,7 +35,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
   };
 }
 
-export default function DraftPage({ searchParams }: Props) {
+export default async function DraftPage({ searchParams: searchParamsIn }: Props) {
+  const searchParams = await searchParamsIn;
   return (
     <>
       <AppNav back="/questions" backLabel="all questions" />
