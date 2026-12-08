@@ -184,14 +184,14 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 20 | Monetization | Pricing and subscription experience | Later |
 | 21 | Monetization | Payment infrastructure and entitlements | Later |
 | 22 | Monetization | AI cost controls | Next (beta parts met) |
-| 23 | Reliability and Trust | Database and backend reliability | Next |
+| 23 | Reliability and Trust | Database and backend reliability | Done |
 | 24 | Reliability and Trust | Security and privacy | Done |
 | 25 | Reliability and Trust | Performance | Next |
 | 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports live; Analytics and funnel left) |
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
+Counts: 13 Done · 0 Now · 5 Next · 10 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -481,7 +481,9 @@ Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
 
 ### Reliability and Trust
 
-**23. Database and backend reliability · Next · M**
+**23. Database and backend reliability · Done (2026-12-08) · M**
+- **Done because:** the migration log now records 0003–0006 and 0008–0012, and 0001, 0002 and 0007 are in the database by hand (verified), so the folder is the schema. `docs/BACKUPS.md` is the runbook: what would be lost and what browsers would restore, the Free plan's lack of restorable backups and its pause after a week idle, the `supabase db dump` and `psql` steps with the auth and email settings a dump doesn't carry, and the recommendation (one manual backup before the invites, weekly during the beta, Pro before selling).
+- **Left for the owner:** take the first backup before the invites (it needs the database password, which stays off this repo).
 - **Checked 2026-12-08:** `list_migrations` records 0003–0006 and 0008–0011 (under their own timestamps). 0001, 0002 and 0007 were applied by hand before the log existed; 0007's column and check are in the database (verified), so the schema matches the folder. Left: write down the backup and restore steps for the project's Supabase plan (the owner's dashboard shows which backups the plan has).
 - **Evidence:** verified: migrations are partly applied (0010 and 0011 missing), RLS policies are present on `learner_progress`, and the advisor is clean apart from leaked-password protection.
 - **Required work:**
@@ -498,7 +500,8 @@ Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
   - No client-writable column holds a limit or entitlement: `learner_progress` has no pass, timeout or ticket column; the Pass is `subscriptions` (select-only for its owner).
   - `npm audit`: every in-range fix applied (csv-parse, zod, undici, nanoid, source-map-js and the lint chain). Next went to 15.5.29 with React 19 on 2026-12-08 (the owner's call), which clears the Server Components denial-of-service advisories and the rest of Next's. Left: Next's own pinned postcss 8.4.31 (moderate/high, source-map file reads and a stringify XSS). It only reads our own stylesheets at build time, so no visitor input reaches it; an `overrides` entry can't replace it cleanly while Next pins the version, and Next 16 is the real fix. The upgrade was checked with a production build, the verifier, all 93 pages at phone and laptop width (no console or hydration errors, no sideways scroll), the eight lesson journeys, a question solve, both challenge links and the three link-preview images.
   - The data inventory is in `/privacy` (stage 27).
-- **Before a leaderboard ships:** `challenge_submissions` lets a user insert their own `points_awarded` and `is_correct`; scoring has to move to the server first. Supabase's leaked-password protection is off (a dashboard switch).
+- **Fixed 2026-12-08 (0012):** `challenge_submissions` let a signed-in user insert their own `points_awarded` and `is_correct`, which the leaderboard sums. The insert policy is gone and anon and authenticated have no write privileges on it (an insert as a member in a rolled-back transaction was refused; members can still read their own rows). The table had no rows and nothing in the app writes it, so a scoring route will write with the service role.
+- **Left:** Supabase's leaked-password protection is off (a dashboard switch).
 - **Evidence:**
   - Code: no server-side code execution, service-role use only in server routes, webhook signature checks.
   - Verified: the default broad table grants for `authenticated`.
