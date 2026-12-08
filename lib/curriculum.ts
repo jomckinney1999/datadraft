@@ -1642,7 +1642,7 @@ export const COURSE = {
               bank: ["JOIN", "ON", "WHERE", "AND"],
               answer: ["JOIN", "ON"],
               explain:
-                "JOIN names the second table. ON states the matching rule.",
+                "WHERE only filters rows you already have. It cannot pull in the second sheet. JOIN names that sheet, and ON is the rule for which rows belong together.",
             },
             {
               type: "query",
@@ -1742,7 +1742,7 @@ export const COURSE = {
               bank: ["r", "w", "AS r", "rosters"],
               answer: ["r", "w"],
               explain:
-                "The alias goes right after the table name.",
+                "The letter sits immediately after the table. AS renames a column in the result, and each table needs its own letter.",
             },
             {
               type: "query",
@@ -1754,7 +1754,7 @@ export const COURSE = {
               orderMatters: false,
               hint: "Join the game log on the shared player column. Keep 2024, and keep games over 25. The points live on the game log.",
               explain:
-                "Aliases make it obvious which table each filter hits.",
+                "The season and the points live on the game log. Filter the roster for them and the column is not there.",
             },
             {
               type: "query",
@@ -1846,7 +1846,7 @@ export const COURSE = {
               bank: ["LEFT JOIN", "AND", "JOIN", "WHERE"],
               answer: ["LEFT JOIN", "AND"],
               explain:
-                "LEFT JOIN keeps all ten; season and week ride in ON with AND.",
+                "A plain JOIN drops the player who sat that week. WHERE on the season throws that blank row out again, because a missing week is not equal to 2024. LEFT JOIN keeps him, and the season test belongs in ON.",
             },
             {
               type: "query",
@@ -1858,7 +1858,7 @@ export const COURSE = {
               orderMatters: false,
               hint: "LEFT JOIN, and keep the season/week conditions inside ON with AND — not in a WHERE.",
               explain:
-                "Ten rows every time — even when someone missed the game.",
+                "A plain JOIN drops the player who sat. Put the week test in WHERE and the blank row disappears again, because a missing week is not equal to 2.",
             },
           ],
         },
@@ -1941,7 +1941,7 @@ export const COURSE = {
               orderMatters: false,
               hint: "Finish it with WHERE r.player IS NULL.",
               explain:
-                `${FACTS.league.undrafted} names — everyone nobody drafted. Same shape answers “who hasn't done X” anywhere.`,
+                "Leave off the test for a blank match and the list includes players who were drafted. A plain JOIN never returns the missing names, because those rows have nothing to pair with.",
             },
             {
               type: "query",
@@ -1953,7 +1953,7 @@ export const COURSE = {
               orderMatters: false,
               hint: "Same shape as the last one. The other table is the waiver wire. Keep the roster rows that find no match.",
               explain:
-                `All ${FACTS.league.drafted} — a drafted player is never on the wire, which is the whole point of a wire. Same pattern, new question.`,
+                "Start from the roster. A player who also appears on the wire is a match, so the blank wire side is the one you want to keep.",
             },
           ],
         },
@@ -2009,7 +2009,7 @@ export const COURSE = {
               ],
               answer: 1,
               explain:
-                "Join first, then group — so you can mix columns from both sides.",
+                "Group the game log first and the fantasy team is already gone. The join has to build the wide rows before the groups can collapse them.",
             },
             {
               type: "query",
@@ -2022,7 +2022,7 @@ export const COURSE = {
               orderMatters: true,
               hint: "JOIN, WHERE w.season = 2024, GROUP BY r.team_name, ORDER BY total DESC.",
               explain:
-                `${FACTS.league.leader.team} leads; one query covers the whole season.`,
+                "Leave the season off and every year lands in the same team total. Skip GROUP BY and the five teams collapse into one number. Sort smallest first and the quietest team sits on top.",
             },
             {
               type: "query",
@@ -2034,7 +2034,7 @@ export const COURSE = {
               orderMatters: true,
               hint: "Group by r.player instead of team, then ORDER BY total DESC LIMIT 1.",
               explain:
-                `${FACTS.league.topRostered.player} — change the GROUP BY and the same join answers a new question.`,
+                "Group by the team and you get a team total, not a player. Leave the cutoff off and the whole roster comes back. Sort smallest first and the quietest player sits on top.",
             },
             {
               type: "query",
@@ -2046,7 +2046,7 @@ export const COURSE = {
               orderMatters: false,
               hint: "Add AND w.fantasy_pts >= 25 to the WHERE, then GROUP BY r.team_name with COUNT(*).",
               explain:
-                "Join, filter, group, count — the shape of most real reports.",
+                "The 25-point test belongs on each game, before the groups exist. COUNT(*) then counts those games. Group by the team, or every boom week in the league becomes one number.",
             },
           ],
         },
