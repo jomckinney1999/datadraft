@@ -8,7 +8,7 @@ import { sportDuel } from "@/lib/sport-duel";
 import { isSport, type Sport } from "@/lib/sport";
 import { SportOnly } from "@/components/sport-picker";
 
-type Props = { searchParams: { r?: string; sport?: string } };
+type Props = { searchParams: Promise<{ r?: string; sport?: string }> };
 
 const TITLE = "Stat Duel — DataDraft";
 const DESCRIPTION =
@@ -20,7 +20,8 @@ const DESCRIPTION =
  * Reading the link makes this page render per request, which is cheap — the
  * duel is a few milliseconds of arithmetic over pinned data.
  */
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata({ searchParams: searchParamsIn }: Props): Promise<Metadata> {
+  const searchParams = await searchParamsIn;
   const result = parseDuelResult(searchParams.r);
   const image = result ? `/api/og/duel?r=${searchParams.r}` : `/api/og/duel?d=${leagueDay()}`;
   const title = result ? `Stat Duel #${result.number}: ${result.score}/5. Can you beat it?` : TITLE;
@@ -39,7 +40,8 @@ export function generateMetadata({ searchParams }: Props): Metadata {
   };
 }
 
-export default function DuelPage({ searchParams }: Props) {
+export default async function DuelPage({ searchParams: searchParamsIn }: Props) {
+  const searchParams = await searchParamsIn;
   // Resolved on the server, never in the browser, so every visitor and the
   // server agree on today's five.
   const day = leagueDay();

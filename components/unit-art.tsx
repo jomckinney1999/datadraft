@@ -1927,7 +1927,7 @@ function LeaveSqlite() {
   );
 }
 
-const SCENES: Record<string, { tone: Tone; Scene: () => JSX.Element }> = {
+const SCENES: Record<string, { tone: Tone; Scene: () => React.JSX.Element }> = {
   "st-spread": { tone: "ice", Scene: BoxPlot },
   "st-relate": { tone: "turf", Scene: ScatterProof },
   "vz-build": { tone: "gold", Scene: CraneChart },

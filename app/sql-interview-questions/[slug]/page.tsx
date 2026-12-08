@@ -87,7 +87,8 @@ export function generateStaticParams() {
   return [...PATTERN_GUIDES, ...TOPIC_GUIDES].map((g) => ({ slug: g.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsIn }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsIn;
   const view = viewFor(params.slug);
   if (!view) return {};
   const { guide } = view;
@@ -103,7 +104,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function PatternGuidePage({ params }: { params: { slug: string } }) {
+export default async function PatternGuidePage({ params: paramsIn }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsIn;
   const view = viewFor(params.slug);
   if (!view) notFound();
   const { guide, prev, next } = view;
