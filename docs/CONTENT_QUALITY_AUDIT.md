@@ -22,7 +22,9 @@ The problem is unevenness, and it is worst in the first lessons a person sees an
 
 | Item | Where | Overall | What is wrong | What is fine |
 |---|---|---:|---|---|
-| `u1-l1` Meet the Stat Sheet | `lib/curriculum.ts` | **2**, before the 8 Dec rewrite | Eight brief steps before a single try. The grammar allows about 40 words for the hook. This lesson spent three steps on "what you're here to do," "what to expect," and "where this course sits." Film cards then repeated row, column, and `SELECT *`. Two exercises in a row were "every column, every row" on a different table. The query hint was the answer. | Rewritten the same day: four beats, one query try, hint does not contain the statement. The grain question stayed. Re-score after it is read on the live lesson page. |
+| `u1-l1` Meet the Stat Sheet | `lib/curriculum.ts` | **2**, before the 8 Dec rewrite | Eight brief steps before a single try. The grammar allows about 40 words for the hook. This lesson spent three steps on "what you're here to do," "what to expect," and "where this course sits." Film cards then repeated row, column, and `SELECT *`. Two exercises in a row were "every column, every row" on a different table. The query hint was the answer. | Rewritten the same day: four beats, one query try, hint does not contain the statement. The grain question stayed. Checked in the browser the same day. |
+| `u1-l2` Pick Your Columns | `lib/curriculum.ts` | **3** | Film teaches `AS` and arithmetic, which the tries never use. The second query is the same move on another table. Its hint names both columns and the table. The first query's explain talks about speed, not the miss. | Two beats, a real reason to drop the star, and the first hint does not contain the statement. Comma-as-alias in the first explain is correct. Not rewritten. |
+| `u1-l3` Just a Quick Look | `lib/curriculum.ts` | **2**, before the same-day hint fix | The last hint was the answer: "SELECT * plus LIMIT 3." The fill explain only restated `LIMIT 10`. The walk-in named `week_results` and did not show the peek. | The idea is one clause, the `ORDER BY` film card is the right warning, and the keys were left alone. Hint, two explains, and a three-row preview were rewritten. |
 | `u8-l1` Averages Lie | `lib/curriculum.ts` | **3** | Opens with the same three orientation steps as `u1-l1` ("What you're here to do," "What to expect," "Where this course sits"). "Picture five weeks" is a dressed-up "imagine." The film card repeats the intro. | 4, 5, 6, 7, 48 is a real teaching example. Mean 14 and median 6 are right, and the point (report both) transfers off football. |
 | `week-3-hammer` | `lib/questions.ts` | **4** | The prompt is "Settle it." The actual task is only in `ask` and `returns`. "Settle it" shows up on more than one question. | The ask is one player, one week, one season. The hint says filter, then sort, then stop. The explain says why `LIMIT` without `ORDER BY` is wrong. Key was checked on 2026-12-07. |
 | `rough-afternoon` | `lib/questions.ts` | **3** | "In the table" never names `week_results`. "Somebody started these guys" is flavour with no decision attached. A learner can sort the wrong column and still feel they followed the prompt. | `returns` names the tie-break. The hint points at sort direction. The explain distinguishes `ASC` and `DESC`. |
@@ -55,7 +57,7 @@ Nothing in this sample scored 1. Nothing in this sample scored 5. The best bank 
 
 ## Not scored, and not claimed
 
-- Every lesson except `u1-l1` and `u8-l1`.
+- Every SQL Fundamentals lesson after `u1`. `u1-l1`, `u1-l2`, and `u1-l3` were read on 2026-12-08. `u8-l1` was read with the first sample. `f2` is next.
 - Every question except the six named above.
 - Guides, teasers, Rapid Fire, arcade, cases, the data challenge, and project steps other than the one chart step.
 - Whether Ask Coach's generated reply matches this standard. A live call on 2026-12-08 returned a tip. That tip was not reviewed as curriculum.

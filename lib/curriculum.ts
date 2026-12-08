@@ -516,6 +516,8 @@ export const COURSE = {
           body: "Put LIMIT and a number at the end. The database stops once it has that many rows. It's the first thing most people type on a new table.",
           code: "SELECT * FROM week_results LIMIT 3;",
           note: "LIMIT goes last. It's about how much you get back — so it's the final word.",
+          previewSql: "SELECT * FROM week_results LIMIT 3;",
+          previewCaption: "Three rows. The rest of the sheet stays put.",
         },
       ],
             setup:
@@ -565,7 +567,8 @@ export const COURSE = {
               parts: ["SELECT * FROM week_results ", null, " ", null, ";"],
               bank: ["LIMIT", "10", "CAP", "TEN"],
               answer: ["LIMIT", "10"],
-              explain: "LIMIT 10 — the keyword, then the number.",
+              explain:
+                "CAP and TEN are not the words SQL knows. The clause is LIMIT, then the number of rows, 10.",
             },
             {
               type: "query",
@@ -576,7 +579,7 @@ export const COURSE = {
               orderMatters: true,
               hint: "Two columns, then LIMIT 5 at the end.",
               explain:
-                "LIMIT goes after FROM (and any other clauses). Always last.",
+                "A LIMIT in the middle never runs. The database wants it after the table, as the last clause.",
             },
             {
               type: "mc",
@@ -597,7 +600,7 @@ export const COURSE = {
               starter: "SELECT ",
               expected: "SELECT * FROM rosters LIMIT 3;",
               orderMatters: true,
-              hint: "SELECT * plus LIMIT 3.",
+              hint: "Every column, then stop after three rows. LIMIT is the last word.",
               explain:
                 "Heads up: without ORDER BY, “first 3” just means whatever the database reaches first — not the best 3.",
             },
