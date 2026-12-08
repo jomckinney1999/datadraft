@@ -171,8 +171,8 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 7 | Core Experience | Password recovery and account security | Done |
 | 8 | Core Experience | Profiles and account settings | Later |
 | 9 | Core Experience | Cross-device progress sync | Done |
-| 10 | Core Experience | Course catalogue and discovery | Later |
-| 11 | Core Experience | Lesson experience | Later |
+| 10 | Core Experience | Course catalogue and discovery | Done |
+| 11 | Core Experience | Lesson experience | Done |
 | 12 | Core Experience | Coding workspace and execution | Done |
 | 13 | Core Experience | Challenge grading and feedback | Done |
 | 14 | Core Experience | Progress, achievements and history | Later |
@@ -184,14 +184,14 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 20 | Monetization | Pricing and subscription experience | Later |
 | 21 | Monetization | Payment infrastructure and entitlements | Later |
 | 22 | Monetization | AI cost controls | Next (beta parts met) |
-| 23 | Reliability and Trust | Database and backend reliability | Later |
-| 24 | Reliability and Trust | Security and privacy | Later |
-| 25 | Reliability and Trust | Performance | Later |
+| 23 | Reliability and Trust | Database and backend reliability | Next |
+| 24 | Reliability and Trust | Security and privacy | Done |
+| 25 | Reliability and Trust | Performance | Next |
 | 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports live; Analytics and funnel left) |
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 9 Done · 0 Now · 4 Next · 15 Later (updated 2026-12-08).
+Counts: 12 Done · 0 Now · 6 Next · 10 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -339,7 +339,8 @@ Counts: 9 Done · 0 Now · 4 Next · 15 Later (updated 2026-12-08).
 - **Acceptance:** lessons, solved questions, streak and attempts made on browser A appear on browser B after one reload.
 - **Testing:** the two-browser test in the beta script.
 
-**10. Course catalogue and discovery · Later · S**
+**10. Course catalogue and discovery · Done (2026-12-08) · S**
+- **Done because:** the home page's rail, `/learn` and each course brief now count live lessons from `lib/lesson-index.generated.ts` (which the verifier checks against the curriculum). The planned sizes they showed before were far off (Python read 64 lessons and 14 hours with 12 live). Hour estimates are gone, since nothing on a roadmap counts them. Blurbs that name a number were checked (SQL Fundamentals' "sixteen modules" is 16 units).
 - **Evidence:**
   - Verified: catalogue labels say what runs (curriculum Stage 5).
   - Code: the rail shows planned lesson counts.
@@ -348,7 +349,8 @@ Counts: 9 Done · 0 Now · 4 Next · 15 Later (updated 2026-12-08).
 - **Acceptance:** every number on a course card can be counted on its roadmap.
 - **Testing:** the verifier.
 
-**11. Lesson experience · Later · M**
+**11. Lesson experience · Done (2026-12-08) · M**
+- **Done because (Playwright on a local production build, a fresh browser per lesson, answers typed from the keys):** one lesson per exercise type played to the finish, every play right first time, and each completion saved to progress with its XP: u11-l1 (multiple choice), u5-l1 (fill, SQL), u15-l1 (Excel formula), pb-start-l1 (DAX), vz-build-l1 and vz-story-l3 (Viz Builder, built by clicking fields onto shelves), u13-l1 (Python in Pyodide), r-wrangle-l1 (R in WebR). Found and fixed: a unit opened by link read "Locked" in the lesson outline while you played it. Resume across devices rides on stage 9's sync, tested there.
 - **Evidence:** the earlier audit played a lesson. Every lesson has a walk-in (CLAUDE.md). Lesson resume is local only.
 - **Required work:** click through one lesson of each exercise type, and check that resume works after sync.
 - **Dependencies:** 9.
@@ -479,7 +481,8 @@ Counts: 9 Done · 0 Now · 4 Next · 15 Later (updated 2026-12-08).
 
 ### Reliability and Trust
 
-**23. Database and backend reliability · Later · M**
+**23. Database and backend reliability · Next · M**
+- **Checked 2026-12-08:** `list_migrations` records 0003–0006 and 0008–0011 (under their own timestamps). 0001, 0002 and 0007 were applied by hand before the log existed; 0007's column and check are in the database (verified), so the schema matches the folder. Left: write down the backup and restore steps for the project's Supabase plan (the owner's dashboard shows which backups the plan has).
 - **Evidence:** verified: migrations are partly applied (0010 and 0011 missing), RLS policies are present on `learner_progress`, and the advisor is clean apart from leaked-password protection.
 - **Required work:**
   - A migration ledger: every file in `supabase/migrations` is applied and recorded.
@@ -488,7 +491,14 @@ Counts: 9 Done · 0 Now · 4 Next · 15 Later (updated 2026-12-08).
 - **Acceptance:** `list_migrations` matches the folder, and the backup and restore steps are written down.
 - **Testing:** compare the two lists.
 
-**24. Security and privacy · Later · M**
+**24. Security and privacy · Done (2026-12-08) · M**
+- **Done because:**
+  - A3 is fixed (the Coach meter is server-only).
+  - Grants reviewed: RLS is on for every table; the two views run as the caller. As `anon` (a probe in a rolled-back transaction) every private table returns 0 rows, `coach_usage` and `weekly_challenges.answer` aren't selectable, and table UPDATE privileges have no policy to use. `profiles` holds only id, username and created_at.
+  - No client-writable column holds a limit or entitlement: `learner_progress` has no pass, timeout or ticket column; the Pass is `subscriptions` (select-only for its owner).
+  - `npm audit`: every in-range fix applied (csv-parse, zod, undici, nanoid, source-map-js and the lint chain). Left: Next 14.2.35 (the last 14.x) and its bundled postcss. Not used here: Server Actions, rewrites, the Pages Router, a self-hosted image optimiser. The Server Components denial-of-service advisories do apply, and only Next 15.5+ fixes them: a major upgrade, owner's call.
+  - The data inventory is in `/privacy` (stage 27).
+- **Before a leaderboard ships:** `challenge_submissions` lets a user insert their own `points_awarded` and `is_correct`; scoring has to move to the server first. Supabase's leaked-password protection is off (a dashboard switch).
 - **Evidence:**
   - Code: no server-side code execution, service-role use only in server routes, webhook signature checks.
   - Verified: the default broad table grants for `authenticated`.
@@ -501,7 +511,10 @@ Counts: 9 Done · 0 Now · 4 Next · 15 Later (updated 2026-12-08).
 - **Acceptance:** no client-writable column controls a limit or entitlement, and the data inventory is published in the privacy notice.
 - **Testing:** an RLS probe script.
 
-**25. Performance · Later · S**
+**25. Performance · Next · S**
+- **Measured 2026-12-08 (Lighthouse 12, mobile, production):** home 72 (LCP 3.2 s, TBT 570 ms), a question 87 (3.3 s, 250 ms), the dashboard 91 (3.1 s, 40 ms), `/questions` 65 (4.0 s, 850 ms); accessibility 100/100/97/100, the 97 being the dashboard's stat-board dots (now 24px targets). Every LCP element is text, painted at first paint. Under 4x CPU and slow 4G in Playwright, first paint was 1.3 s on a question and 3.4 s on the home page.
+- **Fixed:** `/questions` drew all ~300 question scenes inline (1.9 MB HTML, 18,400 nodes). It now draws twelve and the rest on scroll (`LazySlot`): 94 KB compressed instead of 176, 6,400 nodes, blocking time 850 to 460 ms on a local build.
+- **Left:** LCP is over 2.5 s on Lighthouse's simulated mid phone. The home page's weight is its long scroll and its drawn art; a real-phone check (Vercel Speed Insights, or a phone on 4G) should decide whether more is worth doing.
 - **Evidence:** page weights were measured on 2026-10-05 (CLAUDE.md). `/questions` renders the whole bank (verified, 60k px on a phone).
 - **Required work:** Lighthouse on home, a question and the dashboard on production, and decide whether to paginate the bank.
 - **Dependencies:** none.
