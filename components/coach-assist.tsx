@@ -77,7 +77,12 @@ export default function CoachAssist(props: Props) {
           {loading && (
             <p className="font-mono text-[11px] text-ink-muted">Coach is thinking…</p>
           )}
-          {!loading && text && <p>{text}</p>}
+          {!loading && text && (
+            <>
+              <p>{text}</p>
+              <p className="mt-1.5 font-mono text-[10px] text-ink-muted">AI-written, so it can be wrong. <a href="/privacy#coach" className="underline">What&apos;s sent</a></p>
+            </>
+          )}
           {!loading && err && (
             <p className="font-mono text-[11px] text-ink-muted">{err}</p>
           )}

@@ -484,6 +484,13 @@ export default function AccountPage() {
                           ? "Email me a link"
                           : "Sign in"}
                 </button>
+                {mode === "signup" && (
+                  <p className="text-xs leading-relaxed text-ink-muted">
+                    By creating an account you agree to the{" "}
+                    <Link href="/terms" className="underline hover:text-turf">Terms</Link> and how we handle your data in the{" "}
+                    <Link href="/privacy" className="underline hover:text-turf">Privacy notice</Link>.
+                  </p>
+                )}
               </form>
 
               {(providers.google || providers.github) && (mode === "login" || mode === "signup") && (

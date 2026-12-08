@@ -2,9 +2,9 @@
  * The footer, as a map of the site rather than a copyright line.
  *
  * Three columns: what you can do, where the data lives, and what it is
- * built on. Nothing here links to a page that does not exist yet — the
- * legal drafts in docs/ are drafts, and a footer link to a policy that has
- * not been reviewed is a promise the site cannot keep.
+ * built on. Nothing here links to a page that does not exist yet. Privacy
+ * and Terms are the beta pages (/privacy, /terms); the fuller drafts in
+ * docs/legal/ stay unlinked until they're reviewed.
  */
 
 import Link from "next/link";
@@ -117,7 +117,14 @@ export default function SiteFooter() {
             © {new Date().getFullYear()} DataDraft · free beta ·{" "}
             <a href={feedbackHref()} className="underline hover:text-turf">
               Feedback &amp; support: {SUPPORT_EMAIL}
-            </a>
+            </a> ·{" "}
+            <Link href="/privacy" className="underline hover:text-turf">
+              Privacy
+            </Link>{" "}
+            ·{" "}
+            <Link href="/terms" className="underline hover:text-turf">
+              Terms
+            </Link>
           </p>
           <p className="font-mono text-[11px] text-ink-muted">
             Real NFL data from nflverse. No logos, no likenesses, no invented

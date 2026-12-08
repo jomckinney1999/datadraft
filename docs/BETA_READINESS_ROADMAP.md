@@ -130,7 +130,7 @@ Classifications:
 | A4 | P1 | ~~Sign-in on `/account` sits 1,680 px down on a phone, after a second, unrelated email field~~ **Fixed 2026-12-07:** the sign-in card comes first while signed out (263 px on a phone, 240 on a laptop, verified) | Measured (verified) | 1, 6 |
 | A5 | P1 | ~~No support contact, feedback form or bug report path~~ **Built 2026-12-07 (mailto to the beta inbox), live since 2026-12-08** | Code search, no route (verified) | 18 |
 | A6 | P1 | ~~No frontend or backend error reporting, so real users' failures are invisible~~ **Built 2026-12-08:** browser errors go to the Vercel logs as `[client-error]` lines. Live once merged | Code search (verified) | 26 |
-| A7 | P1 | No published privacy notice or terms while collecting emails | `docs/legal` DRAFT, nothing in `app/` (verified) | 27 |
+| A7 | P1 | ~~No published privacy notice or terms while collecting emails~~ **Beta pages built 2026-12-08 (`/privacy`, `/terms`), published once the owner has reviewed them** | `docs/legal` DRAFT, nothing in `app/` (verified) | 27 |
 | A8 | P1 | Coach production state unknown. When it's off, it says so politely; when it's on, signed-out limits are per IP in memory | Code; prod unreachable from here | 19 |
 | A9 | P0 (before selling only) | Paid entitlements are client-side and the paid paths have never run | Code and CLAUDE.md | 21 |
 | A10 | P1 | ~~In the Minimal look, the sign-up intro (and case briefings, the mock-screen intro and the welcome tour) showed a blank speech bubble.~~ **Fixed 2026-12-07:** the rule meant to hide bubble tails (`.cutscene-bubble > [aria-hidden]`) also hid the spoken line, so it's now `> span[aria-hidden]`. Verified in a browser | Owner's screenshot | 1 |
@@ -187,11 +187,11 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 23 | Reliability and Trust | Database and backend reliability | Later |
 | 24 | Reliability and Trust | Security and privacy | Later |
 | 25 | Reliability and Trust | Performance | Later |
-| 26 | Reliability and Trust | Monitoring, analytics, error reporting | **Now** |
-| 27 | Reliability and Trust | Legal, policies, launch readiness | Later |
+| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports live; Analytics and funnel left) |
+| 27 | Reliability and Trust | Legal, policies, launch readiness | **Now** |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 7 Done · 1 Now · 2 Next · 18 Later (updated 2026-12-08).
+Counts: 7 Done · 1 Now · 3 Next · 17 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -502,12 +502,13 @@ Counts: 7 Done · 1 Now · 2 Next · 18 Later (updated 2026-12-08).
 - **Acceptance:** LCP under 2.5 s on a mid phone for those three pages.
 - **Testing:** Lighthouse.
 
-**26. Monitoring, analytics, error reporting · Now · S** (P1, pull forward)
+**26. Monitoring, analytics, error reporting · Next · S** (P1, pull forward)
 - **Built 2026-12-08:**
   - `POST /api/report-error` prints one `[client-error]` JSON line to the Vercel logs: the kind (error, rejection, route), message, top of the stack, path without the query string, Next's digest, the user agent and the build's commit. Anything shaped like an email is masked, every field is clipped, bodies over 8 KB are refused, and one IP can send ten a minute.
   - `components/error-reporter.tsx` (in the root layout) reports uncaught errors and unhandled rejections, skipping "Script error.", ResizeObserver's loop warning and browser extensions. `app/error.tsx` reports a page that threw, with its digest. `lib/report-error.ts` sends each message once per page load and at most eight, by `sendBeacon`.
   - Tested on a local production build: two deliberate errors plus a repeat made two log lines, the address in the message read `[email]`, `?x=secret` didn't appear, the 11th post in a minute got 429, and a non-JSON body got 400 (429 there, as it came after the limit).
-- **Left before Done:** merge, throw one on production and find it with `vercel logs` or the dashboard's Logs tab (searching `[client-error]`); the owner enables Analytics; the signup / first-solve / day-7 funnel.
+- **Live 2026-12-08 (PR #30):** a test report posted to production was found in the Vercel Logs tab by the owner.
+- **Left before Done:** the owner enables Analytics; the signup / first-solve / day-7 funnel.
 - **Evidence (before):** no error reporting (verified). Vercel Analytics is in the code, and whether it's enabled is unknown.
 - **Required work:**
   - A small `/api/report-error` endpoint that logs the message, path and build to Vercel logs from `app/error.tsx` and `window.onerror`, with no extra service needed.
@@ -517,8 +518,14 @@ Counts: 7 Done · 1 Now · 2 Next · 18 Later (updated 2026-12-08).
 - **Acceptance:** a thrown error in the browser appears in `vercel logs`, and the funnel is readable in Analytics.
 - **Testing:** throw one on purpose.
 
-**27. Legal, policies, launch readiness · Later · M** (P1 for beta)
-- **Evidence:** DRAFT policies in `docs/legal`, nothing published (verified).
+**27. Legal, policies, launch readiness · Now · M** (P1 for beta)
+- **Built 2026-12-08, waiting on the owner's review before it's published:**
+  - `/privacy`, a beta privacy notice written from what the site does today: what stays in the browser, what an account stores (email, hashed password, Google/GitHub's email, name and picture link, progress, the Coach count), what Coach sends to OpenAI and when, the waitlist and feedback, analytics, error reports and server logs, cookies (sign-in only; Google's on the account page), every service that handles data (Vercel, Supabase, Brevo, OpenAI, Google, GitHub) and the hotlinked image and runtime hosts, deleting the account, security, under-13s, changes and contact.
+  - `/terms`, short beta terms: free and nothing for sale, 13+, one account per person, fair use, what's yours and what's ours (and each data source's terms), no affiliation with the leagues, AI replies can be wrong, not betting/financial/career advice, as-is with liability capped at $50, Virginia law, contact.
+  - Both linked from the footer and the sitemap, and from the account page's Create account form. Coach's replies now carry "AI-written, so it can be wrong" with a link to what's sent.
+  - Contact is the beta inbox throughout. The pages don't name the owner or give a postal address (the docs/legal drafts do); that's the owner's call.
+  - Checked at 390 and 1280 px: one h1 and main each, no sideways scroll.
+- **Evidence (before):** DRAFT policies in `docs/legal`, nothing published (verified).
 - **Required work:**
   - The owner reviews the privacy policy draft and publishes a short beta privacy notice and terms.
   - A contact address.
