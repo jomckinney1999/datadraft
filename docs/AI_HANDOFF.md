@@ -16,7 +16,7 @@ The live handoff between Claude Code and Grok Build. Put the newest entry first.
 
 **Shipped the same day:** `u1-l1` in `lib/curriculum.ts`. Four walk-in beats instead of eight. The waiver-wire hint no longer contains the statement. The duplicate rosters query was removed. The lesson id and the remaining keys are unchanged.
 
-**Still open:** CQ-2 continues at `u3`. `u2` is scored. All three lessons were a 2 because a hint wrote the filter. Those hints were rewritten. The last prompt no longer calls quarterbacks pass catchers. Keys were not. Claude Code still owns auth, UI, infrastructure, and launch readiness.
+**Still open:** CQ-2 continues at the null lessons (`sf-null`). `u3` is scored. Both lessons were a 2 because the hint was the `ORDER BY`. Those hints were rewritten. Keys were not. Claude Code still owns auth, UI, infrastructure, and launch readiness.
 
 ## 2026-12-07 (evening) · Claude Code · Beta stages 1, 5, 18
 

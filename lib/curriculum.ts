@@ -993,6 +993,8 @@ export const COURSE = {
           body: "Name a column to sort by and the order stops being an accident. Smallest first is the default. DESC flips it to biggest first — what you want almost every time you're ranking anything.",
           code: "SELECT player, fantasy_pts FROM week_results ORDER BY fantasy_pts DESC;",
           note: "Clause order is fixed: WHERE first, then ORDER BY, then LIMIT. Filter, then sort, then cut.",
+          previewSql: "SELECT player, week, fantasy_pts FROM week_results ORDER BY fantasy_pts DESC LIMIT 5;",
+          previewCaption: "highest scoring weeks first",
         },
       ],
             setup:
@@ -1055,7 +1057,7 @@ export const COURSE = {
               bank: ["ORDER BY", "DESC", "SORT", "ASC"],
               answer: ["ORDER BY", "DESC"],
               explain:
-                "ORDER BY fantasy_pts DESC puts the biggest games on top.",
+                "SORT is not the SQL word. ASC would put the quietest week on top. Biggest first is ORDER BY, then DESC.",
             },
             {
               type: "query",
@@ -1064,9 +1066,9 @@ export const COURSE = {
               starter: "SELECT * FROM waiver_wire\n",
               expected: "SELECT * FROM waiver_wire ORDER BY trend DESC;",
               orderMatters: true,
-              hint: "ORDER BY trend DESC.",
+              hint: "Sort the trend column, biggest first. DESC is the word that flips the default.",
               explain:
-                "Sorting turns raw rows into a priority list you can act on.",
+                "Leave DESC off and the coldest trends come first. The column is trend.",
             },
             {
               type: "query",
@@ -1076,9 +1078,9 @@ export const COURSE = {
               expected:
                 "SELECT player, pct_rostered FROM waiver_wire ORDER BY pct_rostered ASC;",
               orderMatters: true,
-              hint: "ASC is smallest-first. It's also the default, so ORDER BY pct_rostered alone works too.",
+              hint: "Smallest rostered percentage first. That direction is the default, so you do not need a word to flip it.",
               explain:
-                "Lowest rostered percentage first — that's where the unclaimed players are.",
+                "DESC would put the most-rostered names first, which is the opposite of unclaimed.",
             },
             {
               type: "mc",
@@ -1111,6 +1113,8 @@ export const COURSE = {
           body: "That order is the whole lesson. LIMIT doesn't pick the best rows — it just stops early. Cut before you sort and you get an arbitrary handful, sorted among themselves. It looks fine. It's wrong.",
           code: "SELECT player, fantasy_pts FROM week_results ORDER BY fantasy_pts DESC LIMIT 3;",
           note: "Sorting on a second column breaks ties in the first, so two equal rows don't swap places between runs.",
+          previewSql: "SELECT player, fantasy_pts FROM week_results ORDER BY fantasy_pts DESC LIMIT 3;",
+          previewCaption: "the 3 biggest weeks in the data",
         },
       ],
             setup:
@@ -1158,9 +1162,9 @@ export const COURSE = {
               expected:
                 "SELECT player, week, fantasy_pts FROM week_results WHERE season = 2023 ORDER BY fantasy_pts DESC, player, week LIMIT 5;",
               orderMatters: true,
-              hint: "ORDER BY fantasy_pts DESC, player, week — then LIMIT 5 at the very end.",
+              hint: "Three sort keys. Points first, biggest first, then the player's name, then the week. Cut to five only after the sort.",
               explain:
-                "WHERE narrows to 2023, ORDER BY ranks, LIMIT trims. That clause order never changes.",
+                "If LIMIT comes before ORDER BY, the query does not run. Sort ascending and you get the five quietest games of 2023, not the highlight reel.",
             },
             {
               type: "fill",
@@ -1200,9 +1204,9 @@ export const COURSE = {
               expected:
                 "SELECT season, week, fantasy_pts FROM week_results WHERE player = 'Travis Kelce' ORDER BY fantasy_pts, season, week LIMIT 3;",
               orderMatters: true,
-              hint: "No DESC needed — ascending is the default. ORDER BY fantasy_pts, season, week LIMIT 3.",
+              hint: "Lowest points first, which is the default direction. Then season, then week. Stop after three.",
               explain:
-                "Ascending finds the floor games — same pattern as top-N, flipped.",
+                "DESC would give his three biggest games. Season and week only matter when the points tie.",
             },
           ],
         },
