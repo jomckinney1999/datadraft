@@ -466,7 +466,9 @@ function LeagueBoards({ boards, partial }: { boards: LiveBoard[]; partial: boole
           {board.label}
           {partial ? " so far" : ""}
         </p>
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Stat boards">
+        {/* Each dot sits in a 24px button so it can be tapped (WCAG
+            target size); the dot itself stays small. */}
+        <div className="-my-2 flex items-center" role="tablist" aria-label="Stat boards">
           {boards.map((b, i) => (
             <button
               key={b.id}
@@ -475,10 +477,15 @@ function LeagueBoards({ boards, partial }: { boards: LiveBoard[]; partial: boole
               aria-selected={i === index}
               aria-label={b.label}
               onClick={() => setIndex(i)}
-              className={`h-1.5 w-4 rounded-full transition-colors ${
-                i === index ? "bg-turf" : "bg-panel-border hover:bg-ink-muted"
-              }`}
-            />
+              className="group grid h-6 w-6 place-items-center"
+            >
+              <span
+                aria-hidden
+                className={`h-1.5 w-4 rounded-full transition-colors ${
+                  i === index ? "bg-turf" : "bg-panel-border group-hover:bg-ink-muted"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

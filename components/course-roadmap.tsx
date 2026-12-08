@@ -148,7 +148,7 @@ export default function CourseRoadmap({
 
   const courseIntro = introFor(moduleId);
   const course = COURSES.find((c) => c.moduleId === moduleId);
-  const courseHours = course?.hours;
+  const liveLessonCount = liveUnits.reduce((n, u) => n + u.lessons.length, 0);
 
   const gateLabel =
     completedCount === 0
@@ -297,7 +297,7 @@ export default function CourseRoadmap({
               <CourseIntro
                 intro={courseIntro}
                 courseTitle={title}
-                hours={courseHours}
+                lessons={liveLessonCount}
                 started={completedCount > 0}
               />
             )}
