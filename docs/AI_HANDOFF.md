@@ -16,7 +16,7 @@ The live handoff between Claude Code and Grok Build. Put the newest entry first.
 
 **Shipped the same day:** `u1-l1` in `lib/curriculum.ts`. Four walk-in beats instead of eight. The waiver-wire hint no longer contains the statement. The duplicate rosters query was removed. The lesson id and the remaining keys are unchanged.
 
-**Still open:** CQ-6 is next: lesson hints that paste the finished query. CQ-5's first list is done. SQL prompts name the columns, and the Python and R tasks no longer say "in df." Keys were not changed. Claude Code still owns auth, UI, infrastructure, and launch readiness.
+**Still open:** CQ-7 is next: lesson explains that only restate the right answer. Do that per unit, not as one repo-wide rewrite. CQ-6 is done: hints that pasted the finished query now name the idea. Keys were not changed. Claude Code still owns auth, UI, infrastructure, and launch readiness.
 
 ## 2026-12-07 (evening) · Claude Code · Beta stages 1, 5, 18
 
