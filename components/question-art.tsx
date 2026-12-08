@@ -287,6 +287,10 @@ export const ART_TONE: Record<QuestionArt, Tone> = {
   "three-and-out": "gold",
   "field-marker": "turf",
   "scoring-drive": "ice",
+  "opening-day": "gold",
+  "home-house": "turf",
+  "monday-night": "ice",
+  "lineup-card": "turf",
 };
 
 // ── Scenes, one per title idea ───────────────────────────────────
@@ -901,8 +905,8 @@ function Podium() {
   );
 }
 
-/** Thursday Night — a crescent moon over a lit field. */
-function NightGame() {
+/** Thursday Night — a crescent moon over a lit field. Monday Nights is the same night, signed MON. */
+function NightGame({ day = "THU" }: { day?: string }) {
   const bulbs: [number, number][] = [150, 158, 166].flatMap((x) =>
     [50, 57].map((y) => [x, y] as [number, number]),
   );
@@ -936,7 +940,7 @@ function NightGame() {
         fontFamily={SANS}
         letterSpacing="2"
       >
-        THU
+        {day}
       </text>
       <Football x={114} y={116} rx={11} rot={-10} />
     </g>
@@ -6063,6 +6067,92 @@ function ScoringDrive() {
   );
 }
 
+/** Opening Day — a football on a kicking tee under a WEEK 1 banner, confetti in the air. */
+function OpeningDay() {
+  const confetti: [number, number, string, number][] = [
+    [34, 62, "turf", 20],
+    [52, 40, "ice", -30],
+    [150, 44, "turf", 35],
+    [168, 70, "gold", -15],
+    [140, 80, "ice", 50],
+    [60, 84, "gold", 10],
+  ];
+  return (
+    <g>
+      <path d="M40 18 Q100 34 160 18 L156 46 Q100 60 44 46 Z" fill={c("gold")} stroke={N} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M40 18 L28 26 L40 34 Z M160 18 L172 26 L160 34 Z" fill={c("gold-dim")} stroke={N} strokeWidth="1.6" strokeLinejoin="round" />
+      <text x="100" y="45" textAnchor="middle" fontSize="15" fontWeight="900" fill={N} fontFamily={SANS} letterSpacing="2">
+        WEEK 1
+      </text>
+      {confetti.map(([x, y, t, a]) => (
+        <rect key={`${x}-${y}`} x={x - 4} y={y - 2} width="8" height="4" rx="1" fill={c(t)} transform={`rotate(${a} ${x} ${y})`} />
+      ))}
+      <Shadow y={134} rx={40} />
+      <path d="M84 132 L92 112 H108 L116 132 Z" fill={c("ice")} stroke={N} strokeWidth="2" strokeLinejoin="round" />
+      <Football x={100} y={92} rx={22} rot={-80} />
+      <Sparkle x={128} y={70} r={5} />
+    </g>
+  );
+}
+
+/** Chiefs at Home — a house with a football by the door and HOME on the mat. */
+function HomeHouse() {
+  return (
+    <g>
+      <Shadow y={134} rx={60} />
+      <rect x="54" y="66" width="92" height="64" rx="3" fill={c("ink-soft")} stroke={N} strokeWidth="2" />
+      <path d="M44 70 L100 24 L156 70 Z" fill={c("turf")} stroke={N} strokeWidth="2.2" strokeLinejoin="round" />
+      <rect x="128" y="30" width="12" height="24" fill={c("ink-muted")} stroke={N} strokeWidth="1.6" />
+      <rect x="64" y="78" width="24" height="20" rx="2" fill={c("gold")} stroke={N} strokeWidth="1.8" />
+      <path d="M76 78 V98 M64 88 H88" stroke={N} strokeWidth="1.6" />
+      <rect x="104" y="88" width="26" height="42" rx="3" fill={c("ice")} stroke={N} strokeWidth="2" />
+      <circle cx="124" cy="110" r="2.2" fill={N} />
+      <rect x="96" y="128" width="42" height="10" rx="3" fill={c("gold")} stroke={N} strokeWidth="1.6" />
+      <text x="117" y="136" textAnchor="middle" fontSize="7.5" fontWeight="900" fill={N} fontFamily={SANS} letterSpacing="1">
+        HOME
+      </text>
+      <Football x={70} y={124} rx={12} rot={-12} />
+      <Sparkle x={36} y={36} r={5} />
+      <Sparkle x={168} y={50} r={4} />
+    </g>
+  );
+}
+
+/** Week One Lineup Card — a card headed WEEK 1, a row per position, each ticked. */
+function LineupCard() {
+  const rows: [string, string][] = [
+    ["QB", "ice"],
+    ["RB", "turf"],
+    ["WR", "gold"],
+    ["TE", "ice"],
+  ];
+  return (
+    <g>
+      <Shadow y={136} rx={52} />
+      <rect x="52" y="16" width="96" height="118" rx="8" fill={c("ink")} stroke={N} strokeWidth="2.2" />
+      <rect x="52" y="16" width="96" height="26" rx="8" fill={c("turf")} stroke={N} strokeWidth="2.2" />
+      <text x="100" y="34" textAnchor="middle" fontSize="12" fontWeight="900" fill={N} fontFamily={SANS} letterSpacing="2">
+        WEEK 1
+      </text>
+      {rows.map(([pos, t], i) => {
+        const y = 52 + i * 20;
+        return (
+          <g key={pos}>
+            <rect x="60" y={y} width="22" height="13" rx="3" fill={c(t)} stroke={N} strokeWidth="1.4" />
+            <text x="71" y={y + 10} textAnchor="middle" fontSize="8" fontWeight="900" fill={N} fontFamily={MONO}>
+              {pos}
+            </text>
+            <path d={`M88 ${y + 7} H124`} stroke={c("ink-muted", 0.8)} strokeWidth="3" strokeLinecap="round" />
+            <path d={`M130 ${y + 7} l4 4 l7 -9`} fill="none" stroke={c("turf")} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        );
+      })}
+      <Sparkle x={168} y={34} r={6} fill={c("gold")} />
+      <Sparkle x={34} y={96} r={4} />
+    </g>
+  );
+}
+
 const SCENES: Record<QuestionArt, () => React.JSX.Element> = {
   ...SPORT_SCENES,
   ...PYTHON_SCENES,
@@ -6081,7 +6171,7 @@ const SCENES: Record<QuestionArt, () => React.JSX.Element> = {
   "floor-ceiling": FloorCeiling,
   years: Years,
   podium: Podium,
-  "night-game": NightGame,
+  "night-game": () => <NightGame />,
   weather: Weather,
   shield: Shield,
   crown: Crown,
@@ -6301,6 +6391,10 @@ const SCENES: Record<QuestionArt, () => React.JSX.Element> = {
   "three-and-out": ThreeAndOut,
   "field-marker": FieldMarker,
   "scoring-drive": ScoringDrive,
+  "opening-day": OpeningDay,
+  "home-house": HomeHouse,
+  "monday-night": () => <NightGame day="MON" />,
+  "lineup-card": LineupCard,
 };
 
 export default function QuestionArt({
