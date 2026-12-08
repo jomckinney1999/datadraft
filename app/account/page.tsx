@@ -31,6 +31,7 @@ import { DDMark } from "@/components/brand-mark";
 import AppNav from "@/components/app-nav";
 import LockerCard from "@/components/locker-card";
 import WaitlistForm from "@/components/waitlist-form";
+import ExportProgress from "@/components/export-progress";
 import FeedbackLink from "@/components/feedback-link";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import TeamDraftScene from "@/components/team-draft-scene";
@@ -800,7 +801,7 @@ export default function AccountPage() {
             </div>
             <Link
               href="/pricing"
-              className="mt-3 inline-block font-mono text-[11px] font-bold uppercase tracking-wider text-gold hover:underline"
+              className="mt-3 inline-block py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-gold hover:underline"
             >
               See the full offer →
             </Link>
@@ -819,7 +820,13 @@ export default function AccountPage() {
             </a>
             , or use the button and the page you were on comes with it. To delete your data, use Delete account above, or email us.
           </p>
-          <FeedbackLink className="press btn-turf mt-3 inline-block !px-4 !py-2 text-sm" />
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <FeedbackLink className="press btn-turf inline-block !px-4 !py-2 text-sm" />
+            <ExportProgress />
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+            Download my progress saves what this browser keeps (progress, solves, drafts and answers) as a file.
+          </p>
         </section>
 
         <p className="mt-6 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
