@@ -11,6 +11,7 @@ import TeamLogo from "@/components/team-logo";
 import { setCallSign, type Progress } from "@/lib/progress";
 import { displayName, RANKS, tenureFrom } from "@/lib/tenure";
 import { nflTeam } from "@/lib/nfl-team-avatars";
+import AvatarEditor from "@/components/avatar-editor";
 
 export default function LockerCard({
   progress: initial,
@@ -23,6 +24,12 @@ export default function LockerCard({
 }) {
   const [progress, setProgress] = useState(initial);
   const [name, setName] = useState(initial.username ?? "");
+  const [editing, setEditing] = useState(false);
+
+  // /account?avatar=1 (the profile menu's "Change profile picture") opens the editor.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("avatar") === "1") setEditing(true);
+  }, []);
 
   useEffect(() => {
     setProgress(initial);
@@ -79,16 +86,45 @@ export default function LockerCard({
           <div className="relative flex h-44 w-44 items-center justify-center rounded-full bg-[radial-gradient(circle_at_50%_40%,rgb(var(--c-gold)/0.35),rgb(var(--c-ice)/0.12)_45%,transparent_70%)]">
             <span aria-hidden className="absolute inset-1 rounded-full border border-gold/25" />
             <span aria-hidden className="absolute inset-0 rounded-full shadow-[0_0_34px_rgb(var(--c-ice)/0.3)]" />
-            <PlayerMark
-              jersey={progress.jersey}
-              kitAccent={progress.kitAccent}
-              rankTone={tenure.rank.tone}
-              status={tenure.rank.name}
-              favoriteTeam={progress.favoriteTeam}
-              size={164}
-            />
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              aria-label="Change profile picture"
+              className="group relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice"
+            >
+              <PlayerMark
+                jersey={progress.jersey}
+                kitAccent={progress.kitAccent}
+                rankTone={tenure.rank.tone}
+                status={tenure.rank.name}
+                favoriteTeam={progress.favoriteTeam} you={progress}
+                size={164}
+              />
+              <span
+                aria-hidden
+                className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full border-2 border-night bg-ice text-night shadow-[0_3px_0_rgb(var(--c-night)/0.9)] transition-transform group-hover:scale-110"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+                  <path
+                    d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="2" />
+                </svg>
+              </span>
+            </button>
           </div>
-          <p className="mt-3 max-w-full truncate font-display text-xl font-black text-ink">{shown}</p>
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="relative mt-2 rounded-md px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ice hover:bg-ice/10"
+          >
+            Change picture
+          </button>
+          <p className="mt-1 max-w-full truncate font-display text-xl font-black text-ink">{shown}</p>
           <p
             className={`mt-0.5 font-mono text-[10px] font-black uppercase tracking-[0.14em] ${
               tenure.rank.tone === "gold"
@@ -164,7 +200,7 @@ export default function LockerCard({
                   {team?.name ?? "No team drafted"}
                 </p>
                 <p className="mt-0.5 text-[11px] text-ink-muted">
-                  {team ? "Your mark everywhere" : "Pick a team to use its logo"}
+                  {team ? "Its crest can be your profile picture" : "Pick a team to use its crest"}
                 </p>
               </div>
             </div>
@@ -219,6 +255,13 @@ export default function LockerCard({
           </div>
         </div>
       </div>
+      <AvatarEditor
+        open={editing}
+        onClose={() => setEditing(false)}
+        username={name.trim() || progress.username}
+        favoriteTeam={progress.favoriteTeam}
+        onChooseTeam={onChooseTeam}
+      />
     </section>
   );
 }

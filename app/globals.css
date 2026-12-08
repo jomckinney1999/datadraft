@@ -395,6 +395,32 @@ body {
       drop-shadow(0 0 26px rgb(var(--c-gold) / 0.5));
   }
 
+  /* Profile picture discs (components/player-mark.tsx): your initials on a
+     lit token disc, the same cel-shaded light as the sticker buttons — a
+     brighter top, the colour, a darker rim at the bottom. Night text on all
+     three clears AA. */
+  .avatar-disc {
+    --disc: var(--c-ice);
+    background:
+      radial-gradient(circle at 50% 18%, rgb(var(--c-ink) / 0.28), transparent 55%),
+      linear-gradient(180deg, rgb(var(--disc)) 0%, rgb(var(--disc)) 62%, rgb(var(--disc) / 0.78) 100%);
+    box-shadow: inset 0 -2px 0 rgb(var(--c-night) / 0.25);
+  }
+  /* The avatar cropper's circle: everything outside it dimmed, a hairline on it. */
+  .avatar-crop-ring {
+    background: radial-gradient(circle at center, transparent 118px, rgb(var(--c-night) / 0.62) 119px);
+  }
+  .avatar-crop-ring::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: 9999px;
+    border: 2px solid rgb(var(--c-ink) / 0.85);
+  }
+  .avatar-disc-turf { --disc: var(--c-turf); }
+  .avatar-disc-ice { --disc: var(--c-ice); }
+  .avatar-disc-gold { --disc: var(--c-gold); }
+
   /* Hero-level panels. A hairline that shifts turf → ice → gold along its length,
      done as a masked gradient border rather than four elements. */
   .chrome {
@@ -5138,4 +5164,10 @@ html[data-look="minimal"] [data-min-page] [data-min-tag] {
 }
 .legal-prose li + li {
   margin-top: 0.35rem;
+}
+
+/* Minimal look: a profile picture's disc is flat colour. */
+html[data-look="minimal"] .avatar-disc {
+  background: rgb(var(--disc));
+  box-shadow: none;
 }

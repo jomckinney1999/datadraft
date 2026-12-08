@@ -109,7 +109,7 @@ export default function ProfileMenu({ progress }: { progress: Progress }) {
         aria-label={`${name}, level ${tenure.level}. Account menu`}
         className="relative flex rounded-full p-0.5 transition hover:brightness-110"
       >
-        <PlayerMark favoriteTeam={progress.favoriteTeam} status={tenure.rank.name} size={32} />
+        <PlayerMark favoriteTeam={progress.favoriteTeam} you={progress} status={tenure.rank.name} size={32} />
         <span
           aria-hidden
           className="absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full border border-panel-border bg-night px-1 text-center font-mono text-[9px] font-bold leading-[1rem] text-ink-soft"
@@ -126,7 +126,7 @@ export default function ProfileMenu({ progress }: { progress: Progress }) {
           className="surface absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-panel-border bg-panel p-1.5 shadow-xl"
         >
           <div className="flex items-center gap-3 border-b border-panel-border px-3 pb-3 pt-2">
-            <PlayerMark favoriteTeam={progress.favoriteTeam} size={40} />
+            <PlayerMark favoriteTeam={progress.favoriteTeam} you={progress} size={40} />
             <div className="min-w-0">
               <p className="truncate font-display text-sm font-bold text-ink">{name}</p>
               <p className="truncate text-xs text-ink-muted">
@@ -141,6 +141,9 @@ export default function ProfileMenu({ progress }: { progress: Progress }) {
           <div className="py-1">
             <Link href="/account" role="menuitem" onClick={() => close(false)} className={ITEM}>
               Account settings
+            </Link>
+            <Link href="/account?avatar=1#locker" role="menuitem" onClick={() => close(false)} className={ITEM}>
+              Change profile picture
             </Link>
             <Link href="/achievements" role="menuitem" onClick={() => close(false)} className={ITEM}>
               Progress &amp; trophies

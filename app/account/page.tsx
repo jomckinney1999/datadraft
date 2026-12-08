@@ -37,6 +37,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 import TeamDraftScene from "@/components/team-draft-scene";
 import type { NflTeamAbbr } from "@/lib/nfl-team-avatars";
 import { markFunnel } from "@/lib/funnel";
+import { AVATAR_KEY } from "@/lib/avatar";
 
 type State = "loading" | "signed-out" | "sending" | "sent" | "signed-in";
 type Mode = "login" | "signup" | "forgot" | "link";
@@ -363,6 +364,11 @@ export default function AccountPage() {
         return;
       }
       saveProgress(EMPTY_PROGRESS);
+      try {
+        localStorage.removeItem(AVATAR_KEY);
+      } catch {
+        /* storage blocked */
+      }
       const supabase = createClient();
       await supabase.auth.signOut();
       window.location.href = "/";

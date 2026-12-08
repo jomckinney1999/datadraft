@@ -1184,6 +1184,34 @@ let doctorChecked = 0;
     }
     console.log("progress merge         : a new device, a stale streak and a tie all come out right");
   }
+  // Profile pictures (lib/avatar.ts): what a default looks like, what a
+  // stored choice may hold, and which device's choice wins.
+  {
+    const av = await loadProjectTs(path.join(root, "lib/avatar.ts"), root);
+    const init = [["Sam Draft", "SD"], ["jomck", "J"], ["  ", null], [null, null], ["mary-kate o'neil", "MO"], ["ölaf", "Ö"]];
+    for (const [name, want] of init) if (av.initialsOf(name) !== want) problems.push(`Avatar initials: ${JSON.stringify(name)} gave ${av.initialsOf(name)}, want ${want}`);
+    if (av.colorFor("Sam Draft") !== av.colorFor(" sam draft ")) problems.push("Avatar colour: the same name should keep its colour");
+    const who = { username: "Sam Draft", favoriteTeam: null };
+    if (av.resolveAvatar(null, who).kind !== "initials") problems.push("Avatar: a named member with no team should default to initials");
+    if (av.resolveAvatar(null, { ...who, favoriteTeam: "KC" }).kind !== "team") problems.push("Avatar: a member with a team should default to its crest");
+    if (av.resolveAvatar(null, { username: null, favoriteTeam: null }).kind !== "placeholder") problems.push("Avatar: no name and no team should be the placeholder");
+    const photo = "data:image/webp;base64," + "A".repeat(200);
+    if (av.parseAvatar({ kind: "photo", color: "gold", photo, updatedAt: "2026-12-08T00:00:00Z" })?.photo !== photo) problems.push("Avatar: a small WebP photo should be kept");
+    const bad = [
+      { kind: "photo", photo: "javascript:alert(1)" },
+      { kind: "photo", photo: "data:image/svg+xml;base64,PHN2Zz4=" },
+      { kind: "photo", photo: "data:image/webp;base64," + "A".repeat(av.MAX_PHOTO_CHARS) },
+      { kind: "provider", providerUrl: "https://evil.example/x.png" },
+      { kind: "provider", providerUrl: "http://lh3.googleusercontent.com/a" },
+      { kind: "hologram" },
+    ];
+    for (const b of bad) if (av.parseAvatar(b)) problems.push(`Avatar: should refuse ${JSON.stringify(b).slice(0, 80)}`);
+    if (!av.parseAvatar({ kind: "provider", providerUrl: "https://avatars.githubusercontent.com/u/1?v=4" })) problems.push("Avatar: a GitHub picture link should be kept");
+    const older = av.parseAvatar({ kind: "initials", color: "turf", updatedAt: "2026-12-07T10:00:00Z" });
+    const newer = av.parseAvatar({ kind: "team", color: "ice", updatedAt: "2026-12-08T10:00:00Z" });
+    if (av.newerAvatar(older, newer) !== newer || av.newerAvatar(newer, older) !== newer || av.newerAvatar(null, older) !== older) problems.push("Avatar: the newer choice should win between devices");
+    console.log("profile pictures       : defaults, initials, what may be stored, and the newer device wins");
+  }
   const doc = await loadProjectTs(path.join(root, "lib/query-doctor.ts"), root);
   const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
   const schemaOf = (q) => qs.schemaFor(q).map((t) => ({ name: t.table, columns: t.columns }));
