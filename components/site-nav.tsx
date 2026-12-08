@@ -109,8 +109,8 @@ export default function SiteNav() {
         aria-hidden={!scrolled}
         // Hidden but still in the tab order would let a keyboard land on
         // links nobody can see; inert takes the whole bar out until it shows.
-        // React 18 only renders inert from a string (its types say boolean).
-        {...(!scrolled ? ({ inert: "" } as unknown as { inert: boolean }) : {})}
+        // React 19 takes inert as a boolean; an empty string would mean false.
+        inert={!scrolled}
         className={`fixed inset-x-0 top-0 z-30 transition-[transform,opacity] duration-300 ease-out ${
           scrolled ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
         }`}

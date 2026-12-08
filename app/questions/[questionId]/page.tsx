@@ -10,11 +10,8 @@ export function generateStaticParams() {
   return QUESTIONS.map((q) => ({ questionId: q.id }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { questionId: string };
-}): Metadata {
+export async function generateMetadata({ params: paramsIn }: { params: Promise<{ questionId: string }> }): Promise<Metadata> {
+  const params = await paramsIn;
   const q = getQuestion(params.questionId);
   if (!q) return { title: "Question — DataDraft" };
   const title = `${q.title} — DataDraft`;
@@ -35,11 +32,8 @@ export function generateMetadata({
   };
 }
 
-export default function QuestionPage({
-  params,
-}: {
-  params: { questionId: string };
-}) {
+export default async function QuestionPage({ params: paramsIn }: { params: Promise<{ questionId: string }> }) {
+  const params = await paramsIn;
   const question = getQuestion(params.questionId);
   if (!question) notFound();
   return <QuestionWorkspace {...workspaceProps(question)} />;

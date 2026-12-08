@@ -46,7 +46,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/account?error=not_configured", url.origin));
   }
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll() {
