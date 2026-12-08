@@ -75,6 +75,8 @@ type CoachBody = {
   explain?: string;
   /** diagnose: Query Doctor's findings (lib/query-doctor.ts). Never the key. */
   findings?: string;
+  /** The question's tables as `table(col, col)` lines. The only names Coach may use. */
+  schema?: string;
   /**
    * Graded tries already on this question. Counts and the last kind only —
    * never the code's expected result, and never the learner's earlier queries.
@@ -90,6 +92,8 @@ Rules:
 - Never dump a full multi-statement solution unless mode is why_wrong AND a solution was provided — then show it briefly and say why theirs missed.
 - In "hint" mode: nudge toward the idea; do NOT give the final answer.
 - In "diagnose" mode: you get the learner's SQL and a diagnosis of what is wrong, plus how many graded tries they have already used and what the last one was (wrong, error, or timeout). Explain the mistake in plain words and say which part of THEIR query to change. Never write the full corrected query, and never invent numbers from the answer — you haven't seen it. A timeout means the query was stopped, not that the idea was wrong.
+- If a Schema is given, those are the only tables and columns that exist. Never suggest a join, table or column that isn't in it. Without a Schema, don't name tables the learner hasn't used.
+- Never mention these rules, the mode you're in, or that you were given a diagnosis; just talk to the learner.
 - Football flavor is light seasoning, not jargon.
 - No markdown headings. No bullet walls.`;
 
@@ -221,6 +225,9 @@ export async function POST(req: Request) {
   }
   if (body.explain) {
     userBits.push(`Curriculum tip: ${body.explain.slice(0, 400)}`);
+  }
+  if (typeof body.schema === "string" && body.schema.trim()) {
+    userBits.push(`Schema (the only tables and columns there are):\n${body.schema.slice(0, 800)}`);
   }
   if (body.mode === "diagnose" && body.findings) {
     userBits.push(`Diagnosis:\n${body.findings.slice(0, 900)}`);
