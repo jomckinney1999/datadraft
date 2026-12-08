@@ -15,7 +15,33 @@ A product-readiness roadmap. It sits beside the curriculum roadmap (`docs/ROADMA
 
 ---
 
-## 1. Executive summary
+## Where we are (updated 2026-12-08, end of day)
+
+**Code and production: the free beta's build work is done.** 15 of 28 stages are Done. Every P0 and P1 issue from the audit is fixed except A1's last step (a second device pulling an account's progress) and A9, which only matters before selling. What's left before the invites is mostly checks the owner runs by hand.
+
+**Done on production since the audit (2026-12-07 to 2026-12-08):**
+- Accounts are live: email and password, Google, GitHub and an emailed link. Sign-up, sign-in and the upload of progress were verified on production. The auth emails go through Brevo from our own domain.
+- Migrations 0010–0013 are applied. The Coach meter can't be changed from the browser (A3), anon and members can't write challenge scores, and the default grants are tightened.
+- Coach was tested on production against a capped AI Gateway budget (stage 19).
+- Feedback link to the beta inbox on every page, browser error reports in the Vercel logs, `/privacy` and `/terms` published, Download my progress on `/account`.
+- `/questions` pages 40 at a time. The home page and the dashboard are cached and rebuilt every 15 minutes, so the server answers in 0.2–0.3 s, down from 2.4 s.
+- `node scripts/smoke.mjs` passes 8 of 8 against production.
+- **The owner switched on Supabase's leaked-password protection and Vercel Web Analytics (2026-12-08).**
+
+**Left before the invites (the owner's, in this order):**
+1. Take the first database backup (`docs/BACKUPS.md`; it needs the database password, which stays off this repo). Stage 23.
+2. Sign in on a fresh browser with an account that has progress and check that the dashboard shows it. This closes A1 and stage 16.
+3. Look through the site on a real phone: the home page, a question, sign-in and the dashboard. Stages 3 and 25.
+4. Send one feedback report from a phone and confirm it lands (stage 18), and look for a `~funnel` path in Analytics' Pages panel after the first solves (stage 26).
+5. Write the beta script, run the tester sessions, then send the invites. Stage 28; stage 15's newcomer sessions can double as these.
+
+**Known and accepted for the beta:** on Lighthouse's simulated mid phone, LCP is 3.1–3.6 s on the home page and the dashboard (stage 25). Real visits will show what real phones get. Before selling: stages 20–21 and every gate in `docs/OFFER.md` §9.
+
+Sections 1–4 and 6–8 below are the 2026-12-07 audit as written, with fixes struck through or marked where they landed.
+
+---
+
+## 1. Executive summary (as audited 2026-12-07)
 
 **DataDraft is not beta-ready yet, but it is close on the learning product and far on the account and operations side.**
 
@@ -62,7 +88,7 @@ Everything else on this roadmap can follow the beta.
 
 ---
 
-## 2. Feature inventory
+## 2. Feature inventory (rows updated 2026-12-08)
 
 Classifications:
 - **FV:** fully implemented and verified
@@ -79,7 +105,7 @@ Classifications:
 | Navigation and header | `components/app-nav.tsx`, `site-nav.tsx`, `lib/nav.ts` | FV | Header measured at 8 widths in the earlier audit, and the menu links are checked by the verifier | — |
 | Choose your sport gate | `components/sport-picker.tsx` | FV | Shown on first visit (seen on `/dashboard`) | — |
 | Dashboard | `components/dashboard.tsx` | PV | Renders. It reads only this browser's progress until sync is proven | P2 |
-| Course catalogue | `/learn`, `lib/courses.ts` | PV | Says what runs (curriculum Stage 5). **Lesson counts on the home page's course rail are the plan, not live** (Tableau says 48, 12 exist) | P2 |
+| Course catalogue | `/learn`, `lib/courses.ts` | FV | Says what runs (curriculum Stage 5). The home page's course rail shows live lesson counts (checked 2026-12-08) | — |
 | Course roadmap | `/learn/track/[id]` | FV | Renders, and the verifier checks unit art and outline | — |
 | Lesson player | `/learn/[lessonId]` | PV | Played through multiple choice and fill-ins in the earlier audit. Not every exercise type was clicked through | P3 |
 | SQL workspace | `components/question-workspace.tsx` | FV | Wrong, empty, right, reload and next all verified. 10 s limit verified | — |
@@ -91,32 +117,32 @@ Classifications:
 | Daily question, Duel, Roll Call, Teasers | `/questions/*` | FV | Rendered, and the verifier replays 180+ days | — |
 | Progress (local) | `lib/progress.ts` | FV | Persists across reloads (verified) | — |
 | Attempt log (local) | `lib/attempt-log.ts` | PV | Code. Recorded per Submit | — |
-| Attempt log (account) | migration 0010 | **B** | Column missing in production (verified) | P1 |
-| Progress sync | `lib/progress-sync.ts` | **UI / unproven** | Code exists. Zero progress rows in production, and nobody has ever signed in there | **P0** |
-| Magic-link sign-in | `/account`, `/auth/callback` | PV | The UI renders. Never completed in production (`last_sign_in_at` null) | **P0** |
+| Attempt log (account) | migration 0010 | PV | 0010 applied to production 2026-12-07 (column checked) | — |
+| Progress sync | `lib/progress-sync.ts` | PV | Upload verified on production 2026-12-07; the merge is checked by the verifier. A second device's pull hasn't been watched end to end | P1 |
+| Sign-in | `/account`, `/auth/callback` | FV | Password, Google, GitHub and the emailed link; sign-up and sign-in completed on production 2026-12-07 | — |
 | Sign out | `/account` | PV | Code | P2 |
 | Account deletion | `/api/account/delete` | PV | Asks for confirmation (400 without it, verified). It cancels Stripe first, then deletes. Never run against a real account | P2 |
-| Data export | — | M | None. Do it by hand on request during beta | P3 |
-| Passwords and password reset | — | NA | Magic link only, by design. Recovery is "send another link" | — |
-| Profile (callsign, team owl) | `/account` | PV | Saved locally. **Inner cards overflow the outer card at 375 px (verified)** | P2 |
-| AI Coach | `/api/coach` | PV | The route validates input (400 on missing fields, verified). Production status is unknown: CLAUDE.md says it 503'd for want of Gateway credits. Signed-out cap is per IP, in memory | P1 |
-| Coach daily cap per account | migration 0011 | **B** | Not applied. As written, the user can reset it (table-level UPDATE grant, verified) | P1 |
+| Data export | `components/export-progress.tsx` | FV | Download my progress on `/account` (2026-12-08) | — |
+| Passwords and password reset | `/account`, `/account/password` | PV | Offered since 2026-12-07. Leaked-password protection on (the owner, 2026-12-08) | — |
+| Profile (callsign, team crest) | `/account` | PV | Saved locally. The overflow at 375 px was fixed 2026-12-07 | — |
+| AI Coach | `/api/coach` | FV | Tested on production 2026-12-08 against a capped Gateway budget (stage 19). Signed-out cap is per IP, in memory | — |
+| Coach daily cap per account | `public.coach_usage` | PV | Rewritten and applied 2026-12-07: no client grants, written by the service role (A3) | — |
 | Pricing page | `/pricing` | FV | Renders. The waitlist button is the call to action | — |
 | Waitlist | `/api/waitlist` | PV | Answers 503 locally without keys. Zero rows in production, so it has never been used there | P2 |
 | Checkout | `/api/checkout` | UI (off) | 403 while `PAYWALL_LIVE` is false (verified) | NA for free beta |
 | Stripe webhook | `/api/stripe/webhook` | PV | Signature verification and upsert on (user, tier) in code. Never run | NA for free beta |
-| Billing portal | `/api/billing-portal` | PV | 401 when signed out in code. Locally it 500s without Supabase keys (P3) | P3 |
+| Billing portal | `/api/billing-portal` | PV | 401 signed out, 503 when unconfigured, 502 on a Stripe error (2026-12-08) | NA for free beta |
 | Pass gates | `lib/pass-gates.ts` | PV | Client-side by design, a convenience and not a lock | P0 before selling |
 | Hall of Fame | `/achievements` | FV | Rendered, and badges are recomputed from stats | — |
 | Welcome tour, `/welcome` | `components/welcome-tour*.tsx` | FV | Rendered | — |
 | Projects | `/projects`, `lib/projects.ts` | FV | Rendered. Notebooks are tested in Pyodide by script | — |
-| Help, contact, feedback | — | **M** | No route, no address, no form | P1 |
-| Error monitoring | — | **M** | `console.error` in route handlers only, nothing from the browser | P1 |
-| Analytics | `components/site-analytics.tsx` | PV | Vercel Web Analytics, cookieless. Whether it's enabled on the project is unverified | P2 |
-| Legal pages | `docs/legal/*` (DRAFT) | **M** on site | Not published | P1 |
+| Help, contact, feedback | `components/feedback-link.tsx` | PV | A mailto to the beta inbox on every page (live 2026-12-08). One test report from a phone left | — |
+| Error monitoring | `/api/report-error` | FV | Browser errors land in the Vercel logs as `[client-error]`; seen there by the owner | — |
+| Analytics | `components/site-analytics.tsx`, `lib/funnel.ts` | PV | Enabled on the project (the owner, 2026-12-08). The funnel paths haven't been seen in the Pages panel yet | P3 |
+| Legal pages | `/privacy`, `/terms` | FV | Beta notice and terms published 2026-12-08 (PR #31) | — |
 | 404 and error pages | `app/not-found.tsx`, `app/error.tsx` | FV | Real 404 status (verified) | — |
 | CI | `.github/workflows/check.yml` | FV | tsc, lint and the verifier on every push | — |
-| End-to-end tests | — | M | The Playwright journeys are scratch scripts, not in the repo | P2 |
+| End-to-end tests | `scripts/smoke.mjs` | PV | 8 steps, passing against production. Sign-in and sync stay a hand test | P3 |
 
 ---
 
@@ -124,14 +150,14 @@ Classifications:
 
 | ID | Sev | Issue | Evidence | Stage |
 |---|---|---|---|---|
-| A1 | P0 | ~~Production sign-in has never been completed, and progress has never synced there~~ **Sign-up, sign-in and the upload of progress were verified on production on 2026-12-07.** The second-device pull is still to test | 1 user, `last_sign_in_at` null, 0 `learner_progress` rows (verified, read-only) | 6, 9 |
+| A1 | P0 | ~~Production sign-in has never been completed, and progress has never synced there~~ **Sign-up, sign-in and the upload of progress were verified on production on 2026-12-07.** The second-device pull is still to test (the owner's hand test, stage 16) | 1 user, `last_sign_in_at` null, 0 `learner_progress` rows (verified, read-only) | 6, 9 |
 | A2 | P1 | ~~Migration 0010 (attempts on the account) isn't applied~~ **Applied to production 2026-12-07** (the owner's go-ahead; the `attempts` column was checked present) | `list_migrations` (verified) | 9 |
-| A3 | P1 | ~~Migration 0011 isn't applied, and as written it can't stop a user resetting their Coach count~~ **Rewritten and applied 2026-12-07:** the count lives in `public.coach_usage` (RLS on, no grants to anon or authenticated, checked with `has_table_privilege`). The coach route reads and writes it with the service role. **It takes effect in production when this branch is merged** | Table-level UPDATE for `authenticated` (verified). Postgres semantics | 19, 22 |
+| A3 | P1 | ~~Migration 0011 isn't applied, and as written it can't stop a user resetting their Coach count~~ **Rewritten and applied 2026-12-07:** the count lives in `public.coach_usage` (RLS on, no grants to anon or authenticated, checked with `has_table_privilege`). The coach route reads and writes it with the service role. Live in production since its merge | Table-level UPDATE for `authenticated` (verified). Postgres semantics | 19, 22 |
 | A4 | P1 | ~~Sign-in on `/account` sits 1,680 px down on a phone, after a second, unrelated email field~~ **Fixed 2026-12-07:** the sign-in card comes first while signed out (263 px on a phone, 240 on a laptop, verified) | Measured (verified) | 1, 6 |
 | A5 | P1 | ~~No support contact, feedback form or bug report path~~ **Built 2026-12-07 (mailto to the beta inbox), live since 2026-12-08** | Code search, no route (verified) | 18 |
-| A6 | P1 | ~~No frontend or backend error reporting, so real users' failures are invisible~~ **Built 2026-12-08:** browser errors go to the Vercel logs as `[client-error]` lines. Live once merged | Code search (verified) | 26 |
+| A6 | P1 | ~~No frontend or backend error reporting, so real users' failures are invisible~~ **Built 2026-12-08:** browser errors go to the Vercel logs as `[client-error]` lines. Live, and seen in the Logs tab by the owner | Code search (verified) | 26 |
 | A7 | P1 | ~~No published privacy notice or terms while collecting emails~~ **Published 2026-12-08 (`/privacy`, `/terms`, PR #31)** | `docs/legal` DRAFT, nothing in `app/` (verified) | 27 |
-| A8 | P1 | Coach production state unknown. When it's off, it says so politely; when it's on, signed-out limits are per IP in memory | Code; prod unreachable from here | 19 |
+| A8 | P1 | ~~Coach production state unknown~~ **Tested on production 2026-12-08 (stage 19 Done).** Signed-out limits are still per IP in memory, backed by the Gateway budget | Code; prod unreachable from here | 19 |
 | A9 | P0 (before selling only) | Paid entitlements are client-side and the paid paths have never run | Code and CLAUDE.md | 21 |
 | A10 | P1 | ~~In the Minimal look, the sign-up intro (and case briefings, the mock-screen intro and the welcome tour) showed a blank speech bubble.~~ **Fixed 2026-12-07:** the rule meant to hide bubble tails (`.cutscene-bubble > [aria-hidden]`) also hid the spoken line, so it's now `> span[aria-hidden]`. Verified in a browser | Owner's screenshot | 1 |
 
@@ -141,12 +167,12 @@ Classifications:
 - ~~**P2:** `/questions` is about 60,000 px tall on a phone (about 75 screens) and 31,500 px on a laptop. The whole bank renders as one list.~~ **Fixed 2026-12-08:** the list draws 40 rows at a time with a Show more button (filters still search the whole bank). 10,180 px on a phone, and the HTML went from 867 KB to 469 KB (measured).
 - ~~**P2:** The course rail shows planned lesson counts and hours (see `docs/KNOWN_ISSUES.md`).~~ **Already fixed, checked 2026-12-08:** the rail takes live counts per course from the lesson index (`built`) and shows no hours.
 - ~~**P2:** Result tables are drawn by six components with slightly different spacing (earlier audit).~~ **Fixed 2026-12-08 (PR #36):** one `components/result-grid.tsx` everywhere a learner runs SQL.
-- **P2, mostly done 2026-12-08:** `node scripts/smoke.mjs [url]` drives a real browser through the home page, the bank, a wrong and a right solve, an empty result, the dashboard and the account page's export, and fails on any uncaught page error (8 steps, all passing on a local production build). It uses an installed Playwright rather than adding a dependency. Sign-in and sync still need a real inbox, so they stay a hand test (stage 16).
-- **P2:** It's unknown whether Vercel Web Analytics is enabled, and the free plan can't see custom events, so signup or first-solve conversion can't be measured.
+- **P2, mostly done 2026-12-08:** `node scripts/smoke.mjs [url]` (passes 8 of 8 against production) drives a real browser through the home page, the bank, a wrong and a right solve, an empty result, the dashboard and the account page's export, and fails on any uncaught page error (8 steps, all passing on a local production build). It uses an installed Playwright rather than adding a dependency. Sign-in and sync still need a real inbox, so they stay a hand test (stage 16).
+- ~~**P2:** It's unknown whether Vercel Web Analytics is enabled, and the free plan can't see custom events, so signup or first-solve conversion can't be measured.~~ **Done 2026-12-08:** the funnel is reported as page views of `/~funnel/*` paths (stage 26), and the owner enabled Analytics.
 - **P2, done the same night (the owner's call, 2026-12-07):** Brevo is the sign-in mailer. A test link arrived. The remaining limit is Supabase's custom-SMTP cap, about 30 an hour.
 - ~~**P3:** Billing portal returns 500 instead of 503 when Supabase isn't configured.~~ **Fixed 2026-12-08:** 503 when accounts or Stripe aren't set up, 502 with a logged reason when Stripe fails.
 - ~~**P3:** `authenticated` holds Supabase's default TRUNCATE and REFERENCES grants on public tables. PostgREST doesn't expose them, but the grants could be tightened.~~ **Fixed 2026-12-08:** migration 0013 revokes TRUNCATE, REFERENCES and TRIGGER from anon and authenticated, now and by default for new tables. Applied to production and checked in `information_schema.role_table_grants`.
-- **P3:** Supabase advisor: leaked-password protection is off. Passwords have been offered since 2026-12-07, so it now matters: the owner's toggle in Supabase → Authentication.
+- ~~**P3:** Supabase advisor: leaked-password protection is off.~~ **Switched on by the owner, 2026-12-08.**
 - ~~**P3:** Tap targets under 24 px on the guide pages and `/welcome` (earlier audit).~~ **Fixed 2026-12-08:** the footer links and the guides' and `/welcome`'s small links are 25 px tall; a scan of five pages at 390 px finds none under 24 (inline links in sentences are exempt).
 - ~~**P3:** No data export.~~ **Built 2026-12-08:** Download my progress on `/account` saves this browser's DataDraft data as JSON; the privacy page says so.
 
@@ -177,21 +203,21 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 13 | Core Experience | Challenge grading and feedback | Done |
 | 14 | Core Experience | Progress, achievements and history | Done |
 | 15 | Customer Experience | First-time onboarding | Next (five newcomer sessions left, parked by the owner) |
-| 16 | Customer Experience | Dashboard and personalisation | Next |
+| 16 | Customer Experience | Dashboard and personalisation | Next (one fresh-browser sign-in left) |
 | 17 | Customer Experience | Engagement and retention | Later |
 | 18 | Customer Experience | Help, feedback and support | Next (live; one test report left) |
 | 19 | Monetization | AI Coach reliability | Done |
 | 20 | Monetization | Pricing and subscription experience | Later |
 | 21 | Monetization | Payment infrastructure and entitlements | Later |
 | 22 | Monetization | AI cost controls | Next (beta parts met) |
-| 23 | Reliability and Trust | Database and backend reliability | Done |
+| 23 | Reliability and Trust | Database and backend reliability | Done (first backup left, the owner's) |
 | 24 | Reliability and Trust | Security and privacy | Done |
-| 25 | Reliability and Trust | Performance | Next |
-| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (reports and funnel live; Analytics check left) |
+| 25 | Reliability and Trust | Performance | Next (server 0.2–0.3 s; simulated-phone LCP 3.1–3.6 s) |
+| 26 | Reliability and Trust | Monitoring, analytics, error reporting | Next (Analytics on; seeing a `~funnel` path left) |
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 15 Done · 0 Now · 7 Next · 6 Later (updated 2026-12-08).
+Counts: 15 Done · 0 Now · 7 Next · 6 Later (rechecked 2026-12-08, end of day).
 
 ### Foundation
 
@@ -506,7 +532,7 @@ Counts: 15 Done · 0 Now · 7 Next · 6 Later (updated 2026-12-08).
   - `npm audit`: every in-range fix applied (csv-parse, zod, undici, nanoid, source-map-js and the lint chain). Next went to 15.5.29 with React 19 on 2026-12-08 (the owner's call), which clears the Server Components denial-of-service advisories and the rest of Next's. Left: Next's own pinned postcss 8.4.31 (moderate/high, source-map file reads and a stringify XSS). It only reads our own stylesheets at build time, so no visitor input reaches it; an `overrides` entry can't replace it cleanly while Next pins the version, and Next 16 is the real fix. The upgrade was checked with a production build, the verifier, all 93 pages at phone and laptop width (no console or hydration errors, no sideways scroll), the eight lesson journeys, a question solve, both challenge links and the three link-preview images.
   - The data inventory is in `/privacy` (stage 27).
 - **Fixed 2026-12-08 (0012):** `challenge_submissions` let a signed-in user insert their own `points_awarded` and `is_correct`, which the leaderboard sums. The insert policy is gone and anon and authenticated have no write privileges on it (an insert as a member in a rolled-back transaction was refused; members can still read their own rows). The table had no rows and nothing in the app writes it, so a scoring route will write with the service role.
-- **Left:** Supabase's leaked-password protection is off (a dashboard switch).
+- ~~**Left:** Supabase's leaked-password protection is off (a dashboard switch).~~ **Switched on by the owner, 2026-12-08.** Nothing left.
 - **Evidence:**
   - Code: no server-side code execution, service-role use only in server routes, webhook signature checks.
   - Verified: the default broad table grants for `authenticated`.
@@ -525,6 +551,7 @@ Counts: 15 Done · 0 Now · 7 Next · 6 Later (updated 2026-12-08).
 - **Traced 2026-12-08 (local production build, 4x CPU, phone width):** the home page's main-thread time is the browser's, not ours: about 1 s of style recalculation and 0.5 s of layout, mostly while its 780 KB of HTML (80 KB on the wire) parses, plus one 160 ms recalc when the scroll reveal arms. JavaScript is about 0.6 s. `content-visibility: auto` on the below-fold sections was A/B tested (4 runs each): blocking time 270 ms against 360 ms by median, inside the noise, and it would make the `#pricing` and `#faq` jumps land short, so it wasn't shipped. The biggest single section is the course rail (105 KB, the catalogue drawn twice for its loop).
 - **Found and fixed 2026-12-08:** the home page and the dashboard were rendered on every request, not hourly as their `revalidate` intended, because `lib/live-nfl.ts` fetched nflverse with `cache: "no-store"`, which makes a page dynamic. Every visit waited on GitHub: 2.4 to 2.7 s to first byte on production (curl and a throttled browser agree; `/questions` was 0.35 s). The fetch now carries a revalidate, so both pages build as ISR (`○ 15m` in the build table), rebuilt every 15 minutes, which keeps the midnight turnover of the day's question close. On a local production build the first byte is 0.12 s (home) and 0.01 s (dashboard). On a throttled phone the home page's largest paint was 3.2 to 3.4 s, about 2.5 s of it the wait for the server, so it should drop well under 2.5 s once deployed; re-measure then.
 - **Re-measured 2026-12-08 (Lighthouse, mobile, production, two runs):** `/questions` 85 and 92 (was 65), blocking time 130 to 260 ms (was 850), after the list went to 40 rows a page. Home 83 (was 72) before the caching fix.
+- **Re-measured after the caching fix was deployed (2026-12-08, PR #39, Lighthouse mobile, production, two runs each):** server response 30–50 ms on all three (curl: 0.27 s home, 0.23 s dashboard from here, was 2.4 s). Home 84 and 88 (LCP 3.3 and 3.6 s, TBT 320 and 150 ms), dashboard 89 and 92 (3.5 and 3.1 s, 140 and 130 ms), a question 97 and 87 (2.4 and 3.2 s, 140 and 290 ms). The server wait is gone; what's left is the page's own weight under Lighthouse's throttling.
 - **Left:** LCP is over 2.5 s on Lighthouse's simulated mid phone. The home page's weight is its long scroll and its drawn art; a real-phone check (Vercel Speed Insights, or a phone on 4G) should decide whether more is worth doing.
 - **Evidence:** page weights were measured on 2026-10-05 (CLAUDE.md). `/questions` renders the whole bank (verified, 60k px on a phone).
 - **Required work:** Lighthouse on home, a question and the dashboard on production, and decide whether to paginate the bank.
@@ -539,7 +566,8 @@ Counts: 15 Done · 0 Now · 7 Next · 6 Later (updated 2026-12-08).
   - Tested on a local production build: two deliberate errors plus a repeat made two log lines, the address in the message read `[email]`, `?x=secret` didn't appear, the 11th post in a minute got 429, and a non-JSON body got 400 (429 there, as it came after the limit).
 - **Live 2026-12-08 (PR #30):** a test report posted to production was found in the Vercel Logs tab by the owner.
 - **Funnel built 2026-12-08:** `lib/funnel.ts` reports each step once per browser as a page view of its own path, since custom events are paid: `/~funnel/signup` (the first team draft after an account is made, `/account?onboard=1`), `/~funnel/first-solve` (the first accepted question in this browser) and `/~funnel/day-7` (the first visit a week or more after the first). Tested on a local production build by capturing the calls to Vercel's script: a first solve sent first-solve once, a visit eight days on sent day-7 once, three days on sent nothing, and no step repeated. Signup needs a real new account, so it's untested beyond reading. Production serves `/_vercel/insights/script.js`, which suggests Analytics is on.
-- **Left before Done:** the owner confirms Analytics is enabled and sees a `~funnel` path in the Pages panel after the first solves.
+- **Analytics enabled:** confirmed by the owner, 2026-12-08.
+- **Left before Done:** the owner sees a `~funnel` path in the Pages panel after the first solves.
 - **Evidence (before):** no error reporting (verified). Vercel Analytics is in the code, and whether it's enabled is unknown.
 - **Required work:**
   - A small `/api/report-error` endpoint that logs the message, path and build to Vercel logs from `app/error.tsx` and `window.onerror`, with no extra service needed.
@@ -586,17 +614,17 @@ Counts: 15 Done · 0 Now · 7 Next · 6 Later (updated 2026-12-08).
 ### Authentication and accounts
 
 - **What's sound:**
-  - Magic-link-only design, so there are no passwords to leak or reset.
+  - Password, Google, GitHub and emailed-link sign-in, with leaked-password protection on (2026-12-08).
   - Middleware skips anonymous visitors and times out.
   - Deletion cancels billing first.
   - Progress merges without loss (union and max).
-- **What's unproven or broken:**
-  - Nobody has signed in on production (A1).
-  - Attempts don't sync (A2).
-  - Sign-in is buried on `/account` (A4).
-  - The built-in mailer's hourly limit would stall a cohort.
-  - Supabase URL configuration is unverified from here.
-- **Verdict:** not ready. Stages 5, 6 and 9 are the first work.
+- **What's unproven or broken (as audited):**
+  - ~~Nobody has signed in on production (A1).~~ Sign-in and upload verified 2026-12-07.
+  - ~~Attempts don't sync (A2).~~ 0010 applied.
+  - ~~Sign-in is buried on `/account` (A4).~~ Fixed.
+  - ~~The built-in mailer's hourly limit would stall a cohort.~~ Brevo, about 30 an hour.
+  - ~~Supabase URL configuration is unverified from here.~~ Sign-ins land on `/auth/callback` on production.
+- **Verdict (2026-12-08):** ready for a small free beta once a second device's pull is seen working (stage 16).
 
 ### Customer journey
 
@@ -624,27 +652,30 @@ The off state is correct for a free beta: nothing is sold, and checkout refuses.
   - The AI Gateway uses Vercel OIDC in production, so no key is in the browser.
 - **Database:** RLS is on for `learner_progress`, and the advisor is clean bar one warning. But migrations have drifted from the folder, and the Coach meter design is wrong (A3).
 - **Gaps:**
-  - No error monitoring.
-  - No E2E tests in the repo.
-  - No written backup and restore notes.
+  - ~~No error monitoring.~~ Browser errors reach the Vercel logs (stage 26).
+  - ~~No E2E tests in the repo.~~ `scripts/smoke.mjs`.
+  - ~~No written backup and restore notes.~~ `docs/BACKUPS.md`; the first backup is the owner's.
 
 ---
 
 ## 7. Launch gate for a controlled beta
 
-The beta goes out when all of these are true:
-- No open P0.
-- A1–A7 fixed.
-- The beta script passes on production on a phone and a laptop.
-- A feedback path and error reports reach the owner.
-- A privacy notice and a contact address are published.
-- The Coach is on with a capped budget, or clearly marked off.
+The beta goes out when all of these are true (status 2026-12-08):
+- [ ] No open P0. *A1's second-device pull is the one left.*
+- [ ] A1–A7 fixed. *A2–A7 done; A1 as above.*
+- [ ] The beta script passes on production on a phone and a laptop. *Script not written yet; the smoke test passes.*
+- [x] A feedback path and error reports reach the owner. *Error reports seen in the logs; one test feedback email from a phone left.*
+- [x] A privacy notice and a contact address are published.
+- [x] The Coach is on with a capped budget.
+- [ ] A first database backup is taken (added 2026-12-08, `docs/BACKUPS.md`).
 
 The paid gates (A9, stages 20–21) aren't required for a free beta.
 
 ## 8. Implementation plan, in order
 
 The order follows the owner's priority list: accounts, then coding, progress, onboarding, UI, Coach, subscriptions, monitoring.
+
+*Status 2026-12-08: steps 1–6 are done. Step 7 is next, after the owner's checks listed under "Where we are".*
 
 1. **Stage 1, now:** fix A4 (sign-in first on `/account`) and the account card overflow. This is the UI finding that blocks the owner's priority 1.
 2. **Accounts, needing the owner's go-ahead because it touches production:**
