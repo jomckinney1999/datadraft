@@ -1292,7 +1292,7 @@ export const COURSE = {
               ],
               answer: 0,
               explain:
-                "AVG is the mean — points per game when each row is a game.",
+                "SUM would add every game into one season total. MAX would keep a single game. AVG is the typical game.",
             },
             {
               type: "fill",
@@ -1307,7 +1307,7 @@ export const COURSE = {
               bank: ["SUM", "'Josh Allen'", "COUNT", "TOTAL"],
               answer: ["SUM", "'Josh Allen'"],
               explain:
-                "SUM adds his weekly scores into one career total.",
+                "COUNT would tell you how many games he played, not how many points. TOTAL is not a SQL word. SUM adds the weekly scores.",
             },
             {
               type: "query",
@@ -1331,7 +1331,7 @@ export const COURSE = {
               orderMatters: false,
               hint: "Average his points, then round to one decimal. The row has to be his, and it has to be 2024.",
               explain:
-                "12.8 a game — AVG of his 2024 scores, ROUND to one decimal.",
+                "Leave the season out and you average his whole career. Leave the round off and the mean comes back with a long tail of decimals.",
             },
           ],
         },
@@ -1403,7 +1403,7 @@ export const COURSE = {
               bank: ["SUM", "GROUP BY", "AVG", "ORDER BY"],
               answer: ["SUM", "GROUP BY"],
               explain:
-                "SUM inside, GROUP BY outside — that's a leaderboard.",
+                "AVG would be a typical game, not a career total. ORDER BY only sorts the rows you already have. SUM adds the points, and GROUP BY makes one row per player.",
             },
             {
               type: "query",
@@ -1415,7 +1415,7 @@ export const COURSE = {
               orderMatters: false,
               hint: "WHERE season = 2024, then GROUP BY position.",
               explain:
-                "WHERE trims to 2024 first, then GROUP BY splits by position.",
+                "Leave the season out and every year lands in the same bucket. Leave GROUP BY off and you get one number for the whole season, not one per position.",
             },
             {
               type: "mc",
@@ -1441,7 +1441,7 @@ export const COURSE = {
               orderMatters: true,
               hint: "WHERE, GROUP BY, ORDER BY total DESC, LIMIT 5 — in exactly that order.",
               explain:
-                "Filter, group, rank, trim — that's the season board.",
+                "Skip GROUP BY and the whole season collapses into one row. Put LIMIT before ORDER BY and the query does not run. Sort ascending and the quietest seasons sit on top.",
             },
           ],
         },
@@ -1540,7 +1540,7 @@ export const COURSE = {
               orderMatters: false,
               hint: "Add HAVING total > 300 after the GROUP BY.",
               explain:
-                "WHERE picked the season, GROUP BY built totals, HAVING made the cut.",
+                "The 300 test cannot sit in WHERE. That total does not exist until after the rows are grouped. HAVING is the cut on the finished total.",
             },
             {
               type: "query",
@@ -1553,7 +1553,7 @@ export const COURSE = {
               orderMatters: true,
               hint: "One row per player. Keep players with more than 15 of those games. Biggest count first, and break a tie by name.",
               explain:
-                "WHERE, GROUP BY, HAVING, ORDER BY — that's the full stack in one query.",
+                "The 15-game test is about the count, so it belongs in HAVING, after the groups exist. Biggest count first is what puts the busiest players on top. A tie on that count falls through to the name.",
             },
           ],
         },
