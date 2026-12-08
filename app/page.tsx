@@ -39,6 +39,7 @@ import {
 } from "@/lib/questions";
 import { INTERVIEW_CASES } from "@/lib/interview-cases";
 import { COURSES } from "@/lib/courses";
+import { LIVE_LESSONS } from "@/lib/lesson-index.generated";
 import { ALL_MODULE, liveLessons } from "@/lib/curriculum";
 import { liveProjects } from "@/lib/projects";
 import { getLiveWeek } from "@/lib/live-nfl";
@@ -523,7 +524,11 @@ export default async function Home() {
             </p>
           </div>
           <div className="relative">
-            <CourseRail />
+            <CourseRail
+              built={Object.fromEntries(
+                COURSES.map((c) => [c.id, c.moduleId ? (LIVE_LESSONS[c.moduleId] ?? []).length : 0]),
+              )}
+            />
           </div>
           <div className="relative mt-10 text-center">
             <Link
