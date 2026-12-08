@@ -2,7 +2,7 @@
 
 Written 2026-12-08. This is the standard for lessons, questions, hints, and explanations from here on. It follows `docs/LESSON-GRAMMAR.md` rather than replacing it. The grammar's banned phrases still apply: "let's dive in," "unlock," "leverage," "it's important to note," and the old in-house lines ("the sentence that unlocks everything," "that's the whole deal").
 
-The examples below are the standard. The Week 3 Hammer prompt is the live one. The Python, R, and Excel examples are still proposals.
+The examples below are the live prompts for Week 3 Hammer, Best at Each Spot, Name the Leader in R, and How Many Receivers.
 
 ## The bar
 
