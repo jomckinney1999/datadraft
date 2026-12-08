@@ -47,9 +47,20 @@ const MIN_PASSWORD = 8;
 const FIELD =
   "w-full rounded-md border border-panel-border bg-night px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-turf";
 
-/** Supabase's auth errors, said the way a person would. */
-function friendly(message: string): string {
-  const m = message.toLowerCase();
+/**
+ * Supabase's auth errors, said the way a person would. A failure on
+ * Supabase's side (its email sender rejected, say) can come back as a 500
+ * whose message is just "{}", which once showed on the page as-is, so a
+ * server error or an empty message gets a sentence instead. `emailing` marks
+ * the calls that send an email, where that is nearly always the cause.
+ */
+function friendly(message: string, status?: number, emailing = false): string {
+  const m = (message ?? "").trim().toLowerCase();
+  if ((status ?? 0) >= 500 || m === "" || m === "{}") {
+    return emailing
+      ? "We couldn't send that email just now. Try again in a few minutes, or continue with Google or GitHub."
+      : "Something went wrong on our side. Try again in a few minutes.";
+  }
   if (m.includes("invalid login credentials")) return "That email and password don't match. Try again, or reset your password.";
   if (m.includes("email not confirmed")) return "Confirm your email first: open the link we sent when you created the account.";
   if (m.includes("already registered") || m.includes("already been registered")) return "There's already an account with that email. Log in instead.";
@@ -217,7 +228,7 @@ export default function AccountPage() {
     const supabase = createClient();
     const { data, error: idError } = await supabase.auth.signInWithIdToken({ provider: "google", token, nonce });
     if (idError || !data.user) {
-      setError(idError ? friendly(idError.message) : "Google sign-in didn't finish. Try again.");
+      setError(idError ? friendly(idError.message, idError.status) : "Google sign-in didn't finish. Try again.");
       setOauthBusy(null);
       return;
     }
@@ -255,7 +266,7 @@ export default function AccountPage() {
         redirectTo: callback("/account/password"),
       });
       if (resetError) {
-        setError(friendly(resetError.message));
+        setError(friendly(resetError.message, resetError.status, true));
         setState("signed-out");
         return;
       }
@@ -276,7 +287,7 @@ export default function AccountPage() {
         options: { emailRedirectTo: callback(nextPath()) },
       });
       if (signUpError) {
-        setError(friendly(signUpError.message));
+        setError(friendly(signUpError.message, signUpError.status, true));
         setState("signed-out");
         return;
       }
@@ -293,7 +304,7 @@ export default function AccountPage() {
 
     const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
     if (loginError) {
-      setError(friendly(loginError.message));
+      setError(friendly(loginError.message, loginError.status));
       setState("signed-out");
       return;
     }
@@ -317,7 +328,7 @@ export default function AccountPage() {
       },
     });
     if (signInError) {
-      setError(friendly(signInError.message));
+      setError(friendly(signInError.message, signInError.status, true));
       setState("signed-out");
       return;
     }
