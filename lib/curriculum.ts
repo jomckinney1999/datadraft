@@ -707,9 +707,9 @@ export const COURSE = {
               expected:
                 "SELECT * FROM week_results WHERE player = 'Patrick Mahomes';",
               orderMatters: false,
-              hint: "WHERE player = '…' — mind the quotes and spelling.",
+              hint: "Filter on the player's name. Text goes in single quotes, spelled the way the sheet spells it.",
               explain:
-                `One filter took you from ${FACTS.rows} rows down to every game Mahomes played.`,
+                `Leave the quotes off and SQL looks for a column named Patrick. The name has to match the sheet. One filter takes you from ${FACTS.rows} rows down to his games.`,
             },
             {
               type: "query",
@@ -718,9 +718,9 @@ export const COURSE = {
               starter: "SELECT * FROM waiver_wire\nWHERE ",
               expected: "SELECT * FROM waiver_wire WHERE position = 'RB';",
               orderMatters: false,
-              hint: "position = 'RB' — text value, single quotes.",
+              hint: "The column is position. Running back is the letters RB, in single quotes.",
               explain:
-                "Same pattern works for any column: team = 'BUF', week = 1, and so on.",
+                "Without the quotes, SQL looks for a column named RB. The same test works on a team or a week once the value is written the way that column stores it.",
             },
           ],
         },
@@ -745,6 +745,9 @@ export const COURSE = {
           title: "AND means both must be true",
           body: "Chain two tests with AND and a row only survives if it passes both. Big game, this season — one line instead of two queries you compare by eye.",
           code: "WHERE fantasy_pts > 25 AND season = 2024",
+          previewSql:
+            "SELECT player, season, week, fantasy_pts FROM week_results WHERE fantasy_pts > 25 AND season = 2024 LIMIT 5;",
+          previewCaption: "Over 25, and only the 2024 season",
         },
       ],
             setup:
@@ -792,9 +795,9 @@ export const COURSE = {
               starter: "SELECT * FROM week_results\nWHERE ",
               expected: "SELECT * FROM week_results WHERE fantasy_pts > 25;",
               orderMatters: false,
-              hint: "Numbers don't need quotes: fantasy_pts > 25.",
+              hint: "Compare the points column to 25. A number does not take quotes, and more-than leaves 25 itself out.",
               explain:
-                "Numeric comparisons are how you define boom and bust — just set the bar and keep what clears it.",
+                ">= would keep a game that landed on exactly 25. The ask was greater than 25, so the bar itself stays out.",
             },
             {
               type: "fill",
@@ -810,7 +813,7 @@ export const COURSE = {
               bank: ["AND", ">", "OR", "="],
               answer: ["AND", ">"],
               explain:
-                "AND means both tests must pass for a row to stay.",
+                "OR would keep a 2024 game under 20, or a big game from another season. AND is what makes both tests count.",
             },
             {
               type: "mc",
@@ -856,11 +859,17 @@ export const COURSE = {
           title: "IN says any of these",
           body: "Give IN a list. A row survives if the column matches anything in it. Same job as a stack of ORs, and it stays readable when the list grows.",
           code: "WHERE position IN ('QB','TE')",
+          previewSql:
+            "SELECT player, position, fantasy_pts FROM week_results WHERE position IN ('QB','TE') LIMIT 5;",
+          previewCaption: "Quarterbacks and tight ends",
         },
         {
           title: "BETWEEN covers a range, both ends in",
           body: "For numbers or weeks in a sequence, BETWEEN is shorthand for two comparisons. Both ends count: weeks 1 through 4 means four weeks, not three.",
           code: "WHERE week BETWEEN 1 AND 4",
+          previewSql:
+            "SELECT DISTINCT week FROM week_results WHERE week BETWEEN 1 AND 4 ORDER BY week;",
+          previewCaption: "Weeks 1 through 4. Both ends count.",
         },
       ],
             setup:
@@ -937,22 +946,22 @@ export const COURSE = {
               expected:
                 "SELECT * FROM week_results WHERE player = 'Derrick Henry' AND week BETWEEN 1 AND 4;",
               orderMatters: false,
-              hint: "Two conditions: player = '…' AND week BETWEEN 1 AND 4.",
+              hint: "Two tests. One is the player's name, in quotes. The other is the week range, and both ends count.",
               explain:
-                "BETWEEN handles the range; AND ties it to the player. Mix these tools freely in one WHERE.",
+                "BETWEEN includes week 1 and week 4. AND is what ties that range to Henry. Leave the name unquoted and SQL looks for a column called Derrick.",
             },
             {
               type: "query",
               prompt:
-                "Opening week pass catchers: player, team, and fantasy_pts for positions 'QB' and 'TE' in week 1 of season 2022.",
+                "Week 1 of the 2022 season, quarterbacks and tight ends. Pull player, team, and fantasy_pts.",
               starter:
                 "SELECT player, team, fantasy_pts\nFROM week_results\nWHERE ",
               expected:
                 "SELECT player, team, fantasy_pts FROM week_results WHERE position IN ('QB', 'TE') AND season = 2022 AND week = 1;",
               orderMatters: false,
-              hint: "position IN ('QB', 'TE'), plus season and week conditions with AND.",
+              hint: "The position test is a list of two text values. Season and week are two more tests, and all three have to pass.",
               explain:
-                "IN plus AND is the everyday pattern for “these kinds of players, this week.”",
+                "IN is the list. AND is what adds the season and the week. A chain of ORs on position also works, and it gets messy once the season is in there too.",
             },
           ],
         },
