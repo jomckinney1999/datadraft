@@ -167,10 +167,10 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 3 | Foundation | Responsive design and accessibility | Later |
 | 4 | Foundation | Design system and consistency | Later |
 | 5 | Core Experience | Registration and account creation | Done |
-| 6 | Core Experience | Login and session management | **Now** |
-| 7 | Core Experience | Password recovery and account security | Later |
+| 6 | Core Experience | Login and session management | Done |
+| 7 | Core Experience | Password recovery and account security | **Now** |
 | 8 | Core Experience | Profiles and account settings | Later |
-| 9 | Core Experience | Cross-device progress sync | **Now** |
+| 9 | Core Experience | Cross-device progress sync | Done |
 | 10 | Core Experience | Course catalogue and discovery | Later |
 | 11 | Core Experience | Lesson experience | Later |
 | 12 | Core Experience | Coding workspace and execution | Later |
@@ -191,7 +191,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Later |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 2 Done · 2 Now · 1 Next · 23 Later (updated 2026-12-07, evening).
+Counts: 4 Done · 1 Now · 1 Next · 22 Later (updated 2026-12-08).
 
 ### Foundation
 
@@ -262,7 +262,8 @@ Counts: 2 Done · 2 Now · 1 Next · 23 Later (updated 2026-12-07, evening).
 - **Acceptance:** a new email gets a link within a minute, the link signs in on the live site, and `profiles` and `learner_progress` rows exist.
 - **Testing:** a manual run in the beta script, then a Playwright run against a Supabase test project if one is created.
 
-**6. Login and session management · Now (built, waiting on the owner's live check) · S**
+**6. Login and session management · Done (2026-12-08) · S**
+- **Done because:** the owner ran the four checks on getdatadraft.com on 2026-12-08 and all passed: still signed in after quitting and reopening the browser; signing out in one tab shows the second tab signed out on reload; sign out lands on the signed-out page; the profile menu shows the email. Sign-in now works by email and password, Google (on our own page) and GitHub (PRs #21–24). Supabase agreed: after the sign-out and a fresh sign-in, the earlier session (04:00 UTC) was gone and exactly one session remained (04:16 UTC), and `learner_progress` was written 3 s after that sign-in.
 - **Built (2026-12-07, on `claude/confident-noether-f2yndo`):**
   - A profile button at the top right of every in-app page (`components/profile-menu.tsx`). It's your team's logo, or a plain placeholder. It opens Account settings, Progress & trophies, Send feedback, and Sign out (or Sign in). Escape, outside click and arrow keys work.
   - One sign-out for the whole site (`lib/sign-out.ts`, used by the menu and `/account`). It saves progress to the account first (4 s cap). Only if that save lands does it clear this browser's account copy (progress, attempts, pass check). Then it ends the session and goes home. A shared computer doesn't keep the last person's progress, and it can't merge into the next person's account. If the save fails, the local copy is kept, so nothing is lost.
@@ -291,11 +292,12 @@ Counts: 2 Done · 2 Now · 1 Next · 23 Later (updated 2026-12-07, evening).
   - The account API routes answer 401 signed out.
 - **Testing:** the beta script, plus curl checks for 401s.
 
-**7. Password recovery and account security · Later · S**
-- **Evidence:** no passwords by design (code). Recovery is a new link.
+**7. Password recovery and account security · Now (built, waiting on settings and a live test) · S**
+- **Built (2026-12-07/08, PR #21):** passwords came in with the normal sign-in page. "Forgot password?" sends a reset email; its link goes through `/auth/callback` to `/account/password`, which also lets a signed-in member set or change a password. The email sign-in link is still offered.
+- **Needs the owner first:** Supabase URL Configuration on getdatadraft.com (Site URL and `https://getdatadraft.com/**`), and custom SMTP (Brevo) so reset emails arrive.
 - **Required work:**
-  - Say on `/account` that a lost session means "send another link".
-  - Check that an expired link shows a readable error.
+  - Live test: Forgot password → email → set a new password → sign in with it.
+  - Check that an expired or used link shows a readable error with a way to request another.
 - **Dependencies:** 5.
 - **Acceptance:** an expired or used link shows a message with a way to request another.
 - **Testing:** manual.
@@ -313,7 +315,8 @@ Counts: 2 Done · 2 Now · 1 Next · 23 Later (updated 2026-12-07, evening).
 - **Acceptance:** profile edits survive sign out and in, and deleting an account removes its rows.
 - **Testing:** manual plus a database check.
 
-**9. Cross-device progress sync · Now (built, waiting on the owner's two-browser check) · M** (the push half is verified: the first production sign-in uploaded local progress and attempts.)
+**9. Cross-device progress sync · Done (2026-12-08) · M**
+- **Done because:** the owner signed in on a phone and a computer on 2026-12-08, made progress on one, reloaded the other, and it was there. The `attempts` column (0010) is applied in production. (the push half is verified: the first production sign-in uploaded local progress and attempts.)
 - **Found on reading the code (2026-12-07), three gaps that would have failed the acceptance:**
   - Lessons never uploaded. Only a question solve called a push, so a lesson finished on browser A never reached the account.
   - The pull ran once per tab session (a sessionStorage marker), so reloading a tab that was already open on browser B never fetched.
