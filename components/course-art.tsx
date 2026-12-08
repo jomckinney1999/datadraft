@@ -516,7 +516,7 @@ function AiRobot() {
   );
 }
 
-const SCENES: Record<string, { tone: Tone; Scene: () => JSX.Element }> = {
+const SCENES: Record<string, { tone: Tone; Scene: () => React.JSX.Element }> = {
   "sql-fundamentals": { tone: "turf", Scene: SqlFundamentals },
   "sql-advanced": { tone: "ice", Scene: SqlAdvanced },
   python: { tone: "gold", Scene: PythonPandas },

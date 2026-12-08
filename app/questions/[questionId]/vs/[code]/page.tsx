@@ -23,7 +23,8 @@ export const revalidate = 3600;
 
 type Params = { questionId: string; code: string };
 
-export function generateMetadata({ params }: { params: Params }): Metadata {
+export async function generateMetadata({ params: paramsIn }: { params: Promise<Params> }): Promise<Metadata> {
+  const params = await paramsIn;
   const q = getQuestion(params.questionId);
   const result = parseDailyResult(params.code);
   if (!q || !result) return { title: "Question — DataDraft", robots: { index: false } };
@@ -48,7 +49,8 @@ export function generateMetadata({ params }: { params: Params }): Metadata {
   };
 }
 
-export default function ChallengePage({ params }: { params: Params }) {
+export default async function ChallengePage({ params: paramsIn }: { params: Promise<Params> }) {
+  const params = await paramsIn;
   const question = getQuestion(params.questionId);
   if (!question) notFound();
   return <QuestionWorkspace {...workspaceProps(question)} challenge={parseDailyResult(params.code)} />;

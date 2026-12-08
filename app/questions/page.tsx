@@ -24,9 +24,10 @@ export const metadata: Metadata = {
 // without rendering this per request.
 export const revalidate = 3600;
 
-type Props = { searchParams: { pattern?: string; data?: string; lang?: string; sport?: string; topic?: string } };
+type Props = { searchParams: Promise<{ pattern?: string; data?: string; lang?: string; sport?: string; topic?: string }> };
 
-export default function QuestionsPage({ searchParams }: Props) {
+export default async function QuestionsPage({ searchParams: searchParamsIn }: Props) {
+  const searchParams = await searchParamsIn;
   const day = leagueDay();
   // Worked out here and passed down, so the page's JavaScript carries a
   // list, not the bank (2026-10-06).

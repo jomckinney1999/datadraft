@@ -6,7 +6,8 @@ import { courseModuleOfUnit } from "@/lib/lesson-nav";
 import LessonPlayer from "@/components/lesson-player";
 import type { OutlineData } from "@/components/lesson-outline";
 
-export function generateMetadata({ params }: { params: { lessonId: string } }): Metadata {
+export async function generateMetadata({ params: paramsIn }: { params: Promise<{ lessonId: string }> }): Promise<Metadata> {
+  const params = await paramsIn;
   const entry = getLesson(params.lessonId);
   if (!entry) return {};
   // The tab used to read "Courses" on every one of the 180 lessons.
@@ -22,11 +23,8 @@ export function generateStaticParams() {
  * here, so the page's JavaScript carries one lesson instead of the whole
  * curriculum (2026-10-06).
  */
-export default function LessonPage({
-  params,
-}: {
-  params: { lessonId: string };
-}) {
+export default async function LessonPage({ params: paramsIn }: { params: Promise<{ lessonId: string }> }) {
+  const params = await paramsIn;
   const entry = getLesson(params.lessonId);
   if (!entry) notFound();
   const courseId = courseModuleOfUnit(entry.unit.id);
