@@ -148,7 +148,7 @@ export default function CourseRoadmap({
 
   const courseIntro = introFor(moduleId);
   const course = COURSES.find((c) => c.moduleId === moduleId);
-  const courseHours = course?.hours;
+  const liveLessonCount = liveUnits.reduce((n, u) => n + u.lessons.length, 0);
 
   const gateLabel =
     completedCount === 0
@@ -297,7 +297,7 @@ export default function CourseRoadmap({
               <CourseIntro
                 intro={courseIntro}
                 courseTitle={title}
-                hours={courseHours}
+                lessons={liveLessonCount}
                 started={completedCount > 0}
               />
             )}
@@ -546,7 +546,7 @@ function UnitBlock({
           )}
 
           {locked && !comingSoon && (
-            <p className="mt-3 font-mono text-[11px] text-ink-muted">
+            <p data-unlock-hint className="mt-3 font-mono text-[11px] text-ink-soft">
               Move the chains on Unit {unlockAfter ?? displayNumber - 1} to unlock
             </p>
           )}
