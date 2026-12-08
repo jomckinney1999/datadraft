@@ -112,7 +112,12 @@ export default function QueryDoctorPanel({
         )}
         {coach.state === "offer" && <PassOffer moment="coach" />}
         {coach.state === "loading" && <p className="font-mono text-[11px] text-ink-muted">Coach is reading your query…</p>}
-        {coach.state === "done" && <p className="text-sm leading-relaxed text-ink">{coach.text}</p>}
+        {coach.state === "done" && (
+          <div>
+            <p className="text-sm leading-relaxed text-ink">{coach.text}</p>
+            <p className="mt-1.5 font-mono text-[10px] text-ink-muted">AI-written, so it can be wrong. <a href="/privacy#coach" className="underline">What&apos;s sent</a></p>
+          </div>
+        )}
         {coach.state === "limited" && (
           <p className="text-xs text-ink-muted">
             {coach.text === "day"
