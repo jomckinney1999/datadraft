@@ -1051,7 +1051,9 @@ body {
   padding: 1.15rem 1.25rem;
 }
 
-.section-card-locked {
+/* A locked card is dimmed (an inactive control, exempt from contrast), but
+   the line saying how to unlock it is an instruction, so it stays readable. */
+.section-card-locked > :not([data-unlock-hint]) {
   opacity: 0.55;
 }
 

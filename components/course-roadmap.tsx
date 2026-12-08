@@ -546,7 +546,7 @@ function UnitBlock({
           )}
 
           {locked && !comingSoon && (
-            <p className="mt-3 font-mono text-[11px] text-ink-muted">
+            <p data-unlock-hint className="mt-3 font-mono text-[11px] text-ink-soft">
               Move the chains on Unit {unlockAfter ?? displayNumber - 1} to unlock
             </p>
           )}
