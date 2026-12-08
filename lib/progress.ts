@@ -334,6 +334,20 @@ export function displayStreak(p: Progress): number {
   return 0;
 }
 
+/**
+ * The daily-question streak as it stands on league day `day`. It's alive
+ * while the last daily solved was today or yesterday; after that it has
+ * ended, even though the stored count keeps its old number until the next
+ * daily solve starts it again at 1. Show this, never `qotdStreak` raw.
+ */
+export function liveQotdStreak(p: Progress, day: string): number {
+  if (!p.qotdLastDay) return 0;
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  const prev = d.toISOString().slice(0, 10);
+  return p.qotdLastDay === day || p.qotdLastDay === prev ? p.qotdStreak : 0;
+}
+
 export type DriveResult = {
   /** Cleared with no misses at all. */
   perfect: boolean;
