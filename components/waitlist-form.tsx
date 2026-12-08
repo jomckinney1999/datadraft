@@ -142,12 +142,12 @@ export default function WaitlistForm({
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@email.com"
           autoComplete="email"
-          className="min-w-0 flex-1 border border-panel-border bg-night px-3 py-2 font-mono text-xs text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-turf"
+          className="min-w-0 flex-1 rounded-lg border border-panel-border bg-night px-3 py-2 font-mono text-xs text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-turf"
         />
         <button
           type="submit"
           disabled={state === "sending"}
-          className="shrink-0 border border-turf bg-turf/15 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-turf transition-colors hover:bg-turf/25 disabled:opacity-50"
+          className="shrink-0 rounded-lg border border-turf bg-turf/15 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-turf transition-colors hover:bg-turf/25 disabled:opacity-50"
         >
           {state === "sending" ? "Adding…" : label}
         </button>
