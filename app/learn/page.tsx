@@ -27,31 +27,23 @@ import AppNav from "@/components/app-nav";
 import SportNote from "@/components/sport-note";
 import StudyPathPanel from "@/components/study-path";
 
-function ClockIcon() {
+function BookIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
       <path
-        d="M12 7v5l3 2"
+        d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zm0 16a2 2 0 0 1 2-2h13"
         stroke="currentColor"
         strokeWidth="2"
-        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
 
-function FlameIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-gold" aria-hidden>
-      <path
-        d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1.5-.8-2.6-.8-2.6S17 10 17 13a5 5 0 0 1-10 0c0-4.5 4-6.5 5-11z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
+// Lessons you can play today, from the generated index. A course's
+// planned size (course.lessons, course.hours) is the spec, not the page,
+// so the card never shows it: every number here can be counted on the
+// course's roadmap.
 function builtCount(course: Course): number {
   return course.moduleId ? (LIVE_LESSONS[course.moduleId] ?? []).length : 0;
 }
@@ -78,16 +70,14 @@ function CourseCard({
           id={course.id}
           className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="relative flex items-center justify-between px-4 pt-3">
-          <span className="inline-flex items-center gap-1.5 border border-panel-border bg-panel/80 px-2 py-1 font-mono text-[10px] text-ink-soft">
-            <ClockIcon />
-            {course.hours}h
-          </span>
-          <span className="inline-flex items-center gap-1.5 border border-panel-border bg-panel/80 px-2 py-1 font-mono text-[10px] text-ink-soft">
-            <FlameIcon />
-            {course.lessons * 10}
-          </span>
-        </div>
+        {isLive && built > 0 && (
+          <div className="relative flex px-4 pt-3">
+            <span className="inline-flex items-center gap-1.5 border border-panel-border bg-panel/80 px-2 py-1 font-mono text-[10px] text-ink-soft">
+              <BookIcon />
+              {built} lessons
+            </span>
+          </div>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-display text-lg font-bold leading-tight text-ink">

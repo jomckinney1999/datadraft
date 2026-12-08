@@ -23,12 +23,13 @@ import {
 export default function CourseIntro({
   intro,
   courseTitle,
-  hours,
+  lessons,
   started,
 }: {
   intro: Intro;
   courseTitle: string;
-  hours?: number;
+  /** Lessons you can play in this course today. */
+  lessons?: number;
   /** True once any lesson in this course is done — collapses the brief. */
   started: boolean;
 }) {
@@ -116,9 +117,9 @@ export default function CourseIntro({
             </li>
           ))}
         </ul>
-        {hours ? (
+        {lessons ? (
           <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
-            About {hours} hours end to end · go at your own pace
+            {lessons} lessons · go at your own pace
           </p>
         ) : null}
       </div>

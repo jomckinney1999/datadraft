@@ -25,7 +25,7 @@ import Link from "next/link";
 import { COURSES, type Course } from "@/lib/courses";
 import CourseArt from "@/components/course-art";
 
-function RailCard({ course }: { course: Course }) {
+function RailCard({ course, built }: { course: Course; built: number }) {
   const live = course.status === "live";
   const accentText = course.accent === "turf" ? "text-turf" : "text-gold";
   const body = (
@@ -40,14 +40,13 @@ function RailCard({ course }: { course: Course }) {
         <p className="font-display text-[15px] font-bold leading-tight text-ink">
           {course.title}
         </p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <span className="rounded-md border border-panel-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-            {course.lessons} lessons
-          </span>
-          <span className="rounded-md border border-panel-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-            {course.hours}h
-          </span>
-        </div>
+        {live && built > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className="rounded-md border border-panel-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+              {built} lessons
+            </span>
+          </div>
+        )}
         {/* No flex-1 here: a stretched clamp box shows the clamped-off line
             underneath its own ellipsis. The CTA takes the slack instead. */}
         <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-ink-muted">
@@ -83,7 +82,12 @@ function RailCard({ course }: { course: Course }) {
   );
 }
 
-export default function CourseRail() {
+export default function CourseRail({
+  built,
+}: {
+  /** Live lessons per course id, counted on the server from the lesson index. */
+  built: Record<string, number>;
+}) {
   return (
     <div className="rail-mask overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="rail-track py-2">
@@ -91,7 +95,7 @@ export default function CourseRail() {
             The second pass is decoration, so it is hidden from assistive
             tech rather than read out as ten more courses. */}
         {COURSES.map((c) => (
-          <RailCard key={c.id} course={c} />
+          <RailCard key={c.id} course={c} built={built[c.id] ?? 0} />
         ))}
         <div
           aria-hidden
@@ -101,7 +105,7 @@ export default function CourseRail() {
           {...({ inert: "" } as unknown as { inert: boolean })}
         >
           {COURSES.map((c) => (
-            <RailCard key={`dup-${c.id}`} course={c} />
+            <RailCard key={`dup-${c.id}`} course={c} built={built[c.id] ?? 0} />
           ))}
         </div>
       </div>

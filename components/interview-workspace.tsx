@@ -245,7 +245,7 @@ export default function InterviewWorkspace({
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-10 sm:px-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-10 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-panel-border/60 py-4">
         <HomeLink label="case" back="/projects" backLabel="all projects" />
         <div className="flex items-center gap-3">
@@ -511,6 +511,6 @@ export default function InterviewWorkspace({
           </div>
         </section>
       </div>
-    </div>
+    </main>
   );
 }
