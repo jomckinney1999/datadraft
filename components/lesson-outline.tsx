@@ -136,12 +136,15 @@ export default function LessonOutline({
         {units.map((unit, index) => {
           const liveIndex = live.findIndex((u) => u.id === unit.id);
           const coming = unit.status !== "live" || unit.lessons.length === 0;
-          const unlocked = !coming && unitOpen(liveIndex);
           const open = openUnitId === unit.id;
           const unitDone = unit.lessons.filter((l) =>
             completed.has(l.id),
           ).length;
           const holdsHere = unit.lessons.some((l) => l.id === lessonId);
+          // A unit you're in, or have finished a lesson of, isn't locked,
+          // even when you got there by a link rather than the path.
+          const unlocked =
+            !coming && (unitOpen(liveIndex) || holdsHere || unitDone > 0);
 
           return (
             <div key={unit.id} className="border-b border-panel-border/70">
