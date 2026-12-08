@@ -3,6 +3,7 @@ import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 import SiteAnalytics from "@/components/site-analytics";
+import ErrorReporter from "@/components/error-reporter";
 import CoachEyes from "@/components/coach-eyes";
 import RouteTransition from "@/components/route-transition";
 import RouteProgress from "@/components/route-progress";
@@ -103,6 +104,7 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-stadium">
         {children}
         <SiteAnalytics />
+        <ErrorReporter />
         <CoachEyes />
         <RouteTransition />
         <RouteProgress />
