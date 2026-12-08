@@ -20,7 +20,8 @@ import TransitionLink from "@/components/transition-link";
 import { QuestionTask } from "@/components/question-task";
 import { FaceCluster } from "@/components/face-cluster";
 import type { Question } from "@/lib/questions";
-import { DIFFICULTY_XP, LANG_LABEL } from "@/lib/question-meta";
+import { DIFFICULTY_XP, LANG_LABEL, TIER_LABEL, TIER_WEEK, WEEKDAY_SHORT, weekdayOf, DAILY_TIERS_FROM } from "@/lib/question-meta";
+import { sportOfTables } from "@/lib/sport";
 import { featuredPlayers } from "@/lib/question-players";
 import type { ReactNode } from "react";
 import DifficultyChip from "@/components/difficulty-chip";
@@ -45,6 +46,35 @@ function FlameIcon({ lit }: { lit: boolean }) {
 // without this card's drawing kit (2026-10-06); re-exported for old imports.
 export { FaceCluster };
 
+/**
+ * The football SQL daily's week (TIER_WEEK): Rookie on Sundays and
+ * Thursdays, Hall of Fame on Saturdays, today's lit. It says when to come
+ * back for the one you want.
+ */
+function TierWeek({ day }: { day: string }) {
+  const today = weekdayOf(day);
+  return (
+    <ol aria-label="This week's daily difficulty" className="mt-5 flex max-w-xl flex-wrap gap-1.5">
+      {TIER_WEEK.map((tier, i) => {
+        const lit = i === today;
+        const litStyle = tier === "hof" || tier === "hard" ? "border-gold bg-gold/15 text-gold" : tier === "medium" ? "border-ice bg-ice/15 text-ice" : "border-turf bg-turf/15 text-turf";
+        return (
+          <li
+            key={i}
+            aria-current={lit ? "date" : undefined}
+            className={`rounded-lg border px-2 py-1 text-center font-mono text-[10px] uppercase leading-tight tracking-wider ${
+              lit ? litStyle : "border-panel-border text-ink-muted"
+            }`}
+          >
+            <span className="block font-bold">{WEEKDAY_SHORT[i]}</span>
+            <span className="block">{tier === "hof" ? "★ HoF" : TIER_LABEL[tier]}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export default function QotdCard({
   question,
   done = false,
@@ -52,6 +82,7 @@ export default function QotdCard({
   hydrated = false,
   variant = "hero",
   art = null,
+  day,
 }: {
   question: Question;
   /** The hero's drawing, rendered by the caller: importing the drawing kit
@@ -63,6 +94,8 @@ export default function QotdCard({
   /** Progress has loaded — until then the streak and tick are withheld. */
   hydrated?: boolean;
   variant?: "hero" | "compact";
+  /** Today (league day). With it, a football SQL daily shows the week's tiers. */
+  day?: string;
 }) {
   const players = featuredPlayers(question, variant === "hero" ? 3 : 2);
   const href = `/questions/${question.id}`;
@@ -79,7 +112,7 @@ export default function QotdCard({
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">
                 Question of the day
               </span>
-              <DifficultyChip difficulty={question.difficulty} />
+              <DifficultyChip difficulty={question.difficulty} tier={question.tier} />
               {hydrated && !done && <span className="live-dot">Live</span>}
               {hydrated && done && (
                 <span className="font-mono text-[10px] uppercase tracking-widest text-turf">
@@ -129,7 +162,7 @@ export default function QotdCard({
             <span className="rounded-full border border-gold/60 bg-gold/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-gold shadow-[0_0_24px_-6px_rgb(var(--c-gold)/0.8)]">
               {LANG_LABEL[question.lang]} question of the day
             </span>
-            <DifficultyChip difficulty={question.difficulty} />
+            <DifficultyChip difficulty={question.difficulty} tier={question.tier} />
             {/* Rendered from the start and hidden until progress loads, so
                 its space is held: appearing after hydration it wrapped this
                 row on a phone and pushed the card down (2026-10-06). */}
@@ -143,6 +176,11 @@ export default function QotdCard({
             {question.title}
           </h2>
           <QuestionTask ask={question.ask} returns={question.returns} size="md" className="mt-5 max-w-xl" />
+          {day && day >= DAILY_TIERS_FROM && question.lang === "sql" && sportOfTables(question.tables) === "nfl" && (
+            <div data-min-hide>
+              <TierWeek day={day} />
+            </div>
+          )}
           <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-muted">
             {question.prompt}
           </p>

@@ -31,8 +31,8 @@ export default async function QuestionsPage({ searchParams: searchParamsIn }: Pr
   const day = leagueDay();
   // Worked out here and passed down, so the page's JavaScript carries a
   // list, not the bank (2026-10-06).
-  const list: BankItem[] = QUESTIONS.map(({ id, title, lang, difficulty, tags, tables, art, prompt, ask, expected }) => ({
-    id, title, lang, difficulty, tags, tables, art, prompt, ask,
+  const list: BankItem[] = QUESTIONS.map(({ id, title, lang, difficulty, tier, tags, tables, art, prompt, ask, expected }) => ({
+    id, title, lang, difficulty, tier, tags, tables, art, prompt, ask,
     topics: topicsOf({ lang, tags, expected, title, ask }),
   }));
   const dailies = Object.fromEntries(LANGS.map((l) => [l, forCard(questionOfTheDay(day, l))])) as Record<QuestionLang, Question>;

@@ -174,7 +174,7 @@ export default function QotdPanel({
             <span className="rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-gold">
               {isDaily ? "Question of the day" : "Today's warm-up"}
             </span>
-            <DifficultyChip difficulty={question.difficulty} />
+            <DifficultyChip difficulty={question.difficulty} tier={question.tier} />
           </div>
           <p className="mt-1 font-display text-2xl font-bold text-pop sm:text-3xl">
             {question.title}
