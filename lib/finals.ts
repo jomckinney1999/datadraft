@@ -76,7 +76,7 @@ export const FINAL_UNITS: Unit[] = [
             ],
             answer: 0,
             explain:
-              "Filter the season and the threshold in WHERE, then sort. HAVING is for aggregates after GROUP BY.",
+              "GROUP BY player then a limit counts people, not games over 30. A bare SELECT makes you scroll for the number. HAVING without GROUP BY filters a total that does not exist yet. WHERE keeps the season and the 30-point games, then the sort puts the biggest first.",
           },
           {
             type: "query",
@@ -88,7 +88,7 @@ export const FINAL_UNITS: Unit[] = [
             orderMatters: true,
             hint: "WHERE season = 2024, GROUP BY player, ORDER BY total DESC, LIMIT 5.",
             explain:
-              "Lamar Jackson 430.4 leads, then Chase, Allen, Gibbs, Barkley — the board everyone is fighting over.",
+              "Leave the season out and every year lands in the same total. Skip GROUP BY and the season collapses into one number. Sort smallest first and the quietest player sits on top.",
           },
           {
             type: "query",
@@ -100,7 +100,7 @@ export const FINAL_UNITS: Unit[] = [
             orderMatters: true,
             hint: "GROUP BY position, AVG, ORDER BY the alias DESC.",
             explain:
-              "QB 22.0, then RB, WR, TE — the positional hierarchy the draft board is built on.",
+              "Leave the season out and every year lands in the same position average. Skip GROUP BY and the season collapses into one number. Sort smallest first and the quietest position sits on top.",
           },
           {
             type: "query",
@@ -112,7 +112,7 @@ export const FINAL_UNITS: Unit[] = [
             orderMatters: true,
             hint: "JOIN on player, WHERE season = 2024, GROUP BY team_name.",
             explain:
-              `${FACTS.league.leader.team} leads the league at ${FACTS.league.leader.pts} — now you can settle the group chat with a number.`,
+              "Filter the roster for the season and that column is not there. Skip GROUP BY and the teams collapse into one number. Sort smallest first and the quietest team sits on top.",
           },
           {
             type: "query",
@@ -124,7 +124,7 @@ export const FINAL_UNITS: Unit[] = [
             orderMatters: false,
             hint: "COUNT(*) with WHERE fantasy_pts >= 30 — no season filter.",
             explain:
-              `${FACTS.boom30} boom games in the whole dataset. Rare enough to feel special, common enough to plan around.`,
+              "A season filter would hide the other years. The 30-point test belongs in WHERE, on each game, before any grouping.",
           },
           {
             type: "query",
@@ -136,7 +136,7 @@ export const FINAL_UNITS: Unit[] = [
             orderMatters: false,
             hint: "A subquery for MAX(fantasy_pts) in the WHERE, scoped to 2024.",
             explain:
-              "Ja'Marr Chase, week 10, 55.4 — the high-water mark of 2024 in this table.",
+              "Type the points number in by hand and the answer breaks the week the season changes. MAX in the SELECT list returns one number and drops the player. The inner query has to return that season's biggest score, and the outer row is the one that matches it.",
           },
           {
             type: "query",
@@ -148,7 +148,7 @@ export const FINAL_UNITS: Unit[] = [
             orderMatters: true,
             hint: "LEFT JOIN rosters, keep WHERE r.player IS NULL, then aggregate.",
             explain:
-              `${FACTS.league.undraftedByPoints.slice(0, 5).join(", ")} — elite production that a five-team, two-round draft never reached.`,
+              "A plain JOIN never returns the missing names, because those rows have nothing to pair with. Leave off the test for a blank match and drafted players stay on the list. Skip GROUP BY and every week comes back instead of a season total.",
           },
           {
             type: "query",
@@ -160,7 +160,7 @@ export const FINAL_UNITS: Unit[] = [
             orderMatters: true,
             hint: "HAVING filters on the average after GROUP BY — WHERE cannot see AVG yet.",
             explain:
-              "Eleven players clear the bar. HAVING is the cut line after the film session.",
+              "The 18-point test cannot sit in WHERE. That average does not exist until after the rows are grouped. HAVING is the cut on the finished average.",
           },
           {
             type: "query",
@@ -172,7 +172,7 @@ export const FINAL_UNITS: Unit[] = [
             orderMatters: true,
             hint: "WHERE player = 'Josh Allen', GROUP BY season, ORDER BY season.",
             explain:
-              `${FACTS.seasonPpg["Josh Allen"].map(([, ppg]) => ppg).join(" → ")}. Stable excellence — the opposite of a one-year spike.${FACTS.latest.week < 18 ? " The last one is a season still being played." : ""}`,
+              "Leave the name out and every player lands in the same season average. Skip GROUP BY and his career collapses into one number. Sort by the average and the years come back out of order.",
           },
           {
             type: "mc",
@@ -186,7 +186,7 @@ export const FINAL_UNITS: Unit[] = [
             ],
             answer: 1,
             explain:
-              "Windows annotate rows; GROUP BY collapses them. That's the last tool in the Fundamentals bag.",
+              "GROUP BY week collapses the games instead of keeping each one. HAVING filters groups and still collapses them. LIMIT 1 keeps a single week. A window writes the season average onto every game row.",
           },
         ],
       },
