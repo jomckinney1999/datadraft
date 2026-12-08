@@ -1,10 +1,10 @@
-# DataDraft — 20-minute beta script
+# DataDraft — 25-minute beta script
 
-Written 2026-12-07. Hand this to a tester who is not technical. The shared path is the same for everyone. The last section changes a few steps for a phone, a beginner, or someone who already writes code.
+Written 2026-12-07; revised 2026-12-08 for password, Google and GitHub sign-in, the feedback link, the second-device check and account deletion. Hand this to a tester who is not technical. The shared path is the same for everyone. The last section changes a few steps for a phone, a beginner, or someone who already writes code.
 
 Site: https://getdatadraft.com
 
-Time budget is a ceiling, not a target. If a step fails, they write the failure and move on. They do not refresh for five minutes trying to be a good tester.
+Steps 1–13 take about 20 minutes. Step 14 needs a second device and about 3 more. Step 15 is only for testers whose invitation asks for it. Time budget is a ceiling, not a target. If a step fails, they write the failure and move on. They do not refresh for five minutes trying to be a good tester.
 
 What we are comparing across people: could they tell what the site is, could they finish one small piece of work, and could they get back to it.
 
@@ -29,9 +29,9 @@ What we are comparing across people: could they tell what the site is, could the
 
 ### 2. Understanding the homepage (2 minutes)
 
-**Do:** Read the first screen only. Say out loud, or write, one sentence: what this site is for, and who it is for. Then scroll only far enough to see a way to try something. Do not read the whole page.
+**Do:** Read the first screen only. Say out loud, or write, one sentence: what this site is for, and who it is for. Pick a sport under "Step 1 · Pick your sport". Do not read the whole page.
 
-**Should happen:** They can name a sport and a skill (SQL or "code" or "data") without opening a menu. Two clear actions are on or near the first screen: today's question, and charting a league.
+**Should happen:** They can name a sport and a skill (SQL or "code" or "data") without opening a menu. One clear action is on the first screen: **Solve today's question**, with "Easy · free · no signup" under it.
 
 **We want to learn:** Whether a stranger can say the point of the product from the first screen. Note if they think it is a fantasy app, a job board, or a course site.
 
@@ -49,23 +49,23 @@ What we are comparing across people: could they tell what the site is, could the
 
 ### 4. Creating an account (3 minutes)
 
-**Do:** Open Account. Use **Email me a sign-in link**. Enter the email they have open. Do not type a password on this pass.
+**Do:** Click **Sign in** at the top right. Make an account the way they would on any site: **Continue with Google**, or **Create account** with an email and a new password. Use the email they have open. (The invitation says which, so the cohort covers both.)
 
-**Should happen:** The page can send a link. After they submit, it tells them to check the inbox, and that the link expires and works once. A password box, Google, and GitHub are also on the page. The shared path is still the link.
+**Should happen:** Google signs them in on the same page, without a screen naming a strange web address. Create account says to confirm the email. The page also offers GitHub, Forgot password and "Email me a sign-in link instead".
 
-**We want to learn:** Was the no-password model obvious? Did the message set a clear next step?
+**We want to learn:** Did it feel like signing up anywhere else? Did anything look untrustworthy?
 
-**Failure:** The page says accounts are not switched on. The button does nothing. An error appears and does not say what to do. They are asked for a password.
+**Failure:** The page says accounts are not switched on. A button does nothing. An error appears and does not say what to do. Google's screen names an address that isn't DataDraft.
 
 If this step fails, skip step 5, write what the screen said, and continue at step 6. The rest of the product works without an account.
 
 ### 5. Signing in (2 minutes)
 
-**Do:** Open the email. Click the link once.
+**Do:** Google testers skip to "Should happen". Email testers open the "Confirm your email" message from DataDraft and click the button once.
 
-**Should happen:** They land signed in. The account page shows their email. It may also show XP, lessons, and a streak, and it may ask them to pick a favorite team.
+**Should happen:** They land signed in, and a new account is asked to pick an NFL team (it becomes their profile mark). Then the account page shows their email.
 
-**We want to learn:** Did the mail arrive within a minute? Did it land in spam? Did the link work on the first click?
+**We want to learn:** Did the mail arrive within a minute? Did it land in spam? Did the link work on the first click, on the same device or another?
 
 **Failure:** No email after two minutes and a check of spam. The link opens an error (missing code, expired, or accounts not switched on). A second click is required and neither click signs them in.
 
@@ -135,13 +135,13 @@ Progress that lives only in this browser is expected when step 4 or 5 failed. Th
 
 ### 12. Help and feedback (1 minute)
 
-**Do:** Find the support panel (a control fixed at the corner of the screen). Open it. Read what it says it will do. They do not have to send a message from the panel. Sending the three lines by reply is enough.
+**Do:** Without being told where, find a way to report a problem. (It's **Send feedback** in the profile menu at the top right, in the phone menu, on the dashboard, and in the home page's footer.) Open it and send one line: "Beta test, step 12" and the device.
 
-**Should happen:** A short form that opens an email, and text that says so before they rely on it.
+**Should happen:** Their email app opens addressed to datadraftofficial@gmail.com, with the page they were on already filled in.
 
-**We want to learn:** Could they find help without being told the corner to look in? Did "open in email" feel like help, or like the site giving up?
+**We want to learn:** How long it took to find. Did "opens your email" feel like help, or like the site giving up?
 
-**Failure:** No help control. The panel claims a person will reply inside the site and then discards the message. They cannot tell where a bug report goes.
+**Failure:** They can't find it within a minute. Nothing opens. The address or the page is missing from the message.
 
 ### 13. Coming back (1 minute)
 
@@ -152,6 +152,26 @@ Progress that lives only in this browser is expected when step 4 or 5 failed. Th
 **We want to learn:** Did coming back feel like continuing, or like starting over?
 
 **Failure:** They are signed out with no explanation after a successful sign-in. Solved work has disappeared in the same browser. The title screen traps them on every return in the same visit. (Once per visit on the home page is expected. A trap that cannot be dismissed is a failure.)
+
+### 14. A second device (3 minutes)
+
+**Do:** On a second device or a different browser, open getdatadraft.com and sign in the same way as in step 4. Open the dashboard.
+
+**Should happen:** Within a few seconds the dashboard shows the work from steps 7–8: the lesson or question they did, the same XP and streak, and their team.
+
+**We want to learn:** Did it feel like the same account? How long until their work showed?
+
+**Failure:** The second device looks like a new visitor after a minute and a reload. Numbers disagree between the two devices. Signing in on the second device signs the first one out.
+
+### 15. Download and delete (2 minutes, only if the invitation asks)
+
+**Do:** On Account, press **Download my progress** and open the file. Then press **Delete account**, read the warning, and confirm with **Delete my account**.
+
+**Should happen:** A JSON file downloads. Delete account asks once more (Delete my account or Keep it), then signs them out and returns to the home page with this browser's progress cleared. Signing in again with the same Google account or email starts a brand-new account.
+
+**We want to learn:** Was the warning clear about what goes and what stays in this browser?
+
+**Failure:** No file, or an empty one. Delete fails, or they can still sign in to the old account with its progress.
 
 ## The note they send
 
@@ -209,3 +229,32 @@ Use the shared path so we still see sign-in and the first lesson. Then, only if 
 **Experienced failure:** the editor fights a normal SQL habit (no way to run, submit graded the right result wrong, or the hint ladder is the only way to see the tables). A miss that only says "wrong" is a failure for this group even if a beginner would have shrugged.
 
 They should still do steps 4 and 5. An expert who cannot sign in is the same bug as a beginner who cannot.
+
+## Running the beta (for the owner)
+
+**Before the invites:** take the first database backup (`docs/BACKUPS.md`), and run steps 1–14 yourself once on a phone and once on a laptop. A P0 there stops the invites.
+
+**The cohort, 10 people:**
+
+| Group | Count | Device | Sign-up | Notes |
+|---|---|---|---|---|
+| Complete beginners | 4 | 2 phone, 2 laptop | 2 Google, 2 email and password | Start on Football |
+| Already write code | 3 | laptop | 2 email and password, 1 GitHub | The extra SQL section |
+| Fans of baseball or basketball | 3 | 2 phone, 1 laptop | Google | Pick their sport in step 2 |
+
+Every tester does step 14. Ask two of them, using an address they don't mind losing, to do step 15.
+
+**Invitation text (fill in the brackets):**
+
+> Hi [name], thanks for helping test DataDraft, a site for learning SQL and data skills through real sports stats. It takes about 25 minutes. Use your [phone / laptop], and sign up with [Google / email and a password / GitHub]. The steps are here: [link to this script, or paste it]. When you're done, reply with three lines: where you got stuck (the step number), what you thought the site was for before you started the lesson, and whether you'd open it again this week. Nothing costs money, and if you see a price, close it.
+
+**Where reports land:** testers' notes and Send feedback go to datadraftofficial@gmail.com. Browser errors land in the Vercel logs as `[client-error]` lines, so search there for each tester's day. Sign-ups show in Analytics as `/~funnel/signup`, first solves as `/~funnel/first-solve`.
+
+**Triage:**
+- **P0, stop the beta:** someone can't sign up or sign in, progress is lost, a page won't load, someone sees another person's data, or the miss shows the answer key. Fix it before inviting anyone else.
+- **P1, fix within a week:** a step fails but has a way round it (a button that needs two taps, a sync that needs a reload, an email in spam).
+- **P2, list for after the beta:** confusion, wording, looks.
+
+Log each finding with the tester, the step, the device and browser, and the severity, and copy P0s and P1s into `docs/KNOWN_ISSUES.md`.
+
+**Done when:** 10 testers have finished the script with no open P0 (stage 28's acceptance).
