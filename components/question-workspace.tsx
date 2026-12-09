@@ -73,6 +73,7 @@ import CodeEditor from "@/components/code-editor";
 import TablePreview from "@/components/table-preview";
 import { transitionSettled } from "@/lib/route-transition";
 import { SceneLine } from "@/components/scene-line";
+import { NewToSql } from "@/components/new-to-sql";
 import { QuestionTask } from "@/components/question-task";
 import AppNav from "@/components/app-nav";
 import { FaceCluster } from "@/components/face-cluster";
@@ -747,6 +748,8 @@ export default function QuestionWorkspace({
                 >
                   {question.prompt}
                 </SceneLine>
+
+                {isSql && question.difficulty === "easy" && <NewToSql className="mt-4" />}
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {question.tags.map((t) => (
