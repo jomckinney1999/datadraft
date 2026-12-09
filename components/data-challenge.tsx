@@ -437,7 +437,7 @@ function Workspace({ saved, setSaved }: { saved: Saved; setSaved: (fn: (s: Saved
                   </button>
                   {revealed && (
                     <div className="mt-2">
-                      <pre className="overflow-x-auto rounded-lg border border-turf/40 bg-night/60 p-3 font-mono text-[12px] leading-relaxed text-ink">
+                      <pre tabIndex={0} className="overflow-x-auto rounded-lg border border-turf/40 bg-night/60 p-3 font-mono text-[12px] leading-relaxed text-ink">
                         {task.expected?.trim()}
                       </pre>
                       <p className="mt-2 text-sm leading-relaxed text-ink-soft">{task.explain}</p>

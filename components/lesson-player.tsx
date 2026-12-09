@@ -175,7 +175,7 @@ function TheoryCardView({ card }: { card: TheoryCard }) {
         {card.text}
       </p>
       {card.code && (
-        <pre className="mt-5 overflow-x-auto rounded-xl border border-panel-border bg-night px-4 py-3 font-mono text-[13px] leading-relaxed text-turf">
+        <pre tabIndex={0} className="mt-5 overflow-x-auto rounded-xl border border-panel-border bg-night px-4 py-3 font-mono text-[13px] leading-relaxed text-turf">
           {card.code}
         </pre>
       )}
@@ -1527,11 +1527,11 @@ export default function LessonPlayer({
                   {briefRows ? `${briefRows.values.length} rows` : "loading…"}
                 </span>
               </div>
-              <pre className="overflow-x-auto border-b border-panel-border px-3 py-2 font-mono text-[11px] text-ink-muted">
+              <pre tabIndex={0} className="overflow-x-auto border-b border-panel-border px-3 py-2 font-mono text-[11px] text-ink-muted">
                 {activePreviewSql}
               </pre>
               {briefRows && briefRows.columns.length > 0 && (
-                <div className="max-h-56 overflow-auto">
+                <div tabIndex={0} className="max-h-56 overflow-auto">
                   <table className="w-full text-left">
                     <thead>
                       <tr className="border-b border-panel-border">
@@ -1896,7 +1896,7 @@ export default function LessonPlayer({
                       </p>
                     )}
                     {codeOutput !== null && !codeError && (
-                      <div className="max-h-40 overflow-auto border-t border-panel-border bg-night px-4 py-3">
+                      <div tabIndex={0} className="max-h-40 overflow-auto border-t border-panel-border bg-night px-4 py-3">
                         <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                           Output
                         </p>
@@ -2028,7 +2028,7 @@ export default function LessonPlayer({
                       </div>
                     )}
                     {runResult && runResult.columns.length > 0 && runResult.values.length > 0 && (
-                      <div className="max-h-48 overflow-auto border-t border-panel-border">
+                      <div tabIndex={0} className="max-h-48 overflow-auto border-t border-panel-border">
                         <table className="w-full text-left">
                           <thead>
                             <tr className="border-b border-panel-border">
@@ -2091,7 +2091,7 @@ export default function LessonPlayer({
                   {exercise.prompt}
                 </p>
                 {exercise.type === "mc" && exercise.code && (
-                  <pre className="mt-4 overflow-x-auto rounded-xl border border-panel-border bg-night px-3 py-2.5 font-mono text-[13px] leading-relaxed text-gold">
+                  <pre tabIndex={0} className="mt-4 overflow-x-auto rounded-xl border border-panel-border bg-night px-3 py-2.5 font-mono text-[13px] leading-relaxed text-gold">
                     {exercise.code}
                   </pre>
                 )}

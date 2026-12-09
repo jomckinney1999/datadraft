@@ -336,7 +336,7 @@ export default function FilmRoom({
                           : `${cur.count.toLocaleString("en-US")} ${cur.count === 1 ? "row" : "rows"}`}
                       </p>
                       {cur.rows.length ? (
-                        <div className="max-h-64 overflow-auto rounded-lg border border-panel-border">
+                        <div tabIndex={0} className="max-h-64 overflow-auto rounded-lg border border-panel-border">
                           <table className="w-full border-collapse font-mono text-[11px]">
                             <thead className="sticky top-0 bg-panel">
                               <tr>

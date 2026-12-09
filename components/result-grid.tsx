@@ -36,7 +36,7 @@ export default function ResultGrid({
     );
   }
   return (
-    <div
+    <div tabIndex={0}
       className={`${maxHeight} overflow-auto ${bare ? "" : "rounded-lg border border-panel-border"} ${className}`}
     >
       <table className="w-full text-left font-mono text-[11px]">

@@ -183,7 +183,7 @@ export default function DraftValueLab() {
       </div>
       {note && <p className="mt-3 text-sm text-ink">{note}</p>}
       {grid && grid.columns.length > 0 && (
-        <div className="mt-4 overflow-x-auto">
+        <div tabIndex={0} className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr>
