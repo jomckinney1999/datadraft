@@ -286,9 +286,11 @@ export default function Dashboard({
                 <QotdCard question={qotdBySport[sp]} day={day} done={qotdDone} streak={liveQotdStreak(progress, day)} hydrated={hydrated} variant="compact" />
               </SportOnly>
             ))}
-            <SportOnly sport="nfl">
-              <DuelCard day={day} compact art={arts.duel} />
-            </SportOnly>
+            {SPORT_IDS.map((sp) => (
+              <SportOnly key={sp} sport={sp}>
+                <DuelCard day={day} compact art={arts.duel} sport={sp} />
+              </SportOnly>
+            ))}
           </div>
         </section>
 

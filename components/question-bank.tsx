@@ -48,8 +48,8 @@ import PassTag from "@/components/pass-tag";
 import PrepArt, { hasPrepArt } from "@/components/prep-art";
 import { FACTS } from "@/lib/lesson-facts.generated";
 import { DATASETS, datasetOf, type DatasetId } from "@/lib/practice-schemas";
-import SportPicker from "@/components/sport-picker";
-import { isSport, readSport, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
+import SportPicker, { SportOnly } from "@/components/sport-picker";
+import { SPORT_IDS, isSport, readSport, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
 
 type LangFilter = "all" | QuestionLang;
 
@@ -429,8 +429,12 @@ export default function QuestionBank({
           {/* The warm-up: no code to guess, every answer with its SQL. One
               row: the Draft Room and the other games are in the Questions
               menu, and two big cards here pushed the bank off the screen. */}
-          <div className="mt-4" data-nfl-only data-min-hide>
-            <DuelCard day={day} compact art={<QuestionArt art="scale" className="h-full w-full" />} />
+          <div className="mt-4" data-min-hide>
+            {SPORT_IDS.map((sp) => (
+              <SportOnly key={sp} sport={sp}>
+                <DuelCard day={day} compact sport={sp} art={<QuestionArt art="scale" className="h-full w-full" />} />
+              </SportOnly>
+            ))}
           </div>
           {/* The other no-typing way in: SQL multiple choice. A slim line,
               not a third card, so the bank stays near the top. */}
