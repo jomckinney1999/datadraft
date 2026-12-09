@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * The course rail — a slow, continuous marquee of every course.
  *
@@ -16,6 +14,10 @@
  * cursor that is trying to click it is a genuinely annoying way to lose a
  * click, and a focused link that keeps moving is worse.
  *
+ * The second copy is cloned in the browser (RailEcho), so the HTML carries
+ * the catalogue once and this stays a server component: the drawings never
+ * reach the JavaScript bundle.
+ *
  * Under prefers-reduced-motion the animation stops entirely and the rail
  * becomes an ordinary horizontal scroller — same content, same order, no
  * movement anyone did not ask for.
@@ -24,6 +26,7 @@
 import Link from "next/link";
 import { COURSES, type Course } from "@/lib/courses";
 import CourseArt from "@/components/course-art";
+import { RailEcho } from "@/components/rail-echo";
 
 function RailCard({ course, built }: { course: Course; built: number }) {
   const live = course.status === "live";
@@ -92,22 +95,14 @@ export default function CourseRail({
     <div className="rail-mask overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="rail-track py-2">
         {/* Rendered twice on purpose — see the note at the top of the file.
-            The second pass is decoration, so it is hidden from assistive
-            tech rather than read out as ten more courses. */}
-        {COURSES.map((c) => (
-          <RailCard key={c.id} course={c} built={built[c.id] ?? 0} />
-        ))}
-        <div
-          aria-hidden
-          className="flex"
-          // Hidden from screen readers but still focusable meant Tab walked
-          // through ten invisible duplicates. React 19 takes inert as a boolean.
-          inert
-        >
+            The second pass is decoration, cloned after load and hidden from
+            assistive tech rather than read out as ten more courses. */}
+        <div className="flex">
           {COURSES.map((c) => (
-            <RailCard key={`dup-${c.id}`} course={c} built={built[c.id] ?? 0} />
+            <RailCard key={c.id} course={c} built={built[c.id] ?? 0} />
           ))}
         </div>
+        <RailEcho />
       </div>
     </div>
   );
