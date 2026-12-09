@@ -45,6 +45,7 @@ import { liveProjects } from "@/lib/projects";
 import { getLiveWeek } from "@/lib/live-nfl";
 import { FACTS } from "@/lib/lesson-facts.generated";
 import DraftCard from "@/components/draft-card";
+import ProjectArt from "@/components/project-art";
 import PlayStrip from "@/components/play-strip";
 
 /**
@@ -400,7 +401,7 @@ export default async function Home() {
               — five head-to-heads, no code, every answer with the SQL that proves it.
             </p>
             <div data-nfl-only className="reveal mx-auto mt-5 max-w-2xl">
-              <DraftCard />
+              <DraftCard art={<ProjectArt id="positional-ranks" className="h-full w-full" />} />
             </div>
             <div className="reveal mx-auto mt-8 max-w-4xl">
               <PlayStrip title="more ways to play · prep" />
