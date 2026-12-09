@@ -4,6 +4,8 @@ import { allLiveLessons, getLesson, MODULES, moduleUnits } from "@/lib/curriculu
 import { courseByModule } from "@/lib/courses";
 import { courseModuleOfUnit } from "@/lib/lesson-nav";
 import LessonPlayer from "@/components/lesson-player";
+import CourseArt, { hasCourseArt } from "@/components/course-art";
+import UnitArt, { hasUnitArt } from "@/components/unit-art";
 import type { OutlineData } from "@/components/lesson-outline";
 
 export async function generateMetadata({ params: paramsIn }: { params: Promise<{ lessonId: string }> }): Promise<Metadata> {
@@ -41,12 +43,18 @@ export default async function LessonPage({ params: paramsIn }: { params: Promise
         })),
       }
     : null;
+  const art = hasUnitArt(entry.unit.id) ? (
+    <UnitArt id={entry.unit.id} className="h-full w-full" />
+  ) : courseId && hasCourseArt(courseId) ? (
+    <CourseArt id={courseId} className="h-full w-full" />
+  ) : null;
   return (
     <LessonPlayer
       lessonId={params.lessonId}
       lesson={entry.lesson}
       unit={{ id: entry.unit.id, title: entry.unit.title }}
       outline={outline}
+      art={art}
     />
   );
 }
