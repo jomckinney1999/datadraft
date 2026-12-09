@@ -256,6 +256,19 @@ Counts: 15 Done · 0 Now · 8 Next · 5 Later (rechecked 2026-12-09).
 - **Testing:** recorded sessions or notes.
 
 **3. Responsive design and accessibility · Next · M**
+- **2026-12-09:** `scripts/qa/a11y.mjs` is the committed sweep. It runs axe-core 4.12 with the WCAG 2.0, 2.1 and 2.2 A/AA rules (which adds target size) on 82 pages at 390 and 1280 px: every sitemap page, a sample of questions, and the unlisted pages (account, the games, mock and Analyst screens, Rapid Fire, a lesson, the Viz Builder, the DAX Lab and the 404). It checks for sideways scroll at 390, 1280 and 320 px, the open header menus, both phone drawers, the profile-picture editor and the daily's share card. It also checks that a header menu opens with Enter, Tab reaches its links, and Escape closes it and returns focus, with the same for the drawer.
+  - **Fixed from its first run:**
+    - Text-only scrollers (guide code blocks, result grids, table previews, Film Room, labs) now take keyboard focus.
+    - The arcade's inline links are underlined.
+    - These targets are now at least 24 px: the header menu chevrons, the DAX function chips, the Viz Builder's remove buttons and the case timer.
+    - The profile menu's name moved outside `role=menu`.
+    - The editor's decorative faces are hidden instead of unnamed images.
+    - The bank's progress card wraps at 320 px.
+  - **Third run:** clean, with no serious or critical findings and no sideways scroll; the keyboard paths work.
+  - **Other checks:**
+    - `scripts/smoke.mjs` now takes `SMOKE_DEVICE`, and all 8 steps pass emulated as an iPhone 13 and a Pixel 7.
+    - The header was measured at 1024, 1100 and 1280 px with nothing overlapping.
+  - **Left:** the same flows on a real iPhone and Android (the owner's), which is what keeps this at Next.
 - **2026-12-08:** axe (serious and critical) ran on all 93 pages at 390 and 1280 px on the Next 15 build: no findings except one, the dimmed "2nd Drive" label inside a locked unit card on course pages, which is the documented exemption (an inactive control; checked, it sits under the locked card's 0.55 opacity). No page scrolls sideways at either width. Left: the core flows on a real iPhone and Android (the owner's).
 - **Evidence:**
   - An axe pass was clean on 2026-10-06 (CLAUDE.md).

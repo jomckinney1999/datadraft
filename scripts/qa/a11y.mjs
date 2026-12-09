@@ -16,6 +16,7 @@
  *   node scripts/qa/a11y.mjs                       # http://localhost:3000
  *   node scripts/qa/a11y.mjs https://www.getdatadraft.com
  *   A11Y_ALL=1 node scripts/qa/a11y.mjs            # every question page too
+ *   A11Y_STATES_ONLY=1 node scripts/qa/a11y.mjs    # just the menus, drawer, editor, share card
  *
  * Exempt on purpose (CLAUDE.md, Accessibility): colour contrast inside a
  * locked unit card, which is an inactive control and dimmed to say so.
@@ -132,7 +133,7 @@ async function load(page, path) {
 }
 
 const browser = await chromium.launch();
-const pages = await pageList();
+const pages = process.env.A11Y_STATES_ONLY ? [] : await pageList();
 console.log(`${pages.length} pages at 390 and 1280 px, reflow at 320 px, against ${BASE}\n`);
 
 for (const width of [390, 1280]) {
@@ -237,6 +238,8 @@ for (const width of [390, 1280]) {
           "sqlsports.attempts.v1",
           JSON.stringify({ [id]: [{ t: t - 60000, day, ok: false, kind: "wrong", ms: 30000, hints: 0 }, { t, day, ok: true, kind: "accepted", ms: 40000, hints: 1 }] }),
         );
+        // A real solve also records the daily in progress, which is what the bank's card reads.
+        localStorage.setItem("sqlsports.progress.v1", JSON.stringify({ solvedQuestions: [id], qotdLastDay: day, qotdStreak: 1 }));
       },
       { id, day: today },
     );
