@@ -189,7 +189,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | # | Horizon | Stage | Status |
 |---|---|---|---|
 | 1 | Foundation | Complete visual and UX audit | Done |
-| 2 | Foundation | Navigation and information architecture | Later |
+| 2 | Foundation | Navigation and information architecture | Next (menus fixed; the five-person hallway test left, the owner's) |
 | 3 | Foundation | Responsive design and accessibility | Next |
 | 4 | Foundation | Design system and consistency | Done |
 | 5 | Core Experience | Registration and account creation | Done |
@@ -217,7 +217,7 @@ Stages 5, 6 and 9 are Next, ahead of stages 2–4. This is a deliberate exceptio
 | 27 | Reliability and Trust | Legal, policies, launch readiness | Done |
 | 28 | Beta Launch | Beta testing and launch preparation | Later |
 
-Counts: 15 Done · 0 Now · 7 Next · 6 Later (rechecked 2026-12-08, end of day).
+Counts: 15 Done · 0 Now · 8 Next · 5 Later (rechecked 2026-12-09).
 
 ### Foundation
 
@@ -239,7 +239,14 @@ Counts: 15 Done · 0 Now · 7 Next · 6 Later (rechecked 2026-12-08, end of day)
 - **Acceptance:** every page listed in the brief has been looked at on a phone and a laptop, and every issue is logged with a severity and a fix or a reason to defer.
 - **Testing:** a Playwright screenshot sweep (keep the script in the repo under `scripts/qa/`).
 
-**2. Navigation and information architecture · Later · M**
+**2. Navigation and information architecture · Next · M**
+- **2026-12-09:** the menus were audited and fixed:
+  - **Questions menu:** split into Practice (the bank, Teasers), Interview prep (patterns, Analyst path, Mock SQL screens, Analyst Screen) and Play. Interview prep used to sit among the practice items. Mock SQL screens and the Analyst Screen now have blurbs that tell them apart (a 20- or 45-minute SQL interview; an online assessment with stats and A/B tests).
+  - **Duplicates removed:** "The data" is only under Resources now (it was in Courses too). "Manage billing", which pointed at /account when nothing can be billed, is now "Free vs Season Pass" (`/pricing#compare`).
+  - **Help is findable:** Resources has "Help and feedback" (`/account#help`). Before, the only way to send feedback was the profile menu, and the "get help" task had no path from any section menu.
+  - **Icons:** six items showed the fallback football and have their own icon now.
+  - The verifier fails a page listed in two menus, or a menu item with no icon. `scripts/qa/findability.mjs` walks eight newcomer tasks by visible labels at 390 and 1366 px; all eight take two clicks. The test kit, with tasks, a scoring sheet and the pass bar, is `docs/NAV-HALLWAY-TEST.md`.
+  - Left: the five-person hallway test, which needs people.
 - **Evidence:**
   - Code and CLAUDE.md: four sections, menus with blurbs, a single primary call to action on the home page.
   - Unverified: whether a newcomer finds things, since no user test has been done.

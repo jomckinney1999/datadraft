@@ -92,7 +92,7 @@ export default async function PricingPage() {
           <PricingPlans foundingOpen={open} foundingLeft={FOUNDING.cap - taken} />
         </div>
 
-        <section className="surface mx-auto mt-12 max-w-4xl overflow-hidden rounded-2xl border border-panel-border bg-panel">
+        <section id="compare" className="surface mx-auto mt-12 max-w-4xl scroll-mt-20 overflow-hidden rounded-2xl border border-panel-border bg-panel">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-panel-border">
