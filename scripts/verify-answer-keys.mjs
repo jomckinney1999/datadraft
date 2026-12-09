@@ -396,8 +396,23 @@ stage("Question bank (same seeded lesson DB)");
     if (!real) problems.push(`nav: ${item.href} isn't a page`);
     if (hash && !sources.some((src) => src.includes(`id="${hash}"`))) problems.push(`nav: ${item.href} points at #${hash}, which no page has`);
   }
+  // Say each thing once: a page sits in one menu only (a section's own
+  // front door aside), and every item draws its own icon rather than the
+  // fallback football. Found on 2026-12-09: "The data" in two menus and
+  // "Manage billing" pointing at /account while nothing could be billed.
+  const seen = new Map();
+  for (const s of nav.NAV) {
+    for (const item of s.groups.flatMap((g) => g.items)) {
+      if (item.href === s.href) continue;
+      if (seen.has(item.href)) problems.push(`nav: ${item.href} is in both the ${seen.get(item.href)} and ${s.label} menus`);
+      seen.set(item.href, s.label);
+    }
+  }
   // Every language chip in the Courses menu draws its own icon.
   const icons = fs.readFileSync(path.join(root, "components/nav-icons.tsx"), "utf8");
+  for (const item of nav.NAV.flatMap((s) => s.groups.flatMap((g) => g.items))) {
+    if (!icons.includes(`"${item.href}": {`)) problems.push(`nav: ${item.label} (${item.href}) has no icon in components/nav-icons.tsx`);
+  }
   for (const chip of nav.NAV.flatMap((s) => s.groups.flatMap((g) => g.chips?.items ?? []))) {
     if (!icons.includes(`"${chip.href}": {`)) problems.push(`nav: the ${chip.label} chip has no icon in components/nav-icons.tsx`);
   }

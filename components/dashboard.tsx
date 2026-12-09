@@ -283,7 +283,7 @@ export default function Dashboard({
             <SportPicker month={Number(day.slice(5, 7))} label="Your sport" compact />
             {SPORT_IDS.map((sp) => (
               <SportOnly key={sp} sport={sp}>
-                <QotdCard question={qotdBySport[sp]} done={qotdDone} streak={liveQotdStreak(progress, day)} hydrated={hydrated} variant="compact" />
+                <QotdCard question={qotdBySport[sp]} day={day} done={qotdDone} streak={liveQotdStreak(progress, day)} hydrated={hydrated} variant="compact" />
               </SportOnly>
             ))}
             <SportOnly sport="nfl">
