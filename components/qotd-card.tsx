@@ -148,6 +148,11 @@ export default function QotdCard({
         >
           {done ? "Replay today's question" : "Solve today's question →"}
         </TransitionLink>
+        {hydrated && done && day && (
+          <div className="relative px-4 pb-4 sm:px-5 sm:pb-5">
+            <DailyShare questionId={question.id} lang={question.lang} day={day} sport={sportOfTables(question.tables)} />
+          </div>
+        )}
       </section>
     );
   }
