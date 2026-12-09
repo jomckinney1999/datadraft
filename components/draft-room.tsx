@@ -652,7 +652,7 @@ function PickTicker({ league, picks }: { league: League; picks: string[] }) {
   const upcoming = Array.from({ length: 10 }, (_, i) => picks.length + i).filter((k) => k < TOTAL_PICKS);
   if (!upcoming.length) return null;
   return (
-    <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="Upcoming picks">
+    <div tabIndex={0} className="mt-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="Upcoming picks">
       {upcoming.map((k, i) => {
         const t = teamForPick(k);
         const you = t === league.slot;
@@ -813,7 +813,7 @@ function ScoutPanel({
 
       {err && <p className="mt-3 font-mono text-[12px] text-gold">⚠ {err}</p>}
       {result && result.columns.length > 0 && (
-        <div className="mt-3 max-h-[26rem] overflow-auto rounded-lg border border-panel-border">
+        <div tabIndex={0} className="mt-3 max-h-[26rem] overflow-auto rounded-lg border border-panel-border">
           <table className="w-full text-left font-mono text-[12px]">
             <thead className="sticky top-0 bg-panel">
               <tr>
@@ -1184,7 +1184,7 @@ function SeasonScreen({
 
 function WeekStrip({ result, team, week }: { result: ReturnType<typeof simulateSeason>; team: number; week: number }) {
   return (
-    <div className="mt-4 flex gap-1 overflow-x-auto pb-1">
+    <div tabIndex={0} className="mt-4 flex gap-1 overflow-x-auto pb-1">
       {Array.from({ length: FINAL_WEEK }, (_, i) => i + 1).map((w) => {
         const g = weekGame(result, team, w);
         const shown = w <= week;

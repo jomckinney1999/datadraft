@@ -164,7 +164,7 @@ export function NavDropdown({
           aria-controls={panelId}
           aria-label={`${section.label} menu`}
           onClick={() => setOpen((v) => !v)}
-          className="-ml-1 flex h-7 w-5 items-center justify-center rounded text-ink-muted transition-colors hover:text-ink"
+          className="-ml-1 flex h-7 w-6 items-center justify-center rounded text-ink-muted transition-colors hover:text-ink"
         >
           <svg aria-hidden viewBox="0 0 12 12" className={`h-2.5 w-2.5 transition-transform ${open ? "rotate-180" : ""}`}>
             <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

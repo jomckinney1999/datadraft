@@ -837,7 +837,7 @@ export default function QuestionWorkspace({
                   </p>
                   <p>{step.text}</p>
                   {step.code && (
-                    <pre className="mt-2 overflow-x-auto whitespace-pre rounded-lg bg-night/60 px-3 py-2 font-mono text-[12px] leading-relaxed text-ink-soft">
+                    <pre tabIndex={0} className="mt-2 overflow-x-auto whitespace-pre rounded-lg bg-night/60 px-3 py-2 font-mono text-[12px] leading-relaxed text-ink-soft">
                       {step.code}
                     </pre>
                   )}
@@ -865,7 +865,7 @@ export default function QuestionWorkspace({
               </button>
               {solutionOpen && (
                 <>
-                  <pre className="overflow-x-auto rounded-xl border border-gold/30 bg-night/60 px-4 py-3 font-mono text-[12px] leading-relaxed text-ink-soft">
+                  <pre tabIndex={0} className="overflow-x-auto rounded-xl border border-gold/30 bg-night/60 px-4 py-3 font-mono text-[12px] leading-relaxed text-ink-soft">
                     {question.expected}
                   </pre>
                   {isSql && ready && (
@@ -1288,7 +1288,7 @@ export default function QuestionWorkspace({
                   <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
                     {isExcel ? "value" : fnTests ? "your prints" : "output"}
                   </p>
-                  <pre className="max-h-56 overflow-auto rounded-lg border border-panel-border bg-night/60 px-3 py-2 font-mono text-[12px] leading-relaxed text-ink">
+                  <pre tabIndex={0} className="max-h-56 overflow-auto rounded-lg border border-panel-border bg-night/60 px-3 py-2 font-mono text-[12px] leading-relaxed text-ink">
                     {outcome.text}
                   </pre>
                 </div>

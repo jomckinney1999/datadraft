@@ -121,7 +121,7 @@ export default function TablePeek({
             {NOTE.get(open)}
           </p>
           {rows && rows.columns.length > 0 && (
-            <div className="max-h-56 overflow-auto">
+            <div tabIndex={0} className="max-h-56 overflow-auto">
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-panel-border">

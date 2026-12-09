@@ -143,7 +143,7 @@ export default function WorkspaceShot() {
 
         {/* The editor + what it returns */}
         <div className="bg-night/50">
-          <pre className="overflow-x-auto px-4 py-4 font-mono text-[12px] leading-relaxed">
+          <pre tabIndex={0} className="overflow-x-auto px-4 py-4 font-mono text-[12px] leading-relaxed">
             {LINES.map((line) => (
               <div key={line.n} className="flex gap-4">
                 <span
