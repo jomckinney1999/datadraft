@@ -8,7 +8,7 @@
 // Every lesson: brief walk-in, chalkboard theory, then one drive of drills.
 // Immediate feedback after each play; soft errors cost no downs.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { resultsMatch, execGrid } from "@/lib/sql-grade";
 import { runSqlTimed } from "@/lib/sql-timed";
@@ -45,8 +45,6 @@ import {
 import { useModule } from "@/lib/use-module";
 import { useRouter } from "next/navigation";
 import LessonOutline from "@/components/lesson-outline";
-import CourseArt, { hasCourseArt } from "@/components/course-art";
-import UnitArt, { hasUnitArt } from "@/components/unit-art";
 import {
   awardBadges,
   completeLesson,
@@ -188,11 +186,15 @@ export default function LessonPlayer({
   lesson: lessonProp,
   unit: unitProp,
   outline,
+  art,
 }: {
   lessonId: string;
   lesson: Lesson;
   unit: { id: string; title: string };
   outline: OutlineData | null;
+  /** The unit's drawing (or its course's), rendered on the server so the
+   *  player doesn't ship every unit and course scene. */
+  art?: ReactNode;
 }) {
   // Memoised so `entry` keeps its identity across renders. An unmemoised
   // wrapper is a new object each render, and two effects below depend on it;
@@ -676,7 +678,6 @@ export default function LessonPlayer({
 
   if (!entry || phase === "loading") return null;
   const { lesson } = entry;
-  const artId = courseModuleOfUnit(entry.unit.id);
   // A lesson either paces its brief across steps or falls back to one
   // paragraph; the preview and the start button wait for the final beat so
   // the learner isn't reading ahead while still being introduced.
@@ -1391,7 +1392,7 @@ export default function LessonPlayer({
       {/* Only on the brief: during plays the scorebug already names the
           lesson, and this card's height is what pushed Continue off a laptop
           screen. */}
-      {phase === "brief" && (hasUnitArt(entry.unit.id) || (artId && hasCourseArt(artId))) && (
+      {phase === "brief" && art && (
         <div className="unit-banner mt-4 flex items-center justify-between gap-4 !py-3">
           <div className="min-w-0">
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-turf">
@@ -1402,11 +1403,7 @@ export default function LessonPlayer({
             </p>
           </div>
           <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-turf/30 bg-night/60 sm:h-24 sm:w-32">
-            {hasUnitArt(entry.unit.id) ? (
-              <UnitArt id={entry.unit.id} className="h-full w-full" />
-            ) : (
-              artId && <CourseArt id={artId} className="h-full w-full" />
-            )}
+            {art}
           </div>
         </div>
       )}
