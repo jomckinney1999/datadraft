@@ -282,7 +282,7 @@ export default function QuestionBank({
     } catch {
       /* storage blocked — the default is fine */
     }
-  }, [seedPattern, seedData, seedLang]);
+  }, [seedPattern, seedData, seedLang, initialSport]);
 
   function pickData(next: "all" | DatasetId) {
     setData(next);
