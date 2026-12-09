@@ -363,7 +363,15 @@ export type QuestionArt =
   | "ball-security"
   | "sixth-man"
   | "franchise-player"
-  | "hot-five";
+  | "hot-five"
+  | "cold-open"
+  | "golden-sombrero"
+  | "one-run-wins"
+  | "leadoff-spark"
+  | "perfect-from-deep"
+  | "glass-cleaner"
+  | "overtime"
+  | "balanced-attack";
 
 export type Question = {
   id: string;

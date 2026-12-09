@@ -21,6 +21,8 @@ import type { Question } from "@/lib/questions";
 const ADDED = "2026-12-06";
 /** The second batch, shipped 2026-12-06, joins the dailies the next day. */
 const ADDED_2 = "2026-12-07";
+/** The third batch, shipped 2026-12-09, joins the dailies the next day. */
+const ADDED_3 = "2026-12-10";
 
 export const SPORT_QUESTIONS: Question[] = [
   // ── Baseball · easy ──────────────────────────────────────────
@@ -1366,5 +1368,206 @@ LIMIT 3;`,
       "ROWS counts games, not days, so a stretch with a week off between games still counts as five straight. Without the n = 5 check, a player's first game would be a 'five-game' average of one game.",
     art: "hot-five",
     added: ADDED_2,
+  },
+
+  // ── Third batch (2026-12-09) ─────────────────────────────────
+  {
+    id: "mlb-cold-open",
+    title: "Cold Open",
+    ask: "Find the five coldest 2025 MLB games by first-pitch temperature.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "ORDER BY", "LIMIT"],
+    prompt:
+      "Early April baseball in the north is a hand warmer in every pocket. mlb_games has every regular-season game from 2023 to 2025, and temp is the first-pitch temperature in °F. Find 2025's five coldest.",
+    returns: "game_date, away_team, home_team, temp — coldest first, then game_date, then home_team A–Z. Five rows.",
+    tables: ["mlb_games"],
+    expected: `SELECT game_date, away_team, home_team, temp
+FROM mlb_games
+WHERE season = 2025
+ORDER BY temp, game_date, home_team
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "Keep 2025 with WHERE, then sort by temp ascending so the coldest come first.",
+    explain:
+      "ORDER BY sorts ascending unless you say DESC, so the smallest temperature is first. The table holds three seasons, so without the WHERE the answer could be a 2024 game.",
+    art: "cold-open",
+    added: ADDED_3,
+  },
+  {
+    id: "mlb-golden-sombrero",
+    title: "Golden Sombrero",
+    ask: "Find the five 2025 hitters with the most games of four or more strikeouts.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "GROUP BY", "COUNT", "ORDER BY", "LIMIT"],
+    prompt:
+      "Strike out four times in one game and the dugout hands you the golden sombrero. mlb_batting is one row per player per 2025 game, and so is that game's strikeouts. Who wore it most often?",
+    returns: "player, games — most first, then player A–Z. Five rows.",
+    tables: ["mlb_batting"],
+    expected: `SELECT player, COUNT(*) AS games
+FROM mlb_batting
+WHERE so >= 4
+GROUP BY player_id, player
+ORDER BY games DESC, player
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "Filter to the four-strikeout games first with WHERE, then count them per player.",
+    explain:
+      "WHERE runs before GROUP BY, so COUNT(*) counts only the games that survived the filter. Group by player_id too: a name isn't a unique key in this data.",
+    art: "golden-sombrero",
+    added: ADDED_3,
+  },
+  {
+    id: "mlb-one-run-wins",
+    title: "One-Run Wins",
+    ask: "Find the five MLB teams that won the most one-run games in 2025.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["CASE", "Subquery", "GROUP BY"],
+    prompt:
+      "Win a lot of one-run games and people call it clutch; others call it luck. mlb_games has one row per game with home_runs and away_runs (runs scored, not home runs). For 2025, find which teams won the most games decided by exactly one run.",
+    returns: "team, one_run_wins — most first, then team A–Z. Five rows.",
+    tables: ["mlb_games"],
+    expected: `SELECT team, COUNT(*) AS one_run_wins
+FROM (
+  SELECT CASE WHEN home_runs > away_runs THEN home_team ELSE away_team END AS team
+  FROM mlb_games
+  WHERE season = 2025
+    AND ABS(home_runs - away_runs) = 1
+) AS w
+GROUP BY team
+ORDER BY one_run_wins DESC, team
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "Keep the games with ABS(home_runs - away_runs) = 1, use CASE to name the winner, then count wins per team.",
+    explain:
+      "The winner lives in one of two columns, so CASE picks the right one for each game before you group. Counting home and away wins separately and adding them works too, it's just longer.",
+    art: "one-run-wins",
+    added: ADDED_3,
+  },
+  {
+    id: "mlb-leadoff-spark",
+    title: "Leadoff Spark",
+    ask: "Find the four MLB teams whose leadoff spot scored the most runs in 2025.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "GROUP BY", "SUM", "ORDER BY", "LIMIT"],
+    prompt:
+      "A leadoff hitter's job is to get on and come around. In mlb_batting, batting_order is a player's spot in the lineup, so 1 is the leadoff spot (a sub who took that spot counts too), and r is runs scored. Add up 2025's runs from the leadoff spot for each team.",
+    returns: "team, runs — most first, then team A–Z. Four rows.",
+    tables: ["mlb_batting"],
+    expected: `SELECT team, SUM(r) AS runs
+FROM mlb_batting
+WHERE batting_order = 1
+GROUP BY team
+ORDER BY runs DESC, team
+LIMIT 4;`,
+    orderMatters: true,
+    hint: "WHERE batting_order = 1, then SUM(r) per team.",
+    explain:
+      "Grouping by team rather than player adds up everyone who batted first for that team, which is what a lineup spot means across a season.",
+    art: "leadoff-spark",
+    added: ADDED_3,
+  },
+  {
+    id: "nba-perfect-from-deep",
+    title: "Perfect From Deep",
+    ask: "List every 2025-26 game where a player made all his three-pointers on six or more attempts.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "ORDER BY"],
+    prompt:
+      "Six or more threes up and not one miss is a night the shooter remembers. nba_box_scores is one row per player per 2025-26 game, with fg3m made and fg3a attempted. Find every perfect night from deep.",
+    returns: "player, game_date, team, opponent, fg3m — most threes first, then game_date, then player A–Z.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, game_date, team, opponent, fg3m
+FROM nba_box_scores
+WHERE fg3a >= 6
+  AND fg3m = fg3a
+ORDER BY fg3m DESC, game_date, player;`,
+    orderMatters: true,
+    hint: "Two conditions in the WHERE: enough attempts, and makes equal to attempts.",
+    explain:
+      "WHERE can compare two columns to each other, not just a column to a number. fg3m = fg3a keeps the games with no misses.",
+    art: "perfect-from-deep",
+    added: ADDED_3,
+  },
+  {
+    id: "nba-glass-cleaner",
+    title: "Glass Cleaner",
+    ask: "Find the five players with the most 2025-26 games of 15 or more rebounds.",
+    difficulty: "easy",
+    lang: "sql",
+    tags: ["WHERE", "GROUP BY", "COUNT", "ORDER BY", "LIMIT"],
+    prompt:
+      "Big men who clean the glass win possessions. nba_box_scores is one row per player per 2025-26 game. Count each player's games with 15 or more rebounds.",
+    returns: "player, games — most first, then player A–Z. Five rows.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT player, COUNT(*) AS games
+FROM nba_box_scores
+WHERE rebounds >= 15
+GROUP BY player_id, player
+ORDER BY games DESC, player
+LIMIT 5;`,
+    orderMatters: true,
+    hint: "WHERE rebounds >= 15, then COUNT(*) per player.",
+    explain:
+      "Counting games that pass a bar is a WHERE followed by COUNT(*). Two players tie at the top, which is why the Return line gives a tie-break.",
+    art: "glass-cleaner",
+    added: ADDED_3,
+  },
+  {
+    id: "nba-overtime",
+    title: "Overtime",
+    ask: "Find the four NBA teams that played the most overtime games in 2025-26, working out overtime from minutes played.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["CTE", "GROUP BY", "SUM"],
+    prompt:
+      "The schedule doesn't say which games went to overtime, but the box score does. Regulation is 48 minutes with five players on the floor, so a team's minutes add up to about 240 (each player's minutes are rounded). Each overtime adds 25 more. Call a game overtime for a team when its players' minutes add up to more than 255.",
+    returns: "team, ot_games — most first, then team A–Z. Four rows.",
+    tables: ["nba_box_scores"],
+    expected: `WITH team_games AS (
+  SELECT game_id, team, SUM(minutes) AS team_minutes
+  FROM nba_box_scores
+  GROUP BY game_id, team
+)
+SELECT team, COUNT(*) AS ot_games
+FROM team_games
+WHERE team_minutes > 255
+GROUP BY team
+ORDER BY ot_games DESC, team
+LIMIT 4;`,
+    orderMatters: true,
+    hint: "First add up minutes per team per game, then count the games over 255 per team.",
+    explain:
+      "Two groupings, one after the other: per team per game to get its minutes, then per team to count the long ones. Rounded minutes land between about 223 and 244 in regulation and 263 or more with overtime, so 255 sits in the gap.",
+    art: "overtime",
+    added: ADDED_3,
+  },
+  {
+    id: "nba-balanced-attack",
+    title: "Balanced Attack",
+    ask: "List every 2025-26 game where a team had nine players score 10 or more points.",
+    difficulty: "medium",
+    lang: "sql",
+    tags: ["WHERE", "GROUP BY", "HAVING"],
+    prompt:
+      "Some nights there's no star, just everyone. nba_box_scores is one row per player per 2025-26 game. Find the games where nine of a team's players scored in double figures.",
+    returns: "game_date, team, opponent, double_figures — by game_date, then team A–Z.",
+    tables: ["nba_box_scores"],
+    expected: `SELECT game_date, team, opponent, COUNT(*) AS double_figures
+FROM nba_box_scores
+WHERE points >= 10
+GROUP BY game_id, team
+HAVING COUNT(*) >= 9
+ORDER BY game_date, team;`,
+    orderMatters: true,
+    hint: "WHERE keeps the 10-point games, GROUP BY makes one group per team per game, HAVING keeps the groups with nine.",
+    explain:
+      "WHERE filters players before grouping; HAVING filters the team-games after. Nine is the most any team managed all season.",
+    art: "balanced-attack",
+    added: ADDED_3,
   },
 ];
