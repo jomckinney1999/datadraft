@@ -57,7 +57,17 @@ function expect(cond, msg) {
 }
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+// SMOKE_DEVICE="iPhone 13" or "Pixel 7" emulates that phone (its size, touch, user agent); the default is a plain 390px window.
+const device = process.env.SMOKE_DEVICE;
+const pw = require(require.resolve("playwright", { paths: [process.cwd() + "/", "/opt/node22/lib/node_modules/", "/usr/local/lib/node_modules/"] }));
+if (device && !pw.devices[device]) {
+  console.error(`No Playwright device called "${device}".`);
+  process.exit(2);
+}
+const ctx = await browser.newContext({
+  ...(device ? pw.devices[device] : { viewport: { width: 390, height: 844 } }),
+  acceptDownloads: true,
+});
 // Past the title screen and the tour offer, on the football site.
 await ctx.addInitScript(() => {
   sessionStorage.setItem("sqlsports.gate.v1", "1");
