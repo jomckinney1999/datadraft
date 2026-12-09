@@ -71,7 +71,7 @@ export default function SolveStats({
     <section aria-label="Your progress" className="surface solve-stats mt-4 rounded-2xl border border-panel-border bg-panel p-4 sm:p-5">
       <div className="grid gap-5 md:grid-cols-[auto_1fr]">
         {/* Ring + difficulty bars */}
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-5">
           <div className="relative h-32 w-32 shrink-0">
             <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90" aria-hidden>
               <circle cx="64" cy="64" r={R} fill="none" strokeWidth="9" className="stroke-panel-border" />

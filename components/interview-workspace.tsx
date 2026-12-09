@@ -225,7 +225,7 @@ export default function InterviewWorkspace({
               type="button"
               aria-label={timerOn ? "Pause timer" : "Start timer"}
               onClick={() => setTimerOn((v) => !v)}
-              className="text-ink-muted hover:text-turf"
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-ink-muted hover:text-turf"
             >
               {timerOn ? "❚❚" : "▸"}
             </button>
@@ -236,7 +236,7 @@ export default function InterviewWorkspace({
                 setSeconds(0);
                 setTimerOn(false);
               }}
-              className="text-ink-muted hover:text-gold"
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-ink-muted hover:text-gold"
             >
               ↻
             </button>

@@ -121,8 +121,6 @@ export default function ProfileMenu({ progress }: { progress: Progress }) {
       {open && (
         <div
           ref={menuRef}
-          role="menu"
-          aria-label="Account"
           className="surface absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-panel-border bg-panel p-1.5 shadow-xl"
         >
           <div className="flex items-center gap-3 border-b border-panel-border px-3 pb-3 pt-2">
@@ -138,7 +136,9 @@ export default function ProfileMenu({ progress }: { progress: Progress }) {
             </div>
           </div>
 
-          <div className="py-1">
+          {/* Only the actions are the menu; the name above them is a label, not an item. */}
+          <div role="menu" aria-label="Account">
+          <div role="none" className="py-1">
             <Link href="/account" role="menuitem" onClick={() => close(false)} className={ITEM}>
               Account settings
             </Link>
@@ -151,7 +151,7 @@ export default function ProfileMenu({ progress }: { progress: Progress }) {
             <FeedbackLink role="menuitem" className={ITEM} label="Send feedback" onClick={() => close(false)} />
           </div>
 
-          <div className="border-t border-panel-border pt-1">
+          <div role="none" className="border-t border-panel-border pt-1">
             {signedIn ? (
               <button type="button" role="menuitem" onClick={signOut} disabled={leaving} className={ITEM}>
                 {leaving ? "Signing out…" : "Sign out"}
@@ -161,6 +161,7 @@ export default function ProfileMenu({ progress }: { progress: Progress }) {
                 Sign in to save progress
               </Link>
             )}
+          </div>
           </div>
         </div>
       )}
