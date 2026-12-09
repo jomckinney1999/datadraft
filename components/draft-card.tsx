@@ -8,9 +8,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import ProjectArt from "@/components/project-art";
+import type { ReactNode } from "react";
 
-export default function DraftCard({ compact = false }: { compact?: boolean }) {
+/**
+ * `art` is the drawing, rendered by the page on the server (ProjectArt id
+ * "positional-ranks"): importing the project kit here shipped every project
+ * scene to the browser to show one.
+ */
+export default function DraftCard({ compact = false, art }: { compact?: boolean; art: ReactNode }) {
   const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,7 +34,7 @@ export default function DraftCard({ compact = false }: { compact?: boolean }) {
       className="lift surface group flex items-center gap-4 overflow-hidden rounded-2xl border border-panel-border bg-panel p-3 pr-5 transition-colors hover:border-turf/50"
     >
       <span className={`shrink-0 overflow-hidden rounded-xl border border-panel-border bg-night/60 ${compact ? "h-14 w-20" : "h-20 w-28"}`}>
-        <ProjectArt id="positional-ranks" className="h-full w-full" />
+        {art}
       </span>
       <span className="min-w-0 flex-1">
         <span className="label-broadcast text-turf">game · the draft room</span>
