@@ -4,7 +4,7 @@
 // with a right-hand gamification rail on desktop.
 // Route: /learn/track/[moduleId]
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Unit } from "@/lib/curriculum";
 import { useModule } from "@/lib/use-module";
@@ -18,12 +18,14 @@ import CourseIntro from "@/components/course-intro";
 import PathCast from "@/components/path-cast";
 import { PathChest, PathFlag } from "@/components/path-marks";
 import AppNav from "@/components/app-nav";
-import CourseArt, { hasCourseArt } from "@/components/course-art";
-import UnitArt, { hasUnitArt } from "@/components/unit-art";
 import LearnRail from "@/components/learn-rail";
 import RapidFire from "@/components/rapid-fire";
 
 const NODE_OFFSETS = [0, 56, 0, -56, 28, -28];
+
+/** Each unit's drawing, rendered on the server and passed down, so the
+ *  roadmap's JavaScript carries no art kit (2026-12-09). */
+const UnitArtContext = createContext<Record<string, ReactNode>>({});
 
 function LockIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -77,11 +79,15 @@ export default function CourseRoadmap({
   units,
   title,
   blurb,
+  unitArt,
+  courseArt,
 }: {
   moduleId: string;
   units: RoadmapUnit[];
   title: string;
   blurb: string;
+  unitArt: Record<string, ReactNode>;
+  courseArt: ReactNode;
 }) {
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [opened, setOpened] = useState<Record<string, boolean>>({});
@@ -158,16 +164,16 @@ export default function CourseRoadmap({
         : "Run the next play";
 
   return (
-    <>
+    <UnitArtContext.Provider value={unitArt}>
       <AppNav back="/learn" backLabel="all courses" />
       <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">
         {!ctaInView && current && activeUnit && activeIndex >= 0 && pct < 100 && gateHref && (
           <div className="fixed inset-x-0 top-14 z-20 border-b border-panel-border bg-night/95 backdrop-blur">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
-                {hasUnitArt(activeUnit.id) && (
+                {unitArt[activeUnit.id] && (
                   <span className="hidden h-9 w-12 shrink-0 overflow-hidden rounded-md border border-panel-border bg-night/60 sm:block">
-                    <UnitArt id={activeUnit.id} className="h-full w-full" />
+                    {unitArt[activeUnit.id]}
                   </span>
                 )}
                 <div className="min-w-0">
@@ -213,9 +219,9 @@ export default function CourseRoadmap({
                     </p>
                   )}
                 </div>
-                {hasCourseArt(moduleId) && (
+                {courseArt && (
                   <div className="hidden h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-panel-border bg-night/60 sm:block">
-                    <CourseArt id={moduleId} className="h-full w-full" />
+                    {courseArt}
                   </div>
                 )}
               </div>
@@ -343,9 +349,9 @@ export default function CourseRoadmap({
                     }
                     className="lift mt-3 flex w-full items-center gap-3 rounded-xl border border-panel-border bg-panel/40 px-3 py-2 text-left transition-colors hover:border-turf/40"
                   >
-                    {hasUnitArt(unit.id) && (
+                    {unitArt[unit.id] && (
                       <span className="h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60">
-                        <UnitArt id={unit.id} className="h-full w-full" />
+                        {unitArt[unit.id]}
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
@@ -399,7 +405,7 @@ export default function CourseRoadmap({
           </div>
         </div>
       </main>
-    </>
+    </UnitArtContext.Provider>
   );
 }
 
@@ -465,6 +471,7 @@ function UnitBlock({
   isActive: boolean;
   nodeState: (lesson: Lesson) => "completed" | "current" | "locked";
 }) {
+  const unitArt = useContext(UnitArtContext);
   const comingSoon = unit.status === "coming-soon";
   const total = unit.lessons.length;
   const unitPct =
@@ -491,9 +498,9 @@ function UnitBlock({
                 {completedCount} of {total} plays run
               </p>
             </div>
-            {hasUnitArt(unit.id) && (
+            {unitArt[unit.id] && (
               <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-turf/30 bg-night/60 sm:h-28 sm:w-40">
-                <UnitArt id={unit.id} className="h-full w-full" />
+                {unitArt[unit.id]}
               </div>
             )}
           </div>
@@ -514,9 +521,9 @@ function UnitBlock({
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{LESSON_ONLY_UNITS[unit.id]}</p>
               )}
             </div>
-            {hasUnitArt(unit.id) ? (
+            {unitArt[unit.id] ? (
               <div className="relative h-16 w-[88px] shrink-0 overflow-hidden rounded-lg border border-panel-border bg-night/60 sm:h-20 sm:w-28">
-                <UnitArt id={unit.id} className="h-full w-full" />
+                {unitArt[unit.id]}
                 {locked && (
                   <span className="absolute bottom-1 right-1 rounded-full border border-panel-border bg-night/85 p-1">
                     <LockIcon className="h-3.5 w-3.5 text-ink-muted" />
