@@ -431,6 +431,99 @@ const ICONS: Record<string, { tone: Tone; Scene: () => ReactNode }> = {
       </>
     ),
   },
+  // Nine tiles: the nine interview patterns.
+  "/sql-interview-questions": {
+    tone: "gold",
+    Scene: () => (
+      <>
+        {[0, 1, 2].flatMap((r) =>
+          [0, 1, 2].map((k) => (
+            <rect key={`${r}-${k}`} x={10 + k * 7} y={10 + r * 7} width="6" height="6" rx="1.2" fill={r === 1 && k === 1 ? c("gold") : c("panel")} stroke={N} strokeWidth="1" />
+          )),
+        )}
+      </>
+    ),
+  },
+  // A fork in the road: analyst or engineer.
+  "/learn#paths": {
+    tone: "turf",
+    Scene: () => (
+      <>
+        <path d="M20 31 V21 M20 21 L12 11 M20 21 L28 11" fill="none" stroke={N} strokeWidth="4" strokeLinecap="round" />
+        <path d="M20 31 V21 M20 21 L12 11 M20 21 L28 11" fill="none" stroke={c("turf")} strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="12" cy="11" r="2.4" fill={c("ice")} stroke={N} strokeWidth="1" />
+        <circle cx="28" cy="11" r="2.4" fill={c("gold")} stroke={N} strokeWidth="1" />
+      </>
+    ),
+  },
+  // Shelves feeding a bar chart.
+  "/viz": {
+    tone: "ice",
+    Scene: () => (
+      <>
+        <rect x="9" y="9" width="22" height="5" rx="1.5" fill={c("ice")} stroke={N} strokeWidth="1" />
+        <rect x="11" y="23" width="4" height="7" fill={c("turf")} stroke={N} strokeWidth="1" />
+        <rect x="18" y="19" width="4" height="11" fill={c("ice")} stroke={N} strokeWidth="1" />
+        <rect x="25" y="16" width="4" height="14" fill={c("gold")} stroke={N} strokeWidth="1" />
+      </>
+    ),
+  },
+  // A measure over a matrix.
+  "/dax": {
+    tone: "gold",
+    Scene: () => (
+      <>
+        <rect x="9" y="12" width="22" height="18" rx="2" fill={c("panel")} stroke={N} strokeWidth="1.3" />
+        <path d="M9 18 H31 M9 24 H31 M17 12 V30" stroke={N} strokeWidth="0.9" />
+        <text x="24" y="22.5" textAnchor="middle" fontSize="8" fontWeight="900" fill={c("gold")}>
+          Σ
+        </text>
+      </>
+    ),
+  },
+  // Up for a steal, down for a bust.
+  "/projects/adp-vs-outcome": {
+    tone: "turf",
+    Scene: () => (
+      <>
+        <path d="M14 28 V13 M10 17 L14 12 L18 17" fill="none" stroke={c("turf")} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M26 12 V27 M22 23 L26 28 L30 23" fill="none" stroke={c("gold")} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </>
+    ),
+  },
+  // A cluster of nodes.
+  "/projects/nfl-redshift": {
+    tone: "ice",
+    Scene: () => (
+      <>
+        <rect x="9" y="10" width="9" height="9" rx="1.5" fill={c("ice")} stroke={N} strokeWidth="1.1" />
+        <rect x="22" y="10" width="9" height="9" rx="1.5" fill={c("panel")} stroke={N} strokeWidth="1.1" />
+        <rect x="15.5" y="22" width="9" height="9" rx="1.5" fill={c("gold")} stroke={N} strokeWidth="1.1" />
+        <path d="M18 15 H22 M14 19 L18 22 M26 19 L22 22" stroke={N} strokeWidth="1.1" />
+      </>
+    ),
+  },
+  "/account#help": {
+    tone: "ice",
+    Scene: () => (
+      <>
+        <path d="M9 12 Q9 9 12 9 H28 Q31 9 31 12 V23 Q31 26 28 26 H18 L13 31 V26 H12 Q9 26 9 23 Z" fill={c("panel")} stroke={N} strokeWidth="1.4" strokeLinejoin="round" />
+        <text x="20" y="22" textAnchor="middle" fontSize="11" fontWeight="900" fill={c("ice")}>
+          ?
+        </text>
+      </>
+    ),
+  },
+  "/pricing#compare": {
+    tone: "gold",
+    Scene: () => (
+      <>
+        <rect x="9" y="11" width="10" height="18" rx="2" fill={c("panel")} stroke={N} strokeWidth="1.3" />
+        <rect x="21" y="9" width="10" height="22" rx="2" fill={c("gold")} stroke={N} strokeWidth="1.3" />
+        <path d="M12 17 H16 M12 22 H16" stroke={c("ink")} strokeWidth="1.4" strokeLinecap="round" />
+      </>
+    ),
+  },
   "/pricing": {
     tone: "gold",
     Scene: () => (

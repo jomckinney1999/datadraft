@@ -817,7 +817,7 @@ export default function AccountPage() {
 
         {state === "signed-in" && accountSection}
 
-        <section className="mb-2 rounded-2xl border border-panel-border bg-panel/60 p-5">
+        <section id="help" className="mb-2 scroll-mt-20 rounded-2xl border border-panel-border bg-panel/60 p-5">
           <h2 className="font-display text-lg font-bold text-ink">Help and feedback</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
             Something broken, confusing or missing? It&apos;s a beta, so we want to hear it. Write to{" "}

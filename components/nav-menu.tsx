@@ -40,7 +40,8 @@ const GROUP_TONE: Record<string, string> = {
   Builds: "text-gold",
   Cases: "text-gold",
   "Find your way": "text-ice",
-  "Your stuff": "text-gold",
+  "Interview prep": "text-gold",
+  "Help and account": "text-gold",
   "Season Pass": "text-gold",
 };
 
@@ -181,9 +182,11 @@ export function NavDropdown({
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_0%_0%,rgb(var(--c-turf)/0.18),transparent_50%),radial-gradient(ellipse_60%_70%_at_100%_100%,rgb(var(--c-gold)/0.16),transparent_45%),radial-gradient(ellipse_50%_60%_at_80%_0%,rgb(var(--c-ice)/0.14),transparent_40%)]"
             />
-            <div className={`relative grid gap-4 ${section.groups.length > 1 ? "sm:grid-cols-2" : ""}`}>
+            {/* Columns rather than a grid, so a menu of three groups (Questions)
+                stacks the short ones instead of leaving a hole under one. */}
+            <div className={`relative ${section.groups.length > 1 ? "gap-4 sm:columns-2" : ""}`}>
               {section.groups.map((g) => (
-                <div key={g.title} data-nfl-only={g.nflOnly || undefined}>
+                <div key={g.title} data-nfl-only={g.nflOnly || undefined} className="break-inside-avoid pb-4 last:pb-0">
                   <p
                     className={`px-2 font-mono text-[10px] font-bold uppercase tracking-widest ${GROUP_TONE[g.title] ?? "text-ink-muted"}`}
                   >
