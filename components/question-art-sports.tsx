@@ -968,6 +968,156 @@ function HotFive() {
   );
 }
 
+// ── Third batch (2026-12-09) ─────────────────────────────────────
+
+/** Cold Open — a baseball in falling snow beside a thermometer near the bottom. */
+function ColdOpen() {
+  return (
+    <g>
+      {[[30, 26], [64, 16], [128, 22], [170, 40], [46, 60], [180, 82]].map(([x, y], i) => (
+        <path key={i} d={`M${x - 5} ${y} H${x + 5} M${x} ${y - 5} V${y + 5} M${x - 3.5} ${y - 3.5} L${x + 3.5} ${y + 3.5} M${x - 3.5} ${y + 3.5} L${x + 3.5} ${y - 3.5}`} stroke={c("ink", 0.85)} strokeWidth="1.6" strokeLinecap="round" />
+      ))}
+      <Shadow x={86} y={134} rx={40} />
+      <Baseball x={86} y={92} r={34} />
+      <rect x="146" y="38" width="16" height="78" rx="8" fill={c("panel")} stroke={N} strokeWidth="2" />
+      <rect x="151" y="98" width="6" height="14" rx="3" fill={c("ice")} />
+      <circle cx="154" cy="122" r="11" fill={c("ice")} stroke={N} strokeWidth="2" />
+      {[52, 66, 80].map((y) => (
+        <path key={y} d={`M162 ${y} H168`} stroke={N} strokeWidth="1.5" />
+      ))}
+    </g>
+  );
+}
+
+/** Golden Sombrero — a wide gold hat with four Ks on its band. */
+function GoldenSombrero() {
+  return (
+    <g>
+      <Shadow y={128} rx={80} />
+      <ellipse cx="100" cy="104" rx="84" ry="20" fill={c("gold")} stroke={N} strokeWidth="2.4" />
+      <ellipse cx="100" cy="100" rx="60" ry="11" fill={c("gold-dim")} stroke={N} strokeWidth="1.4" />
+      <path d="M62 100 Q66 40 100 34 Q134 40 138 100 Z" fill={c("gold")} stroke={N} strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M65 84 Q100 92 135 84 L137 98 Q100 106 63 98 Z" fill={c("ice")} stroke={N} strokeWidth="1.8" strokeLinejoin="round" />
+      <Label x={100} y={98} text="K K K K" size={11} />
+      <Sparkle x={36} y={50} r={5} />
+      <Sparkle x={166} y={44} r={4} />
+    </g>
+  );
+}
+
+/** One-Run Wins — a final line score decided by one run, with a +1 badge. */
+function OneRunWins() {
+  return (
+    <g>
+      <rect x="24" y="34" width="152" height="80" rx="6" fill={c("panel")} stroke={N} strokeWidth="2.2" />
+      <Label x={100} y={52} text="FINAL" size={11} fill={c("ink-soft")} mono />
+      {[[62, "AWAY", "3"], [100, "", "–"], [138, "HOME", "4"]].map(([x, t, n], i) => (
+        <g key={i}>
+          {t && <Label x={Number(x)} y={70} text={String(t)} size={9} fill={c("ink-soft")} mono />}
+          <Label x={Number(x)} y={100} text={String(n)} size={28} fill={c("ink")} mono />
+        </g>
+      ))}
+      <circle cx="166" cy="34" r="17" fill={c("gold")} stroke={N} strokeWidth="2.2" />
+      <Label x={166} y={39} text="+1" size={13} />
+      <Baseball x={34} y={118} r={12} />
+    </g>
+  );
+}
+
+/** Leadoff Spark — a lineup card with the first slot lit and a spark off it. */
+function LeadoffSpark() {
+  return (
+    <g>
+      <rect x="44" y="16" width="96" height="120" rx="5" fill={c("ink")} stroke={N} strokeWidth="2.2" />
+      <rect x="50" y="24" width="84" height="16" rx="3" fill={c("gold")} stroke={N} strokeWidth="1.6" />
+      <Label x={60} y={36} text="1" size={11} mono />
+      <path d="M70 32 H124" stroke={N} strokeWidth="2.5" strokeLinecap="round" />
+      {[52, 66, 80, 94, 108, 122].map((y, i) => (
+        <g key={y}>
+          <Label x={60} y={y + 4} text={String(i + 2)} size={9} fill={c("night", 0.6)} mono />
+          <path d={`M70 ${y} H${118 - (i % 3) * 8}`} stroke={c("night", 0.35)} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      ))}
+      <Sparkle x={152} y={30} r={9} />
+      <path d="M138 30 L146 30 M150 18 L148 24 M150 42 L148 36" stroke={c("gold")} strokeWidth="2.4" strokeLinecap="round" />
+      <Bat x={150} y={128} deg={-70} len={60} />
+    </g>
+  );
+}
+
+/** Perfect From Deep — a ball dropping through the net from beyond the arc, every shot ticked. */
+function PerfectFromDeep() {
+  return (
+    <g>
+      <rect x="8" y="100" width="184" height="40" fill={c("gold-dim", 0.5)} stroke={N} strokeWidth="2" />
+      <path d="M30 140 Q100 82 170 140" fill="none" stroke={c("ink")} strokeWidth="2.5" />
+      <Hoop x={100} y={44} s={0.9} />
+      <path d="M38 112 Q60 10 96 40" fill="none" stroke={c("ice", 0.7)} strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" />
+      <Basketball x={100} y={60} r={9} />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path key={i} d={`M${136 + (i % 3) * 16} ${16 + Math.floor(i / 3) * 16} l4 5 l8 -9`} fill="none" stroke={c("turf")} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </g>
+  );
+}
+
+/** Glass Cleaner — a squeegee wiping the backboard clean, the rebound coming off it. */
+function GlassCleaner() {
+  return (
+    <g>
+      <rect x="40" y="18" width="120" height="76" rx="4" fill={c("ice", 0.3)} stroke={N} strokeWidth="2.4" />
+      <path d="M48 26 L72 26 L48 50 Z" fill={c("ink", 0.35)} />
+      <path d="M118 30 L150 30 L150 62 Z" fill={c("ink", 0.2)} />
+      <rect x="82" y="50" width="36" height="26" fill="none" stroke={c("ink-soft")} strokeWidth="2" />
+      <ellipse cx="100" cy="98" rx="20" ry="5" fill="none" stroke={c("gold")} strokeWidth="3" />
+      <g transform="rotate(-24 136 52)">
+        <rect x="112" y="46" width="48" height="9" rx="2" fill={c("turf")} stroke={N} strokeWidth="1.8" />
+        <rect x="132" y="55" width="7" height="40" rx="3" fill={c("gold-dim")} stroke={N} strokeWidth="1.6" />
+      </g>
+      <Sparkle x={60} y={70} r={5} />
+      <Basketball x={46} y={118} r={16} />
+      <path d="M64 108 L78 98" stroke={c("gold", 0.8)} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Overtime — the game clock reset to five minutes with OT lit. */
+function Overtime() {
+  return (
+    <g>
+      <rect x="26" y="30" width="148" height="84" rx="8" fill={c("panel")} stroke={N} strokeWidth="2.4" />
+      <rect x="36" y="42" width="128" height="40" rx="4" fill={c("night")} stroke={N} strokeWidth="1.6" />
+      <Label x={100} y={72} text="5:00" size={28} fill={c("gold")} mono />
+      <rect x="76" y="88" width="48" height="18" rx="4" fill={c("ice")} stroke={N} strokeWidth="1.8" />
+      <Label x={100} y={101} text="OT" size={12} mono />
+      <path d="M40 30 V20 M160 30 V20" stroke={N} strokeWidth="2.4" />
+      <Basketball x={168} y={120} r={14} />
+    </g>
+  );
+}
+
+/** Balanced Attack — a balance scale holding basketballs level on both pans. */
+function BalancedAttack() {
+  return (
+    <g>
+      <Shadow y={136} rx={50} />
+      <path d="M100 30 V128 M76 130 H124" stroke={N} strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M100 30 V128" stroke={c("gold-dim")} strokeWidth="2" />
+      <path d="M36 40 H164" stroke={N} strokeWidth="4" strokeLinecap="round" />
+      <path d="M36 40 H164" stroke={c("gold")} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="100" cy="30" r="6" fill={c("gold")} stroke={N} strokeWidth="2" />
+      {[50, 150].map((x) => (
+        <g key={x}>
+          <path d={`M${x - 14} 40 L${x - 28} 92 M${x + 14} 40 L${x + 28} 92 M${x} 40 V86`} stroke={c("ink-soft")} strokeWidth="1.4" />
+          <path d={`M${x - 34} 92 H${x + 34} Q${x + 30} 108 ${x} 108 Q${x - 30} 108 ${x - 34} 92 Z`} fill={c("panel")} stroke={N} strokeWidth="2" strokeLinejoin="round" />
+          <Basketball x={x - 13} y={82} r={10} />
+          <Basketball x={x + 13} y={82} r={10} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 // ── Registry ─────────────────────────────────────────────────────
 
 export const SPORT_SCENES = {
@@ -1024,6 +1174,14 @@ export const SPORT_SCENES = {
   "sixth-man": SixthMan,
   "franchise-player": FranchisePlayer,
   "hot-five": HotFive,
+  "cold-open": ColdOpen,
+  "golden-sombrero": GoldenSombrero,
+  "one-run-wins": OneRunWins,
+  "leadoff-spark": LeadoffSpark,
+  "perfect-from-deep": PerfectFromDeep,
+  "glass-cleaner": GlassCleaner,
+  overtime: Overtime,
+  "balanced-attack": BalancedAttack,
 } as const;
 
 export type SportArt = keyof typeof SPORT_SCENES;
@@ -1082,4 +1240,12 @@ export const SPORT_ART_TONE: Record<SportArt, Tone> = {
   "sixth-man": "ice",
   "franchise-player": "gold",
   "hot-five": "gold",
+  "cold-open": "ice",
+  "golden-sombrero": "gold",
+  "one-run-wins": "turf",
+  "leadoff-spark": "gold",
+  "perfect-from-deep": "turf",
+  "glass-cleaner": "ice",
+  overtime: "ice",
+  "balanced-attack": "gold",
 };
