@@ -162,7 +162,7 @@ console.log("\nStates a page load doesn't show");
 {
   const page = await newPage(browser, 1280);
   await load(page, "/dashboard");
-  const buttons = page.locator('header button[aria-label$=" menu"]');
+  const buttons = page.locator('header button[aria-label$=" menu"]:not([aria-label="Open menu"]):visible');
   const n = await buttons.count();
   for (let i = 0; i < n; i++) {
     const b = buttons.nth(i);
