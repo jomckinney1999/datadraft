@@ -222,11 +222,10 @@ for (const width of [390, 1280]) {
 // Today's SQL daily, solved: the share card on the question and on the bank.
 for (const width of [390, 1280]) {
   const page = await newPage(browser, width);
-  await load(page, "/questions");
-  const href = await page.locator('a[href^="/questions/"][href*="/"]').evaluateAll((as) => {
-    const daily = as.find((a) => a.closest("[data-qotd], section")?.textContent?.match(/today/i) && /^\/questions\/[a-z0-9-]+$/.test(a.getAttribute("href")));
-    return daily?.getAttribute("href") ?? null;
-  });
+  // The of-the-day route redirects to today's football SQL daily.
+  await load(page, "/questions/of-the-day/nfl");
+  const path = new URL(page.url()).pathname;
+  const href = /^\/questions\/[a-z0-9-]+$/.test(path) && !path.endsWith("/of-the-day") ? path : null;
   if (!href) {
     fail(`share card @${width}`, "couldn't find today's daily on /questions");
   } else {
