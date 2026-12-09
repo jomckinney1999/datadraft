@@ -95,8 +95,8 @@ export function AvatarFace({
         disc ? `${DISC[color]} border-night/60` : "border-panel-border bg-panel"
       } ${className}`}
       style={{ width: size, height: size }}
-      role="img"
-      aria-label={label}
+      // An empty label means the picture sits beside its own name (the editor's choices), so it's decoration.
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
       {src && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element

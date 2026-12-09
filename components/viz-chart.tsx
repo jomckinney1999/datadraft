@@ -62,7 +62,7 @@ export default function VizChart({ plot }: { plot: VizPlot }) {
 
   if (plot.kind === "table") {
     return (
-      <div className="max-h-72 overflow-auto rounded-xl border border-panel-border">
+      <div tabIndex={0} className="max-h-72 overflow-auto rounded-xl border border-panel-border">
         <table className="w-full text-left font-mono text-[12px]">
           <thead className="sticky top-0 bg-panel">
             <tr>

@@ -307,7 +307,7 @@ export default function Sandbox() {
           execStatus === "done" &&
           result &&
           result.columns.length > 0 && (
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full min-w-[280px] text-left">
                 <thead>
                   <tr className="border-b border-panel-border">

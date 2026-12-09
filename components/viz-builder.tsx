@@ -138,7 +138,7 @@ export default function VizBuilder({
           ) : null}
           {p.agg ? `(${p.field})` : p.field}
           {!disabled && (
-            <button type="button" onClick={() => removeFrom(shelf, i)} className="ml-0.5 text-ink-muted hover:text-ink" aria-label={`Remove ${pillLabel(p)}`}>
+            <button type="button" onClick={() => removeFrom(shelf, i)} className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded text-ink-muted hover:text-ink" aria-label={`Remove ${pillLabel(p)}`}>
               ×
             </button>
           )}
@@ -268,7 +268,7 @@ export default function VizBuilder({
                   {f.values.length ? `: ${f.values.length > 2 ? `${f.values.length} values` : f.values.join(", ")}` : ": pick values"}
                 </button>
                 {!disabled && (
-                  <button type="button" onClick={() => set({ filters: spec.filters.filter((x) => x.field !== f.field) })} className="text-ink-muted hover:text-ink" aria-label={`Remove filter on ${f.field}`}>
+                  <button type="button" onClick={() => set({ filters: spec.filters.filter((x) => x.field !== f.field) })} className="inline-flex h-6 w-6 items-center justify-center rounded text-ink-muted hover:text-ink" aria-label={`Remove filter on ${f.field}`}>
                     ×
                   </button>
                 )}
@@ -276,7 +276,7 @@ export default function VizBuilder({
             ))}
           </div>
           {editingFilter && spec.filters.some((f) => f.field === editingFilter) && !disabled && (
-            <div className="mt-2 max-h-36 overflow-auto rounded-lg border border-panel-border bg-panel p-2">
+            <div tabIndex={0} className="mt-2 max-h-36 overflow-auto rounded-lg border border-panel-border bg-panel p-2">
               {distinct(editingFilter).map((v) => {
                 const f = spec.filters.find((x) => x.field === editingFilter)!;
                 const on = f.values.includes(v);

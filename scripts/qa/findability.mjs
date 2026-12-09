@@ -111,7 +111,31 @@ async function click(page, c, phone) {
   let target = role ? page.getByRole(role, opts) : page.getByText(c.link, { exact: true });
   if (phone && c.phoneSection) target = page.getByRole("link", { name: "Questions", exact: true });
   const visible = target.filter({ visible: true }).first();
+  await visible.waitFor({ timeout: 5000 });
   await visible.click();
+}
+
+/**
+ * Open a menu and wait until it shows something. On a live site the header
+ * can still be hydrating after the page reports idle, and a click then opens
+ * nothing; a person would just click again, so this does too.
+ */
+async function openThen(page, c, next, phone) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await click(page, c, phone);
+    // Let the drawer or panel finish sliding in: a click while it moves can
+    // land on the link above the one meant (seen on the live site, where the
+    // drawer's "Questions" heading took a click aimed at Help and feedback).
+    await page.waitForTimeout(700);
+    try {
+      await click(page, next, phone);
+      return;
+    } catch {
+      await page.keyboard.press("Escape").catch(() => {});
+      await page.waitForTimeout(500);
+    }
+  }
+  throw new Error(`couldn't open the menu for "${next.link ?? next.button}"`);
 }
 
 const browser = await chromium.launch();
@@ -133,11 +157,10 @@ for (const [label, viewport] of [
     let why = "";
     try {
       await page.goto(`${BASE}${t.from}`, { waitUntil: "networkidle" });
-      for (const c of t.clicks) {
-        await click(page, c, label === "phone");
-        await page.waitForTimeout(350);
-      }
+      const [first, second] = t.clicks;
+      await openThen(page, first, second, label === "phone");
       await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(500);
       ok = await t.done(page);
       if (!ok) why = `ended on ${page.url().replace(BASE, "")}`;
     } catch (e) {

@@ -681,7 +681,7 @@ function ProveIt({ round }: { round: DuelRound }) {
       </div>
       {error && <p className="mt-3 font-mono text-[12px] text-gold">⚠ {error}</p>}
       {result && result.columns.length > 0 && (
-        <div className="mt-3 max-h-56 overflow-auto rounded-lg border border-panel-border">
+        <div tabIndex={0} className="mt-3 max-h-56 overflow-auto rounded-lg border border-panel-border">
           <table className="w-full text-left font-mono text-[12px]">
             <thead className="sticky top-0 bg-panel">
               <tr className="border-b border-panel-border text-ink-muted">
