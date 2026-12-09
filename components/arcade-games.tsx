@@ -175,15 +175,15 @@ export default function ArcadeGames() {
             ))}
             <p className="pt-2 text-xs leading-relaxed text-ink-muted">
               Language-by-language?{" "}
-              <Link href="/learn/rapid" className="text-turf hover:underline">
+              <Link href="/learn/rapid" className="text-turf underline underline-offset-2">
                 Rapid Fire
               </Link>
               . Timed screen?{" "}
-              <Link href="/questions/mock" className="text-turf hover:underline">
+              <Link href="/questions/mock" className="text-turf underline underline-offset-2">
                 Mock SQL
               </Link>
               {" · "}
-              <Link href="/questions/screen" className="text-turf hover:underline">
+              <Link href="/questions/screen" className="text-turf underline underline-offset-2">
                 Analyst Screen
               </Link>
               .
@@ -537,7 +537,7 @@ function FoulCallGame({
         Foul {idx + 1}/{rounds.length} · throw the flag
       </p>
       <p className="mt-3 text-sm leading-relaxed text-ink-soft">{round.setup}</p>
-      <pre className="mt-3 overflow-x-auto rounded-xl border border-panel-border bg-night/60 p-3 font-mono text-[12px] leading-relaxed text-turf">
+      <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-xl border border-panel-border bg-night/60 p-3 font-mono text-[12px] leading-relaxed text-turf">
         {round.code}
       </pre>
       <div className="mt-4 grid gap-2">

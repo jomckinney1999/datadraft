@@ -647,7 +647,7 @@ function ReportItem({ q, n, answer, db }: { q: Question; n: number; answer: Mock
             <p className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">your {solved ? "answer" : "last submission"}</p>
             {db && <FilmRoom sql={answer.lastSql} getDb={getDb} subject="yours" />}
           </div>
-          <pre className="mt-1 overflow-x-auto rounded-lg border border-panel-border bg-night/60 p-3 font-mono text-[12px] leading-relaxed text-ink-soft">
+          <pre tabIndex={0} className="mt-1 overflow-x-auto rounded-lg border border-panel-border bg-night/60 p-3 font-mono text-[12px] leading-relaxed text-ink-soft">
             {answer.lastSql}
           </pre>
         </div>
@@ -671,7 +671,7 @@ function ReportItem({ q, n, answer, db }: { q: Question; n: number; answer: Mock
       </div>
       {show && (
         <div className="mt-2">
-          <pre className="overflow-x-auto rounded-lg border border-turf/40 bg-night/60 p-3 font-mono text-[12px] leading-relaxed text-ink">
+          <pre tabIndex={0} className="overflow-x-auto rounded-lg border border-turf/40 bg-night/60 p-3 font-mono text-[12px] leading-relaxed text-ink">
             {q.expected}
           </pre>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">{q.explain}</p>

@@ -353,7 +353,7 @@ export default function InterviewWorkspace({
 
           {revealShown && (
             <div className="mt-4 space-y-2">
-              <pre className="overflow-x-auto rounded-xl border border-panel-border bg-night px-3 py-2 font-mono text-[12px] text-turf">
+              <pre tabIndex={0} className="overflow-x-auto rounded-xl border border-panel-border bg-night px-3 py-2 font-mono text-[12px] text-turf">
                 {question.expected}
               </pre>
               <p className="text-sm leading-relaxed text-ink-soft">

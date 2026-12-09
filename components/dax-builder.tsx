@@ -120,7 +120,7 @@ export default function DaxBuilder({
               type="button"
               disabled={disabled}
               onClick={() => insert(`${f}(`)}
-              className="rounded px-1.5 py-0.5 font-mono text-[10px] text-ink-muted hover:bg-panel hover:text-ink"
+              className="inline-flex min-h-6 items-center rounded px-2 font-mono text-[10px] text-ink-muted hover:bg-panel hover:text-ink"
             >
               {f}
             </button>

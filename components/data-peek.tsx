@@ -83,7 +83,7 @@ export default function DataPeek() {
                 5 rows
               </span>
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="First five rows of week_results">
               <table className="w-full text-left font-mono text-[12px]">
                 <thead>
                   <tr className="border-b border-panel-border text-ink-muted">

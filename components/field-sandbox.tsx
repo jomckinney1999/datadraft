@@ -358,7 +358,7 @@ export default function FieldSandbox() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto">
+        <div tabIndex={0} className="flex-1 overflow-auto">
           {status === "error" && (
             <p className="px-3 py-6 font-mono text-xs text-gold">
               Couldn&apos;t load the field

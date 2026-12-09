@@ -430,7 +430,7 @@ export default function ExcelSandbox() {
                 <p className="mt-2 text-xs text-ink-muted">Tip: {drill.tip}</p>
               )}
               {peek ? (
-                <pre className="mt-2 overflow-x-auto rounded-lg border border-panel-border bg-night px-2 py-1.5 font-mono text-[11px] text-turf">
+                <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg border border-panel-border bg-night px-2 py-1.5 font-mono text-[11px] text-turf">
                   {drill.solution}
                 </pre>
               ) : (

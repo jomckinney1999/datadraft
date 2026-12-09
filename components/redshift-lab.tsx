@@ -156,7 +156,7 @@ export default function RedshiftLab() {
         {loadError && <p className="mt-2 text-sm text-gold">{loadError}</p>}
         {error && <p className="mt-2 text-sm text-gold">{error}</p>}
         {grid && (
-          <div className="mt-3 overflow-x-auto rounded-xl border border-panel-border">
+          <div tabIndex={0} className="mt-3 overflow-x-auto rounded-xl border border-panel-border">
             <table className="w-full text-left text-sm">
               <thead className="bg-night/40 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                 <tr>
@@ -224,7 +224,7 @@ export default function RedshiftLab() {
         ))}
       </div>
 
-      <pre className="mt-4 overflow-x-auto rounded-2xl border border-panel-border bg-night/40 p-4 font-mono text-[12px] leading-relaxed text-ink">
+      <pre tabIndex={0} className="mt-4 overflow-x-auto rounded-2xl border border-panel-border bg-night/40 p-4 font-mono text-[12px] leading-relaxed text-ink">
         {REDSHIFT_DDL}
       </pre>
       <p className="mt-2 text-sm text-ink-soft">
@@ -247,7 +247,7 @@ export default function RedshiftLab() {
           The models live in <code className="text-ink">dbt/nfl_capstone</code> and run on DuckDB, on these files.
           Redshift would be the same models and a different profile. That profile is empty.
         </p>
-        <pre className="mt-3 overflow-x-auto rounded-2xl border border-panel-border bg-night/40 p-4 font-mono text-[12px] leading-relaxed text-ink">
+        <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-2xl border border-panel-border bg-night/40 p-4 font-mono text-[12px] leading-relaxed text-ink">
           {CAPSTONE_FACT_SQL}
         </pre>
         <button type="button" onClick={runFact} disabled={loading || sparkLoading} className="btn-turf mt-3 text-sm disabled:opacity-60">
