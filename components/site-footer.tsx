@@ -57,7 +57,7 @@ const COLUMNS = [
 ];
 
 // Football-only destinations, hidden on the baseball and basketball sites.
-const NFL_ONLY = new Set(["/field", "/questions/duel", "/draft"]);
+const NFL_ONLY = new Set(["/field", "/draft"]);
 
 export default function SiteFooter() {
   return (

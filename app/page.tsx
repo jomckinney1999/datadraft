@@ -393,7 +393,7 @@ export default async function Home() {
                 </SportOnly>
               ))}
             </div>
-            <p data-nfl-only className="reveal mt-5 text-center text-sm text-ink-soft">
+            <p className="reveal mt-5 text-center text-sm text-ink-soft">
               Not ready to write SQL?{" "}
               <Link href="/questions/duel" className="font-semibold text-gold hover:underline">
                 Play today&apos;s Stat Duel
