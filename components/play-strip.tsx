@@ -6,8 +6,9 @@ import { NavIcon, badgeTone } from "@/components/nav-icons";
  * page and the locker. Same destinations as lib/nav.ts Play group.
  */
 
-// Stat Duel and the Draft Room are football games, so the baseball and
-// basketball sites leave them out (`data-nfl-only`, CSS on html[data-sport]).
+// The Draft Room is football only, so the baseball and basketball sites leave
+// it out (`data-nfl-only`, CSS on html[data-sport]). The Stat Duel has all
+// three sports, and /questions/duel shows the chosen one's.
 const GAMES: { href: string; name: string; blurb: string; badge: string; tone: "gold" | "ice" | "turf"; nflOnly?: boolean }[] = [
   {
     href: "/questions/duel",
@@ -15,7 +16,6 @@ const GAMES: { href: string; name: string; blurb: string; badge: string; tone: "
     blurb: "Five head-to-heads. No code.",
     badge: "Daily",
     tone: "gold" as const,
-    nflOnly: true,
   },
   {
     href: "/draft",
