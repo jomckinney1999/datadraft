@@ -1710,6 +1710,43 @@ body {
   word-break: normal;
 }
 
+/* The numbered gutter (CodeEditor's lineNumbers). Both layers get the same
+   left padding, so the caret's geometry is untouched; the numbers are drawn
+   only in the highlight layer, one per line block, by a counter. The stripe
+   behind them is the wrapper's, so it stays put while the code scrolls. */
+.code-gutter {
+  --gutter: 2.4rem;
+  padding-left: calc(var(--gutter) + 0.85rem) !important;
+  counter-reset: code-line;
+}
+.code-line {
+  display: block;
+  position: relative;
+}
+.code-line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  position: absolute;
+  left: calc(-1 * (var(--gutter) + 0.85rem));
+  width: calc(var(--gutter) - 0.6rem);
+  text-align: right;
+  color: rgb(var(--c-ink-muted) / 0.55);
+  font-weight: 400;
+  font-size: 0.9em;
+  user-select: none;
+}
+.code-gutter-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--gutter, 2.4rem);
+  border-right: 1px solid rgb(var(--c-panel-border) / 0.6);
+  background: rgb(var(--c-night) / 0.35);
+  border-top-left-radius: inherit;
+  border-bottom-left-radius: inherit;
+  pointer-events: none;
+}
+
 .tok-keyword {
   color: rgb(var(--c-syn-keyword));
   font-weight: 600;

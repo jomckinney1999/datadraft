@@ -56,7 +56,10 @@ const FAQ: [string, string][] = [
     "There are, and the daily question here is free too. The Pass is real data you care about, a doctor that explains your mistakes, and screens graded like the real thing.",
   ],
   ["What if it's not for me?", "Full refund within 14 days of paying, no questions asked. Cancel any time in two clicks."],
-  ["My league's not on Sleeper.", "The League Scorecard notebook takes an ESPN or Yahoo CSV."],
+  [
+    "Can I use my own fantasy league?",
+    "Yes, free. The League Scorecard loads a Sleeper league from your username, or an ESPN or Yahoo league from a small CSV of weekly scores, and charts who's actually good.",
+  ],
   [
     "Does it get me a job?",
     "Nobody can promise that. It gives you the skills a SQL screen tests, practice under a clock, and a project worth talking about.",
