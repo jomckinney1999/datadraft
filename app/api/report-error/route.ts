@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { callerIp, perMinute } from "@/lib/rate-limit";
 
 /**
  * Browser errors, written to the Vercel logs.
@@ -19,20 +20,7 @@ import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
-const LIMIT_PER_MINUTE = 10;
-const hits = new Map<string, { at: number; n: number }>();
-
-function allowed(key: string): boolean {
-  const now = Date.now();
-  const seen = hits.get(key);
-  if (!seen || now - seen.at > 60_000) {
-    hits.set(key, { at: now, n: 1 });
-    if (hits.size > 5_000) hits.clear();
-    return true;
-  }
-  seen.n += 1;
-  return seen.n <= LIMIT_PER_MINUTE;
-}
+const allowed = perMinute(10);
 
 const EMAIL = /[^\s@"'<>()]+@[^\s@"'<>()]+\.[a-z]{2,}/gi;
 
@@ -43,8 +31,7 @@ function clip(v: unknown, max: number): string | undefined {
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allowed(ip)) return new NextResponse(null, { status: 429 });
+  if (!allowed(callerIp(request))) return new NextResponse(null, { status: 429 });
 
   let body: Record<string, unknown>;
   try {
