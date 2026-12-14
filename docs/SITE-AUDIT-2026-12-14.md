@@ -55,10 +55,10 @@ A full pass over production (https://www.getdatadraft.com) after PRs #41–#48, 
 
 | Priority | Item | Why it's left |
 |---|---|---|
-| P2 | **No Content Security Policy.** | Pyodide, WebR, Google sign-in, Vercel Analytics, ESPN and NFL images, and the inline first-paint scripts each need an allowlist entry, and a wrong one breaks a page quietly. Write it in report-only mode first and read the reports before enforcing it. |
+| ~~P2~~ | **No Content Security Policy.** Done in report-only mode on 2026-12-14 (`next.config.mjs`, `/api/csp-report`, `[csp]` in the logs): no violations on 25 pages and a SQL, Python and R run. Enforce it once a week of real reports is clean. | Pyodide, WebR, Google sign-in, Vercel Analytics, ESPN and NFL images, and the inline first-paint scripts each need an allowlist entry, and a wrong one breaks a page quietly. Write it in report-only mode first and read the reports before enforcing it. |
 | P3 | Phone performance: Lighthouse LCP is 3.1–3.6 s, and the home page has 4,600 DOM elements, most of them in the marquees and drawn scenes. | Real 4× CPU numbers are moderate (above). Real visits in Analytics should decide whether this is worth the work. |
 | P3 | `/questions` and the other per-request pages stream their `<meta>` tags into the body for ordinary browsers (Next 15.5), so Lighthouse scores `/questions` SEO 91. Search engines get them in the head. | This is Next's own behaviour for dynamic pages. |
-| P3 | `/achievements` and `/projects/challenge` render their `<h1>` only after mount, because both pages are built from this browser's progress. | Both are personal pages. Search engines run the script anyway. |
+| ~~P3~~ | Fixed 2026-12-14: both now have their `<h1>` in the server HTML. Was: `/achievements` and `/projects/challenge` render their `<h1>` only after mount, because both pages are built from this browser's progress. | Both are personal pages. Search engines run the script anyway. |
 | P3 | The guides' titles run to 72–88 characters and their descriptions to 170–245, so search results cut the end off. | They were written keyword-first on purpose, so the cut-off part is the least important. |
 | P3 | `npm audit`: PostCSS inside Next 15.5 (one high, one moderate). | It runs at build time on our own CSS only. The fix is Next 16, a major upgrade for later. |
 | P3 | Lesson pages (180) aren't in the sitemap. | A product decision: lessons are a sequence, not a search front door. |

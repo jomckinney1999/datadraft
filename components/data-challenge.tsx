@@ -99,7 +99,14 @@ export default function DataChallenge() {
     }
   }, [saved, ready]);
 
-  if (!ready) return <div className="mx-auto min-h-[60vh] max-w-3xl" aria-busy="true" />;
+  // The title is in the HTML from the first byte, so the page has its h1
+  // before this browser's saved state loads.
+  if (!ready)
+    return (
+      <div className="mx-auto min-h-[60vh] max-w-3xl" aria-busy="true">
+        <h1 className="sr-only">{DATA_CHALLENGE.title}</h1>
+      </div>
+    );
   if (!saved.started) return <Lobby onStart={() => setSaved((s) => ({ ...s, started: true }))} saved={saved} />;
   return <Workspace saved={saved} setSaved={setSaved} />;
 }

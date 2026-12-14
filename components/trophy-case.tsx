@@ -50,9 +50,19 @@ export default function TrophyCase() {
     }
   }, []);
 
-  // Server render and first paint show nothing rather than a flash of zeros —
-  // progress lives in localStorage, which does not exist until mount.
-  if (!stats) return null;
+  // Server render and first paint show the heading only, not a flash of
+  // zeros: progress lives in localStorage, which does not exist until mount.
+  // The heading is there from the first byte so the page always has its h1.
+  if (!stats) {
+    return (
+      <section id="hall" className="scroll-mt-20" aria-busy="true">
+        <div className="text-center">
+          <p className="label-broadcast text-gold">achievements · hall of fame</p>
+          <h1 className="mt-1 font-display text-3xl font-bold text-ink sm:text-4xl">Your Hall of Fame</h1>
+        </div>
+      </section>
+    );
+  }
 
   const earned = BADGES.filter((b) => isEarned(b, stats)).length;
   const next = nextEnshrinement(stats);
