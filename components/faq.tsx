@@ -32,8 +32,8 @@ const ITEMS = [
     a: "The daily question takes about ninety seconds. A lesson is one drive, a few minutes. Projects take an afternoon. Coming back every day does more for you than a weekend marathon, which is why there's a new question every morning.",
   },
   {
-    q: "Does it work with my league if I'm not on Sleeper?",
-    a: "Yes. Sleeper loads straight from your username. On ESPN or Yahoo, fill a small CSV of weekly scores — manager, week, points for, points against, win — and drop it in. Either way your league stays in your browser; nothing is sent to us.",
+    q: "Can I chart my own fantasy league?",
+    a: "Yes, on Sleeper, ESPN or Yahoo. A Sleeper league loads straight from your username; for ESPN or Yahoo, fill a small CSV of weekly scores (manager, week, points for, points against, win) and drop it in. Either way your league stays in your browser; nothing is sent to us.",
   },
   {
     q: "Is it actually free?",
