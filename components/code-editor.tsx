@@ -31,6 +31,7 @@ export default function CodeEditor({
   className = "",
   padding = "px-4 py-3",
   textSize = "text-[13px] leading-relaxed",
+  lineNumbers = false,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -41,6 +42,11 @@ export default function CodeEditor({
   className?: string;
   padding?: string;
   textSize?: string;
+  /** A numbered gutter, as in a real editor. Drawn inside the highlight layer
+      (one block per line, numbered by a CSS counter), so a line that wraps
+      keeps its one number and nothing about the caret's geometry changes:
+      both layers get the same gutter padding through `.code-gutter`. */
+  lineNumbers?: boolean;
 }) {
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   const preRef = useRef<HTMLPreElement | null>(null);
@@ -60,23 +66,49 @@ export default function CodeEditor({
   }, []);
 
   const tokens = tokenize(value, lang);
-  const shared = `code-layer ${padding} ${textSize}`;
+  const shared = `code-layer ${padding} ${textSize}${lineNumbers ? " code-gutter" : ""}`;
+
+  // Split the tokens into lines for the numbered gutter. A token can span
+  // lines (a block comment), so it's cut at each newline.
+  const lines: { text: string; kind: (typeof tokens)[number]["kind"] }[][] = [[]];
+  if (lineNumbers) {
+    for (const t of tokens) {
+      const parts = t.text.split("\n");
+      parts.forEach((part, i) => {
+        if (i > 0) lines.push([]);
+        if (part) lines[lines.length - 1].push({ text: part, kind: t.kind });
+      });
+    }
+  }
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${lineNumbers ? "code-gutter-wrap" : ""} ${className}`}>
       <pre
         ref={preRef}
         aria-hidden
         className={`${shared} pointer-events-none absolute inset-0 overflow-auto text-ink`}
       >
-        {tokens.map((t, i) => (
-          <span key={i} className={TOKEN_CLASS[t.kind]}>
-            {t.text}
-          </span>
-        ))}
+        {lineNumbers
+          ? lines.map((line, n) => (
+              <span key={n} className="code-line">
+                {line.length === 0
+                  ? "\u200b"
+                  : line.map((t, i) => (
+                      <span key={i} className={TOKEN_CLASS[t.kind]}>
+                        {t.text}
+                      </span>
+                    ))}
+              </span>
+            ))
+          : tokens.map((t, i) => (
+              <span key={i} className={TOKEN_CLASS[t.kind]}>
+                {t.text}
+              </span>
+            ))}
         {/* A trailing newline isn't rendered by <pre>, so without this the
-            highlight is one line short whenever the caret is on a fresh line. */}
-        {value.endsWith("\n") ? "\n" : ""}
+            highlight is one line short whenever the caret is on a fresh line.
+            (The numbered layout gives that line its own empty block.) */}
+        {!lineNumbers && value.endsWith("\n") ? "\n" : ""}
       </pre>
 
       <textarea

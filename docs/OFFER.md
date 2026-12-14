@@ -109,7 +109,7 @@ No more than three. Every email has an unsubscribe link, and the list is only pe
 | "I don't have time." | Ninety seconds a day is the habit. The Pass is there for the weeks you go deeper. |
 | "There are free SQL sites." | There are, and the daily here is free too. The Pass is real data you care about, a doctor that explains your mistakes, and screens graded like the real thing. |
 | "What if it's not for me?" | Full refund within 14 days. Cancel in two clicks. |
-| "My league's not on Sleeper." | The notebook takes an ESPN or Yahoo CSV. |
+| "Can I use my own fantasy league?" | Yes, free: Sleeper by username, ESPN or Yahoo by a small CSV, on the League Scorecard. (Was "My league's not on Sleeper", 2026-12-14: an objection to a platform the page never mentioned.) |
 
 **Never say:** that it gets you a job, that anyone got a job (until someone tells us they did, and says we can quote them), a learner count we haven't counted, or any betting language: no odds, spreads, picks or "league dues".
 
