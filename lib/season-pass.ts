@@ -68,7 +68,7 @@ export const PASS_FEATURES: Record<PassFeature, { name: string; blurb: string }>
   },
   "question-bank": {
     name: "The whole question bank",
-    blurb: "Every question in every language, with solutions, on real NFL data.",
+    blurb: "Every question in every language, with solutions, on real sports data.",
   },
   "unlimited-lessons": {
     name: "Every lesson, no limit",

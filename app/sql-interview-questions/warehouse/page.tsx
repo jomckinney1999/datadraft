@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: `${SITE_URL}${WAREHOUSE_NOTES_PATH}`,
+    images: [{ url: "/api/og/card", width: 1200, height: 630 }],
   },
 };
 

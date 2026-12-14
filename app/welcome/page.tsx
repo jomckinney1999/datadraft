@@ -46,7 +46,7 @@ export default function WelcomePage() {
       label: "every day · 90 seconds",
       title: "Questions",
       art: <QuestionArt art="chalkboard" className="h-full w-full" />,
-      what: `${QUESTION_COUNT} problems on real NFL data (${sql} of them SQL, plus Python, Excel and R). Each is a situation, a table or two, and a result to produce. Graded on your result, not your wording, so any correct query passes.`,
+      what: `${QUESTION_COUNT} problems on real NFL, MLB and NBA data (${sql} of them SQL, plus Python, Excel and R). Each is a situation, a table or two, and a result to produce. Graded on your result, not your wording, so any correct query passes.`,
       bullets: [
         { name: "Question of the Day", href: "/questions", note: "One per language, the same for everyone. Solve one a day to build a streak." },
         { name: "Stat Duel", href: "/questions/duel", note: "Five head-to-heads a day on real numbers. No code; every answer shows the SQL that proves it." },

@@ -27,7 +27,7 @@ type Billing = "annual" | "monthly";
 
 /** What the Pass adds, led by the thing you get. */
 const PASS_BULLETS: [string, string][] = [
-  ["Every question in the bank, with solutions", "SQL interview questions on real NFL data, plus Python, R and Excel"],
+  ["Every question in the bank, with solutions", "SQL interview questions on real NFL, MLB and NBA data, plus Python, R and Excel"],
   ["The Query Doctor on every miss", "why your query is wrong, without giving the answer away"],
   ["The Film Room", "replay any query clause by clause, in the order the database runs it"],
   ["Unlimited timed mock SQL screens", "graded like the real thing, with a report after"],

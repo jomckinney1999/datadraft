@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/questions/roll-call" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/questions/roll-call" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/questions/roll-call", images: [{ url: "/api/og/card", width: 1200, height: 630 }] },
 };
 
 // The list changes at midnight Eastern, so the page is rendered per request

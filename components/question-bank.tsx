@@ -222,6 +222,17 @@ export default function QuestionBank({
   const [pattern, setPattern] = useState<string | null>(seedPattern);
   /** A topic, across languages (LeetCode's Array / Hash Table row). */
   const [topic, setTopic] = useState<TopicId | null>(isTopic(initialTopic) ? initialTopic : null);
+  // A link to /questions?topic=… from the bank itself (site search) keeps
+  // this component mounted, so follow the new prop rather than the first one.
+  // A link without a topic clears one an earlier link set.
+  const firstTopic = useRef(true);
+  useEffect(() => {
+    if (firstTopic.current) {
+      firstTopic.current = false;
+      return;
+    }
+    setTopic(isTopic(initialTopic) ? initialTopic : null);
+  }, [initialTopic]);
   const topicRow = useRef<HTMLDivElement>(null);
   // On a phone the row scrolls sideways: keep the chosen topic in view
   // (a deep link to Joins would otherwise open with it off the edge).
@@ -258,6 +269,9 @@ export default function QuestionBank({
     if (!isSport(initialSport)) {
       const chosen = readSport();
       if (chosen) setSport(chosen);
+    } else {
+      // Also on a later ?sport= link while the bank stays mounted.
+      setSport(initialSport);
     }
     try {
       // A deep-linked pattern wins over the remembered language filter.
@@ -268,6 +282,7 @@ export default function QuestionBank({
         /* a dataset deep link is SQL for this visit; leave the memory alone */
         showDaily("sql");
       } else if (seedLang) {
+        setLang(seedLang);
         window.localStorage.setItem(LANG_KEY, seedLang);
         showDaily(seedLang);
       } else {
@@ -355,10 +370,8 @@ export default function QuestionBank({
             Questions
           </h1>
           <p data-min-hide className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-            Learn to code on the sports you follow: SQL on real NFL, MLB and
-            NBA data, plus Python, R and Excel on the NFL, and an invented
-            store and app for the schemas interviews hand you. One problem at a
-            time, nothing to lose for a wrong answer.
+            SQL on real NFL, MLB and NBA data; Python, R and Excel on the NFL.
+            One problem at a time, and a wrong answer costs nothing.
           </p>
           <div className="mt-3 flex items-center justify-center gap-2">
             <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">Look</span>
