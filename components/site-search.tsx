@@ -19,6 +19,8 @@ type SearchIndex = typeof import("@/lib/site-search");
 
 const KIND_LABEL: Record<SearchHit["kind"], string> = {
   page: "Page",
+  guide: "Guide",
+  topic: "Topic",
   question: "Question",
   course: "Course",
   project: "Project",

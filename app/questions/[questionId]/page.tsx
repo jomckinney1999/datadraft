@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import QuestionWorkspace from "@/components/question-workspace";
 import { QUESTIONS, getQuestion } from "@/lib/questions";
 import { workspaceProps } from "@/lib/question-page";
+import { LANG_LABEL } from "@/lib/question-meta";
+import { sportOfTables } from "@/lib/sport";
 
 export const revalidate = 3600;
 
@@ -14,7 +16,15 @@ export async function generateMetadata({ params: paramsIn }: { params: Promise<{
   const params = await paramsIn;
   const q = getQuestion(params.questionId);
   if (!q) return { title: "Question — DataDraft" };
-  const title = `${q.title} — DataDraft`;
+  // Titles repeat across languages and sports (Biggest Jump in Python and
+  // R, Blowout in the NFL and NBA), so the other one says which it is.
+  const sport = sportOfTables(q.tables);
+  const tag = sport !== "nfl" ? sport.toUpperCase() : q.lang !== "sql" ? LANG_LABEL[q.lang] : "";
+  const title = `${q.title}${tag ? ` (${tag})` : ""} — DataDraft`;
+  // The ask is one plain sentence of at most 160 characters (the verifier
+  // holds it), which is what a search result shows. The prompt ran to 400.
+  const tail = " Free, in your browser.";
+  const description = q.ask.length + tail.length <= 160 ? q.ask + tail : q.ask;
   // The preview card shows the question itself, so a shared link reads as
   // a challenge rather than as the front page.
   const image = `/api/og/card?${new URLSearchParams({
@@ -22,13 +32,13 @@ export async function generateMetadata({ params: paramsIn }: { params: Promise<{
     t: q.title,
     d: q.difficulty,
     l: q.lang,
-    s: q.prompt.slice(0, 150),
+    s: q.ask.slice(0, 150),
   })}`;
   return {
     title,
-    description: q.prompt,
-    openGraph: { title, description: q.prompt, url: "./", images: [{ url: image, width: 1200, height: 630 }] },
-    twitter: { card: "summary_large_image", title, description: q.prompt, images: [image] },
+    description,
+    openGraph: { title, description, url: "./", images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

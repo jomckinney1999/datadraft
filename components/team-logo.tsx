@@ -16,6 +16,7 @@
  */
 
 import { useState } from "react";
+import { failedBeforeHydration } from "@/lib/img-early-error";
 import { teamAccent, teamCrest, teamLogo, teamName } from "@/lib/team-colors";
 
 export default function TeamLogo({
@@ -57,6 +58,7 @@ export default function TeamLogo({
           referrerPolicy="no-referrer"
           className="shrink-0 object-contain"
           style={{ width: size, height: size }}
+          ref={failedBeforeHydration(() => setFailed(true))}
           onError={() => setFailed(true)}
         />
       ) : (

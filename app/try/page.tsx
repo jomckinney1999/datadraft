@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     description:
       "Free beta. Create an account and learn SQL through real NFL data in your browser.",
     url: `${SITE_URL}/try`,
+    images: [{ url: "/api/og/card", width: 1200, height: 630 }],
   },
 };
 

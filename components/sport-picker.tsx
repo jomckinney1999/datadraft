@@ -85,14 +85,14 @@ export default function SportPicker({
       {label && (
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-ink-muted">{label}</p>
       )}
-      <div role="group" aria-label="Sport" className={`mt-2 grid gap-2 ${allowAll ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+      <div role="group" aria-label="Sport" className={`mt-2 grid gap-2 ${allowAll ? "grid-cols-4 gap-1.5 sm:gap-2" : "grid-cols-3"}`}>
         {allowAll && (
           <button
             type="button"
             aria-pressed={current === "all"}
             onClick={() => onChange?.("all")}
             data-all-selected={current === "all" || undefined}
-            className="sport-tile sport-tile-all flex items-center justify-center rounded-2xl border-2 px-3 py-2 font-display text-sm font-bold"
+            className="sport-tile sport-tile-all flex items-center justify-center rounded-2xl border-2 px-1 py-2 text-center font-display text-[13px] font-bold leading-tight sm:px-3 sm:text-sm"
           >
             All sports
           </button>
@@ -121,13 +121,13 @@ export default function SportPicker({
               data-fx={fx?.sport === s.id ? (fx.n % 2 ? "a" : "b") : undefined}
               // On a phone three tiles share 360px, so the icon sits over
               // the name; from sm up they sit side by side.
-              className={`sport-tile relative flex flex-col items-center gap-1 rounded-2xl border-2 text-center sm:flex-row sm:gap-2 sm:text-left ${compact ? "px-2 py-2" : "px-2 py-2.5 sm:px-4 sm:py-3"}`}
+              className={`sport-tile relative flex flex-col items-center gap-1 rounded-2xl border-2 text-center sm:flex-row sm:gap-2 sm:text-left ${compact ? "px-2 py-2" : allowAll ? "px-1 py-2 sm:px-4 sm:py-3" : "px-2 py-2.5 sm:px-4 sm:py-3"}`}
             >
               {fx?.sport === s.id && <SportFx key={fx.n} sport={s.id} />}
               <SportIcon sport={s.id} />
               <span className="min-w-0">
-                <span className="block font-display text-[14px] font-bold leading-tight text-ink sm:text-base">{s.label}</span>
-                <span className={`block whitespace-nowrap font-mono text-[9px] font-bold uppercase tracking-wider ${inSeason ? "text-turf" : "text-ink-muted"}`}>
+                <span className={`block font-display font-bold leading-tight text-ink sm:text-base ${allowAll ? "text-[12px] min-[360px]:text-[13px]" : "text-[14px]"}`}>{s.label}</span>
+                <span className={`block whitespace-nowrap font-mono text-[9px] font-bold uppercase ${allowAll ? "tracking-normal sm:tracking-wider" : "tracking-wider"} ${inSeason ? "text-turf" : "text-ink-muted"}`}>
                   {inSeason ? "In season" : s.league}
                 </span>
               </span>
