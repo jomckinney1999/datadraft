@@ -28,6 +28,8 @@ A product-readiness roadmap. It sits beside the curriculum roadmap (`docs/ROADMA
 - `node scripts/smoke.mjs` passes 8 of 8 against production.
 - **The owner switched on Supabase's leaked-password protection and Vercel Web Analytics (2026-12-08).**
 
+**Site audit 2026-12-14 (`docs/SITE-AUDIT-2026-12-14.md`):** axe on 82 pages clean, no broken links in 436, no page errors on 25 core pages. Fixed: broken-image icons when a face failed before hydration, site search (guides and topic filters, deep links from inside the bank), question meta descriptions, duplicate titles, missing preview images, football-only copy, the bank's sport picker on phones, and baseline security headers. Open: a Content Security Policy (P2) and phone LCP (P3).
+
 **Left before the invites (the owner's, in this order):**
 1. Take the first database backup (`docs/BACKUPS.md`; it needs the database password, which stays off this repo). Stage 23.
 2. Sign in on a fresh browser with an account that has progress and check that the dashboard shows it. This closes A1 and stage 16.

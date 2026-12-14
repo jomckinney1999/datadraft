@@ -27,9 +27,9 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const TITLE = "DataDraft — SQL practice on real NFL data";
+const TITLE = "DataDraft — SQL practice on real NFL, MLB and NBA data";
 const DESCRIPTION =
-  "You already love sports. Put it to work: practice SQL, Python and Excel on real NFL stats, chart your own league, and take the skills to work.";
+  "You already love sports. Put it to work: practice SQL, Python and Excel on real NFL, MLB and NBA stats, chart your own league, and take the skills to work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
         url: "/api/og/card",
         width: 1200,
         height: 630,
-        alt: "DataDraft — LeetCode for football data",
+        alt: "DataDraft — learn to code on real sports data",
       },
     ],
   },

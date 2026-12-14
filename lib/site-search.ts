@@ -12,12 +12,14 @@ import { INTERVIEW_CASES } from "@/lib/interview-cases";
 import { liveProjects } from "@/lib/projects";
 import { LANG_LABEL, QUESTIONS } from "@/lib/questions";
 import { NAV } from "@/lib/nav";
+import { EXCEL_GUIDE, GUIDES_BASE, PANDAS_GUIDE, PATTERN_GUIDES, TOPIC_GUIDES } from "@/lib/pattern-guides";
+import { TOPICS } from "@/lib/topics";
 
 export type SearchHit = {
   href: string;
   title: string;
   blurb: string;
-  kind: "page" | "question" | "course" | "project" | "case";
+  kind: "page" | "guide" | "topic" | "question" | "course" | "project" | "case";
   /** Lowercased haystack for matching. */
   needle: string;
 };
@@ -57,7 +59,6 @@ export const SEARCH_INDEX: SearchHit[] = (() => {
     hit("page", "/questions/mock", "Mock SQL screens", "Timed phone or technical screen"),
     hit("page", "/questions/prep", "Hiring prep", "Drill patterns, then OA, SQL screen, take-home", "interview analyst oa funnel patterns"),
     hit("page", "/account#locker", "Your locker", "Callsign, jersey, kit, tenure rank and level", "character avatar rank level undrafted rookie hall of famer"),
-    hit("page", "/dashboard#leaderboard", "Leaderboard", "Locker-room standings — coming soon", "leaderboard rank level tenure"),
     hit("page", "/questions/screen", "Analyst Screen", "Timed online assessment: SQL plus multiple choice", "oa assessment stats a/b"),
     hit("page", "/projects/challenge", "Data Challenge", "A take-home on messy data with a rubric", "take-home market pulse dq"),
     hit("page", "/pricing", "Season Pass", "Free vs Season Pass — pricing and the founding offer"),
@@ -79,7 +80,7 @@ export const SEARCH_INDEX: SearchHit[] = (() => {
       `/questions/${q.id}`,
       q.title,
       `${LANG_LABEL[q.lang]} · ${q.difficulty}`,
-      `${q.tags.join(" ")} ${q.prompt.slice(0, 120)}`,
+      `${q.tags.join(" ")} ${q.ask} ${q.prompt.slice(0, 120)}`,
     ),
   );
 
@@ -101,15 +102,37 @@ export const SEARCH_INDEX: SearchHit[] = (() => {
     hit("case", `/projects/case/${c.id}`, c.title, c.blurb, `${c.org} ${c.skills.join(" ")}`),
   );
 
-  return [...pages, ...courses, ...projects, ...cases, ...questions];
+  // The interview guides and the bank's topic filters are where a search for
+  // a technique ("joins", "window functions", "vlookup") should land.
+  const guides = [
+    ...PATTERN_GUIDES.map((g) => ({ ...g, href: `${GUIDES_BASE}/${g.slug}` })),
+    ...TOPIC_GUIDES.map((g) => ({ ...g, href: `${GUIDES_BASE}/${g.slug}` })),
+    ...[PANDAS_GUIDE, EXCEL_GUIDE].map((g) => ({ ...g, href: g.path })),
+  ].map((g) =>
+    hit("guide", g.href, g.h1, "Interview guide with answers and practice", `${g.href.replace(/[/-]/g, " ")} ${g.metaDescription} ${g.mistakes.map((m) => `${m.title} ${m.body}`).join(" ")}`),
+  );
+  const filters = [
+    hit("topic", "/questions?sport=mlb", "Baseball questions", "SQL on real MLB games and box scores", "mlb baseball"),
+    hit("topic", "/questions?sport=nba", "Basketball questions", "SQL on real NBA games and box scores", "nba basketball hoops"),
+    hit("topic", "/questions?lang=python", "Python questions", "pandas and core Python, graded in your browser", "python pandas"),
+    hit("topic", "/questions?lang=r", "R questions", "dplyr in your browser", "r dplyr tidyverse"),
+    hit("topic", "/questions?lang=excel", "Excel questions", "Real formulas, graded on the value", "excel spreadsheet formula vlookup xlookup"),
+  ];
+  const topics = TOPICS.map((t) =>
+    hit("topic", `/questions?topic=${t.id}`, `${t.name} questions`, t.blurb, t.id.replace(/-/g, " ")),
+  );
+
+  return [...pages, ...guides, ...filters, ...topics, ...courses, ...projects, ...cases, ...questions];
 })();
 
 const KIND_RANK: Record<SearchHit["kind"], number> = {
   page: 0,
-  course: 1,
-  project: 2,
-  case: 3,
-  question: 4,
+  guide: 1,
+  topic: 1,
+  course: 2,
+  project: 3,
+  case: 4,
+  question: 5,
 };
 
 /**
