@@ -28,6 +28,7 @@
  */
 
 import { useState } from "react";
+import { failedBeforeHydration } from "@/lib/img-early-error";
 
 const NFL_CDN = /^(https:\/\/static\.www\.nfl\.com\/image\/upload\/)([^/]+)\/(.+)$/;
 
@@ -91,6 +92,7 @@ export default function Headshot({
           decoding="async"
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover"
+          ref={failedBeforeHydration(() => setAttempt((a) => (a === 0 && resized !== src ? 1 : 2)))}
           onError={() => setAttempt((a) => (a === 0 && resized !== src ? 1 : 2))}
         />
       ) : (

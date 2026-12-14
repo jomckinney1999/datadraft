@@ -19,6 +19,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { failedBeforeHydration } from "@/lib/img-early-error";
 import type { KitAccent } from "@/lib/progress";
 import type { Tone } from "@/components/art-kit";
 import { nflTeam, type NflTeamAbbr } from "@/lib/nfl-team-avatars";
@@ -107,6 +108,7 @@ export function AvatarFace({
           height={size}
           draggable={false}
           referrerPolicy="no-referrer"
+          ref={failedBeforeHydration(() => setFailed(src))}
           onError={() => setFailed(src)}
           className={avatar.kind === "team" ? "h-[78%] w-[78%] object-contain" : "h-full w-full object-cover"}
         />

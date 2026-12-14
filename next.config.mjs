@@ -35,6 +35,24 @@ const nextConfig = {
       { source: "/courses", destination: "/learn", permanent: false },
     ];
   },
+  // Baseline security headers (2026-12-14 audit). No CSP yet: Pyodide, WebR,
+  // Google sign-in and the inline first-paint scripts need a careful
+  // allowlist, and a wrong one breaks the site silently.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Nobody frames the site; a page framed elsewhere is clickjacking.
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          // The profile picture is a file pick, never the camera.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

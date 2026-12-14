@@ -18,6 +18,7 @@ import QuestionWorkspace from "@/components/question-workspace";
 import { LANG_LABEL, getQuestion } from "@/lib/questions";
 import { workspaceProps } from "@/lib/question-page";
 import { parseDailyResult } from "@/lib/daily-share";
+import { sportInfo, sportOfTables } from "@/lib/sport";
 
 export const revalidate = 3600;
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params: paramsIn }: { params: Promise<P
   const lang = LANG_LABEL[q.lang];
   const solved = `solved in ${result.tries} ${result.tries === 1 ? "try" : "tries"}`;
   const title = `Daily ${lang} #${result.number} · ${solved} — DataDraft`;
-  const description = `Can you do it in fewer? ${q.title}: one ${lang} answer on real NFL data.`;
+  const description = `Can you do it in fewer? ${q.title}: one ${lang} answer on real ${sportInfo(sportOfTables(q.tables)).league} data.`;
   const image = `/api/og/card?${new URLSearchParams({
     kind: "daily",
     n: String(result.number),
