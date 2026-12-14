@@ -97,6 +97,20 @@ import ResultGrid from "./result-grid";
 /** The day the after-daily Season Pass offer was last dismissed. */
 const AFTER_DAILY_KEY = "sqlsports.pass.afterDaily";
 
+/** The editor's file tab: what a learner's code would be saved as. */
+const FILE_NAME: Record<Question["lang"], string> = {
+  sql: "query.sql",
+  python: "solution.py",
+  r: "analysis.R",
+  excel: "fx  Formula",
+};
+const FILE_DOT: Record<Question["lang"], string> = {
+  sql: "bg-turf",
+  python: "bg-ice",
+  r: "bg-ice",
+  excel: "bg-gold",
+};
+
 type Outcome = {
   /** Rendered output: a grid for SQL, text for everything else. */
   grid?: QueryExecResult;
@@ -917,14 +931,30 @@ export default function QuestionWorkspace({
                   }
                 }}
               >
-                <CodeEditor
-                  value={code}
-                  onChange={setCode}
-                  lang={question.lang}
-                  rows={isExcel ? 2 : 12}
-                  ariaLabel={`${LANG_LABEL[question.lang]} for ${question.title}`}
-                  disabled={booting}
-                />
+                {/* The editor sits in a recessed well with a file tab and a
+                    numbered gutter, so it reads as an editor, not a text box. */}
+                <div className="editor-well overflow-hidden rounded-xl border border-panel-border bg-night/55">
+                  <div className="flex items-center gap-2 border-b border-panel-border/70 bg-night/40 px-3 py-1.5">
+                    <span className="flex items-center gap-2 rounded-md border border-panel-border/70 bg-panel/70 px-2.5 py-1 font-mono text-[11px] text-ink-soft">
+                      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${FILE_DOT[question.lang]}`} />
+                      {FILE_NAME[question.lang]}
+                    </span>
+                    {!isExcel && (
+                      <span className="ml-auto font-mono text-[10px] text-ink-muted" aria-hidden>
+                        {code.split("\n").length} {code.split("\n").length === 1 ? "line" : "lines"}
+                      </span>
+                    )}
+                  </div>
+                  <CodeEditor
+                    value={code}
+                    onChange={setCode}
+                    lang={question.lang}
+                    rows={isExcel ? 2 : 12}
+                    ariaLabel={`${LANG_LABEL[question.lang]} for ${question.title}`}
+                    disabled={booting}
+                    lineNumbers={!isExcel}
+                  />
+                </div>
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">

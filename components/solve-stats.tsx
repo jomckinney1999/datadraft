@@ -142,11 +142,13 @@ export default function SolveStats({
             </span>
           </div>
           <div ref={cal} className="mt-3 overflow-x-auto pb-1" tabIndex={0} aria-label="Solve calendar, last six months">
-            <div className="flex w-max gap-[3px]">
+            {/* Fixed cells that scroll sideways on a phone; from md the weeks
+                share the card's width, so the calendar fills its half. */}
+            <div className="flex w-max gap-[3px] md:w-full md:gap-1">
               {weeks.map((col, w) => {
                 const start = col.find((c) => c && c.day.endsWith("-01"));
                 return (
-                  <div key={w} className="relative flex flex-col gap-[3px] pt-4">
+                  <div key={w} className="relative flex flex-col gap-[3px] pt-4 md:min-w-0 md:flex-1 md:gap-1">
                     {start && (
                       <span className="absolute left-0 top-0 font-mono text-[9px] text-ink-muted">
                         {MONTHS[Number(start.day.slice(5, 7)) - 1]}
@@ -158,10 +160,10 @@ export default function SolveStats({
                           key={i}
                           title={`${c.n} solved · ${c.day}`}
                           data-level={c.n === 0 ? 0 : c.n === 1 ? 1 : c.n <= 3 ? 2 : c.n <= 5 ? 3 : 4}
-                          className={`solve-cell h-[11px] w-[11px] rounded-[3px] ${c.day === day ? "ring-1 ring-ink/60" : ""}`}
+                          className={`solve-cell h-[11px] w-[11px] rounded-[3px] md:aspect-square md:h-auto md:w-full ${c.day === day ? "ring-1 ring-ink/60" : ""}`}
                         />
                       ) : (
-                        <span key={i} className="h-[11px] w-[11px]" />
+                        <span key={i} className="h-[11px] w-[11px] md:aspect-square md:h-auto md:w-full" />
                       ),
                     )}
                   </div>
@@ -169,9 +171,18 @@ export default function SolveStats({
               })}
             </div>
           </div>
-          <p className="mt-1.5 font-mono text-[10px] text-ink-muted">
-            {last} solved on {activeDays} day{activeDays === 1 ? "" : "s"} in the last six months
-          </p>
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-ink-muted">
+            <p>
+              {last} solved on {activeDays} day{activeDays === 1 ? "" : "s"} in the last six months
+            </p>
+            <p aria-hidden className="flex items-center gap-1">
+              Less
+              {[0, 1, 2, 3, 4].map((l) => (
+                <span key={l} data-level={l} className="solve-cell h-[10px] w-[10px] rounded-[3px]" />
+              ))}
+              More
+            </p>
+          </div>
         </div>
       </div>
     </section>

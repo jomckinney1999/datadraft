@@ -92,17 +92,43 @@ export default function StudyPathPanel() {
             <li key={step.key}>
               <Link
                 href={step.href}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
-                  open ? "border-turf/50 bg-turf/5" : "border-panel-border"
+                className={`group flex items-center gap-3.5 rounded-xl border px-3.5 py-3 transition-colors ${
+                  open
+                    ? "border-turf/50 bg-turf/5 hover:bg-turf/10"
+                    : "border-panel-border hover:border-ink-muted/40 hover:bg-panel-hover"
                 }`}
               >
-                <span className="w-5 shrink-0 font-mono text-[11px] text-ink-muted">{index + 1}</span>
+                {/* The step's number on a disc: lit on the step you're on, a
+                    tick once it's done. */}
+                <span
+                  aria-hidden
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-[12px] font-bold ${
+                    hydrated && step.complete
+                      ? "border-turf bg-turf text-night"
+                      : open
+                        ? "border-turf/70 bg-turf/15 text-turf"
+                        : "border-panel-border bg-night/40 text-ink-muted"
+                  }`}
+                >
+                  {hydrated && step.complete ? "✓" : index + 1}
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-sm font-bold text-ink">{step.title}</span>
                   {note && <span className="mt-0.5 block text-xs text-ink-muted">{note}</span>}
                 </span>
-                <span className="shrink-0 font-mono text-[11px] text-ink-muted">
-                  {hydrated ? (step.complete ? "Done" : `${step.done}/${step.total}`) : "—"}
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="font-mono text-[11px] text-ink-muted">
+                    {hydrated ? (step.complete ? "Done" : `${step.done}/${step.total}`) : "—"}
+                  </span>
+                  <span aria-hidden className="block h-1 w-16 overflow-hidden rounded-full bg-night/60">
+                    <span
+                      className="block h-full rounded-full bg-turf"
+                      style={{ width: `${hydrated && step.total ? Math.round((step.done / step.total) * 100) : 0}%` }}
+                    />
+                  </span>
+                </span>
+                <span aria-hidden className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink">
+                  →
                 </span>
               </Link>
             </li>

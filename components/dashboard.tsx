@@ -249,12 +249,13 @@ export default function Dashboard({
             </div>
           )}
 
-          <div className="relative mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-panel-border pt-3">
-            <Stat label="XP" value={stats.xp} animate={hydrated} />
-            <Stat label="Streak" value={displayStreak(progress)} animate={hydrated} />
-            <Stat label="Lessons" value={stats.lessonsDone} animate={hydrated} />
+          <div className="relative mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <Stat label="XP" tone="gold" value={stats.xp} animate={hydrated} />
+            <Stat label="Day streak" tone="turf" value={displayStreak(progress)} animate={hydrated} />
+            <Stat label="Lessons" tone="ice" value={stats.lessonsDone} animate={hydrated} />
             <Stat
               label="Badges"
+              tone="gold"
               value={earned}
               href="/achievements"
               animate={hydrated}
@@ -524,33 +525,48 @@ function PerformerRow({
   );
 }
 
+const STAT_TONE = {
+  gold: "bg-gold",
+  turf: "bg-turf",
+  ice: "bg-ice",
+} as const;
+
+/** One of the locker's four numbers, as a small tile with an accent hairline. */
 function Stat({
   label,
   value,
   href,
+  tone,
   animate = false,
   onNavigate,
 }: {
   label: string;
   value: number;
   href?: string;
+  tone: keyof typeof STAT_TONE;
   animate?: boolean;
   onNavigate?: () => void;
 }) {
   const shown = useCountUp(animate ? value : 0, animate ? 700 : 0);
   const n = animate ? shown : value;
+  const tile =
+    "stat-tile relative block overflow-hidden rounded-xl border border-panel-border/70 bg-night/35 px-3.5 py-2.5";
   const body = (
     <>
-      <p className="font-display text-xl font-bold text-ink tabular-nums">{n}</p>
-      <p className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">{label}</p>
+      <span aria-hidden className={`absolute inset-x-3.5 top-0 h-px opacity-70 ${STAT_TONE[tone]}`} />
+      <p className="font-display text-2xl font-bold leading-tight text-ink tabular-nums">{n.toLocaleString("en-US")}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
+        <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${STAT_TONE[tone]}`} />
+        {label}
+      </p>
     </>
   );
-  if (!href) return <div>{body}</div>;
+  if (!href) return <div className={tile}>{body}</div>;
   return (
     <Link
       href={href}
       onClick={onNavigate}
-      className="rounded-lg transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+      className={`${tile} transition-colors hover:border-gold/50 hover:bg-night/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60`}
     >
       {body}
     </Link>
