@@ -957,10 +957,12 @@ let duelLaunchDay = "2026-10-02";
 {
   const sd = await loadProjectTs(path.join(root, "lib/sport-duel.ts"), root);
   const fsSd = await import("node:fs");
-  const before = fsSd.readFileSync(path.join(root, "lib/sport-duel-data.generated.ts"), "utf8");
+  // Line endings ignored: a Windows checkout has CRLF and the builder writes LF.
+  const readSd = () => fsSd.readFileSync(path.join(root, "lib/sport-duel-data.generated.ts"), "utf8").replaceAll("\r\n", "\n");
+  const before = readSd();
   const { execFileSync } = await import("node:child_process");
   execFileSync(process.execPath, [path.join(root, "scripts/build-sport-duel-data.mjs")], { stdio: "ignore" });
-  if (fsSd.readFileSync(path.join(root, "lib/sport-duel-data.generated.ts"), "utf8") !== before) {
+  if (readSd() !== before) {
     problems.push("lib/sport-duel-data.generated.ts is stale: rerun node scripts/build-sport-duel-data.mjs");
   }
   const start = Date.parse(`${duelLaunchDay}T00:00:00Z`);
