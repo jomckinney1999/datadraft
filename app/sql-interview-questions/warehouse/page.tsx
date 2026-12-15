@@ -4,6 +4,7 @@ import AppNav from "@/components/app-nav";
 import SiteFooter from "@/components/site-footer";
 import { WAREHOUSE_NOTES, WAREHOUSE_NOTES_PATH } from "@/lib/warehouse-dialects";
 import { SITE_URL } from "@/lib/site";
+import { SITE_CARD } from "@/lib/site-meta";
 
 const TITLE = "When the same SQL leaves SQLite";
 const DESCRIPTION =
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: `${SITE_URL}${WAREHOUSE_NOTES_PATH}`,
-    images: [{ url: "/api/og/card", width: 1200, height: 630 }],
+    images: [SITE_CARD],
   },
 };
 

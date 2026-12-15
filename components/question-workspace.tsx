@@ -497,7 +497,7 @@ export default function QuestionWorkspace({
         const key = db.exec(question.expected)[0];
         const orderMatters = question.orderMatters ?? false;
         const ok = resultsMatch(mine, key, orderMatters);
-        if (!ok) setFindings(diagnoseSql({ sql: code, mine, key, orderMatters, schema }));
+        if (!ok) setFindings(diagnoseSql({ sql: code, mine, key, keySql: question.expected, orderMatters, schema }));
         note(ok ? "accepted" : "wrong", ok);
         finish(ok, ok ? null : gridDiag(mine, key, orderMatters));
         return;

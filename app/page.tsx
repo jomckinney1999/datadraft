@@ -47,6 +47,15 @@ import { FACTS } from "@/lib/lesson-facts.generated";
 import DraftCard from "@/components/draft-card";
 import ProjectArt from "@/components/project-art";
 import PlayStrip from "@/components/play-strip";
+import type { Metadata } from "next";
+import { SITE_OPEN_GRAPH } from "@/lib/site-meta";
+
+// The layout's "./" resolves to /index on the root route, which told link
+// previews and search engines the home page lived at /index. Said outright here.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { ...SITE_OPEN_GRAPH, url: "/" },
+};
 
 /**
  * The landing page.

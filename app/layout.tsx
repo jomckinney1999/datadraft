@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+import { SITE_CARD, SITE_DESCRIPTION, SITE_OPEN_GRAPH, SITE_TITLE } from "@/lib/site-meta";
 import SiteAnalytics from "@/components/site-analytics";
 import ErrorReporter from "@/components/error-reporter";
 import CoachEyes from "@/components/coach-eyes";
@@ -27,14 +28,11 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const TITLE = "DataDraft — SQL practice on real NFL, MLB and NBA data";
-const DESCRIPTION =
-  "You already love sports. Put it to work: practice SQL, Python and Excel on real NFL, MLB and NBA stats, chart your own league, and take the skills to work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   // "./" resolves against each route's own path (Next resolves a relative
   // canonical with the pathname), so every page gets its own canonical URL
   // without repeating it, query strings dropped. A page that sets its own
@@ -42,28 +40,17 @@ export const metadata: Metadata = {
   // pointed every page at the home page: a shared question link told
   // Facebook and LinkedIn it was the home page.
   alternates: { canonical: "./" },
+  // The home page sets its own "/": on the root route Next resolves "./"
+  // to /index, which told link previews and search the home page lived there.
   openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
+    ...SITE_OPEN_GRAPH,
     url: "./",
-    siteName: "DataDraft",
-    type: "website",
-    // A drawn card (app/api/og/card), not the 1.9 MB stadium photo: it
-    // says what the site is in the preview itself, and it loads fast.
-    images: [
-      {
-        url: "/api/og/card",
-        width: 1200,
-        height: 630,
-        alt: "DataDraft — learn to code on real sports data",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: ["/api/og/card"],
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SITE_CARD.url],
   },
 };
 

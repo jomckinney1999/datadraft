@@ -20,6 +20,7 @@ import { PASS_EVENT } from "@/lib/use-pass";
 import { isNflTeam } from "@/lib/nfl-team-avatars";
 import { loadAvatar, newerAvatar, parseAvatar, saveAvatar } from "@/lib/avatar";
 import { hasSessionCookie } from "@/lib/session-hint";
+import { ROLL_CALL_SYNC_EVENT, bookJson, loadRollCall, mergeRollCall, parseBook, saveRollCall } from "@/lib/roll-call-store";
 import {
   attemptsFromJson,
   loadAttempts,
@@ -241,7 +242,56 @@ export async function syncProgress(): Promise<Progress | null> {
   await pushProgress(merged);
   await syncAttempts();
   await syncAvatar();
+  await syncRollCall();
   return merged;
+}
+
+/**
+ * Roll Call's board and scores (lib/roll-call-store.ts) have their own
+ * column, `rollcall`, from migration 0015, read and written on their own
+ * like `avatar`. The two copies are merged (the board finished first
+ * stands), this browser takes the result and tells the page, and the
+ * account gets it if it changed. Returns whether the account has it, so
+ * sign-out knows it may clear this browser's copy.
+ */
+export async function syncRollCall(): Promise<boolean> {
+  if (!supabaseConfigured()) return false;
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+  const { data, error } = await supabase
+    .from("learner_progress")
+    .select("rollcall")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error) {
+    if (!isMissingColumn(error.message, "rollcall")) console.error("roll call sync failed", error.message);
+    return false;
+  }
+  const local = loadRollCall();
+  const remote = parseBook(data?.rollcall);
+  const merged = mergeRollCall(local, remote);
+  if (bookJson(merged) !== bookJson(local)) {
+    saveRollCall(merged, { sync: false });
+    window.dispatchEvent(new Event(ROLL_CALL_SYNC_EVENT));
+  }
+  if (data && bookJson(merged) === bookJson(remote)) return true;
+  if (!merged.board && !Object.keys(merged.history).length) return true;
+  const rollcall = JSON.parse(bookJson(merged)) as unknown;
+  const update = () => supabase.from("learner_progress").update({ rollcall }).eq("user_id", user.id).select("user_id");
+  let { data: rows, error: writeError } = await update();
+  // No progress row yet: create it, then write the board.
+  if (!writeError && !rows?.length) {
+    await pushProgress();
+    ({ data: rows, error: writeError } = await update());
+  }
+  if (writeError) {
+    if (!isMissingColumn(writeError.message, "rollcall")) console.error("roll call sync failed", writeError.message);
+    return false;
+  }
+  return Boolean(rows?.length);
 }
 
 /**

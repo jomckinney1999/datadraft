@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import TryPage from "./try-client";
 import { SITE_URL } from "@/lib/site";
+import { SITE_CARD } from "@/lib/site-meta";
 
 export const metadata: Metadata = {
   title: "Try DataDraft — free beta",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
     description:
       "Free beta. Create an account and learn SQL through real NFL data in your browser.",
     url: `${SITE_URL}/try`,
-    images: [{ url: "/api/og/card", width: 1200, height: 630 }],
+    images: [SITE_CARD],
   },
 };
 
