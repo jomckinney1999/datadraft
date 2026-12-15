@@ -847,10 +847,17 @@ export function rollCallFor(day: string): RollCallPuzzle | null {
   for (let step = 0; step < KINDS.length; step++) {
     const kind = KINDS[(((n + step) % KINDS.length) + KINDS.length) % KINDS.length];
     const lists = listsFor(kind.id, w);
-    if (!lists.length) continue;
     // Each visit to a kind takes its next list, so a kind comes back with a
     // different list rather than the same one.
-    const visit = Math.floor(n / KINDS.length);
+    //
+    // A kind can run dry late in the season ("scored against them" has no
+    // team under 16 scorers by Week 14), and then the day borrows a kind
+    // whose own day is `step` days away. Borrowing that day's list would
+    // show it twice running, so a stand-in takes the list `step` visits
+    // further on, which needs more lists than steps. On a normal day step
+    // is 0 and this is the kind's own visit, unchanged.
+    if (lists.length <= step) continue;
+    const visit = Math.floor((n + step) / KINDS.length) + step;
     const pick = lists[((visit % lists.length) + lists.length) % lists.length];
     return {
       key: `${S}-w${w}-${pick.key}`,
