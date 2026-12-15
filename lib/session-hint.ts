@@ -60,6 +60,25 @@ export function pushIfSignedIn(): void {
   void import("@/lib/progress-sync").then((m) => m.pushProgress()).catch(() => {});
 }
 
+let rollCallTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Send Roll Call's board and scores up, if signed in: debounced while a board
+ * is being played, at once (`now`) when it ends. It merges with the account's
+ * copy first, so it can't undo a board another device finished.
+ */
+export function scheduleRollCallPush(now = false): void {
+  if (typeof window === "undefined") return;
+  if (rollCallTimer) clearTimeout(rollCallTimer);
+  const go = () => {
+    rollCallTimer = undefined;
+    if (!hasSessionCookie()) return;
+    void import("@/lib/progress-sync").then((m) => m.syncRollCall()).catch(() => {});
+  };
+  if (now) go();
+  else rollCallTimer = setTimeout(go, 800);
+}
+
 /** Push the graded-attempt book after a Submit, if signed in. */
 export function pushAttemptsIfSignedIn(): void {
   if (!hasSessionCookie()) return;

@@ -615,7 +615,7 @@ function ReportItem({ q, n, answer, db }: { q: Question; n: number; answer: Mock
     const schema = schemaFor(q).map((t) => ({ name: t.table, columns: t.columns }));
     try {
       const mine = execGrid(db, answer.lastSql);
-      return diagnoseSql({ sql: answer.lastSql, mine, key: db.exec(q.expected)[0], orderMatters: q.orderMatters ?? false, schema });
+      return diagnoseSql({ sql: answer.lastSql, mine, key: db.exec(q.expected)[0], keySql: q.expected, orderMatters: q.orderMatters ?? false, schema });
     } catch (e) {
       return diagnoseSql({ sql: answer.lastSql, error: e instanceof Error ? e.message : String(e), schema });
     }

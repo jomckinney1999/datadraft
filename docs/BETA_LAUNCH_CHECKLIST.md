@@ -10,9 +10,9 @@ Do not send the first invitation until every line in this section is true.
 
 - [x] Jo has completed one magic-link sign-in on https://getdatadraft.com, in a browser that was signed out, and has written the date in `docs/BETA_OPERATIONS.md` under "Live sign-in confirmed." (7 Dec 2026, datadraftofficial@gmail.com.)
 - [x] That same account still shows the email on `/account` after a refresh, and a solved question or a finished lesson is still recorded in that browser. (After refresh: signed in, the same email, 200 XP, 1 lesson, streak 1. The locker still showed the drafted team and the earlier lesson.)
-- [ ] A wrong SQL answer on a live question shows Query Doctor or a hint, and does not show the answer rows.
-- [ ] The support panel still opens an email instead of pretending a message was received inside the site.
-- [ ] `PAYWALL_LIVE` is still off. Checkout is not something a tester can complete. Confirmed by reading the pricing page: the action is a waitlist, not a card form.
+- [x] A wrong SQL answer on a live question shows Query Doctor or a hint, and does not show the answer rows. (15 Dec 2026, Opening Day on getdatadraft.com: a wrong week and a misspelt column both got Query Doctor and the hint button; the answer, 25.1, never showed.)
+- [x] The support panel still opens an email instead of pretending a message was received inside the site. (15 Dec 2026: a `mailto:` to the beta inbox.)
+- [x] `PAYWALL_LIVE` is still off. Checkout is not something a tester can complete. Confirmed by reading the pricing page: the action is a waitlist, not a card form. (15 Dec 2026: `PAYWALL_LIVE = false`, `/api/checkout` answers 403, `/pricing` asks for an email only.)
 - [ ] The 25 names are real people Jo can email, tagged fan, changer, analyst, or student, and tagged desktop or phone.
 - [x] The private roster and the feedback sheet exist, with the columns in the analytics plan and the feedback framework, and they are not in the git repo. File: `DataDraft Beta/DataDraft-beta-cohort.xlsx`, opened 7 Dec 2026.
 - [ ] Jo has read `docs/BETA_TEST_SCRIPT.md` once on the device a beginner will use, and the step numbers still match the site.
@@ -24,7 +24,7 @@ If live sign-in fails, the blocker is product work. Do not rewrite the script to
 Blockers are above. The rest can ship after the first invitations.
 
 - [ ] Ask Coach either answers or falls back on the live site. Record which, in the first founder's own run of step 10. A fallback is not a blocker if the hint is still there.
-- [ ] Homepage, `/questions`, `/learn`, `/learn/u1-l1`, `/dashboard`, `/account`, `/welcome`, and `/pricing` return a real page.
+- [x] Homepage, `/questions`, `/learn`, `/learn/u1-l1`, `/dashboard`, `/account`, `/welcome`, and `/pricing` return a real page. (15 Dec 2026: all 200, and `node scripts/smoke.mjs` passed 8 of 8 on production.)
 - [ ] Phone: the title screen dismisses on tap, and the question in step 8 can be typed without sideways scrolling.
 - [ ] Legal drafts stay unlinked until they are reviewed. Do not add footer links as part of the beta.
 - [ ] No new dependency, analytics tag, or email vendor was added for the beta.

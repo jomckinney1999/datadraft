@@ -3,6 +3,7 @@ import AppNav from "@/components/app-nav";
 import RollCall from "@/components/roll-call";
 import { leagueDay } from "@/lib/league-day";
 import { rollCallFor, rollCallRoster } from "@/lib/roll-call";
+import { SITE_CARD } from "@/lib/site-meta";
 
 const TITLE = "Roll Call — name every player · DataDraft";
 const DESCRIPTION =
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/questions/roll-call" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/questions/roll-call", images: [{ url: "/api/og/card", width: 1200, height: 630 }] },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/questions/roll-call", images: [SITE_CARD] },
 };
 
 // The list changes at midnight Eastern, so the page is rendered per request

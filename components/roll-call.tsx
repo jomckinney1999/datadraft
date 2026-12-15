@@ -13,13 +13,16 @@
  * you can run and change on the page, and the same list in pandas, dplyr and
  * Excel, reading the published CSV.
  *
- * Progress is per browser (`sqlsports.rollcall.v1`), so a reload resumes;
- * a saved game for a different list (the data refreshed, or a new day)
- * starts fresh. Scores by day go in `sqlsports.rollcall.history.v1`.
+ * The board and the scores by day are kept by lib/roll-call-store.ts: in
+ * this browser, so a reload resumes, and on the account for a signed-in
+ * member, so each day's board is played once whatever the device. A saved
+ * game for a different list (the data refreshed, or a new day) starts fresh.
  */
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { hasSessionCookie } from "@/lib/session-hint";
+import { ROLL_CALL_SYNC_EVENT, freshGame, loadRollCall, saveRollCall, type RollCallGame } from "@/lib/roll-call-store";
 import type { Database, QueryExecResult } from "sql.js";
 import Headshot from "@/components/headshot";
 import TeamLogo from "@/components/team-logo";
@@ -41,37 +44,7 @@ import {
   type RollCallPuzzle,
 } from "@/lib/roll-call-meta";
 
-const KEY = "sqlsports.rollcall.v1";
-const HISTORY_KEY = "sqlsports.rollcall.history.v1";
-
-type Saved = {
-  key: string;
-  found: string[];
-  misses: { id: string; name: string }[];
-  /** Tiles whose initials a clue token revealed. */
-  clues: string[];
-  startedAt: number | null;
-  endedAt: number | null;
-  gaveUp: boolean;
-};
-
-const fresh = (key: string): Saved => ({ key, found: [], misses: [], clues: [], startedAt: null, endedAt: null, gaveUp: false });
-
-function read<T>(k: string): T | null {
-  try {
-    const raw = localStorage.getItem(k);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
-}
-function write(k: string, v: unknown) {
-  try {
-    localStorage.setItem(k, JSON.stringify(v));
-  } catch {
-    /* private window: the game still plays, it just won't resume */
-  }
-}
+type Saved = RollCallGame;
 
 /** Lowercase, accents off, punctuation off: "Ja'Marr Chase" finds "jamarr". */
 const fold = (s: string) =>
@@ -113,7 +86,7 @@ export default function RollCall({
 }
 
 function Board({ puzzle, roster }: { puzzle: RollCallPuzzle; roster: [string, string, string][] }) {
-  const [game, setGame] = useState<Saved>(() => fresh(puzzle.key));
+  const [game, setGame] = useState<Saved>(() => freshGame(puzzle.key, puzzle.day));
   const [hydrated, setHydrated] = useState(false);
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
@@ -127,11 +100,19 @@ function Board({ puzzle, roster }: { puzzle: RollCallPuzzle; roster: [string, st
   const answerIds = useMemo(() => new Set(puzzle.answers.map((a) => a.id)), [puzzle]);
   const folded = useMemo(() => roster.map(([id, name, pos]) => ({ id, name, pos, f: fold(name) })), [roster]);
 
-  // Resume today's board, or start this list fresh.
+  // Resume today's board, or start this list fresh. A signed-in member's
+  // board comes from the account too: if another device already played
+  // today's, the sync replaces this one and the page shows it.
   useEffect(() => {
-    const saved = read<Saved>(KEY);
-    if (saved && saved.key === puzzle.key) setGame({ ...saved, clues: saved.clues ?? [] });
+    const resume = () => {
+      const saved = loadRollCall().board;
+      if (saved && saved.key === puzzle.key) setGame(saved);
+    };
+    resume();
     setHydrated(true);
+    window.addEventListener(ROLL_CALL_SYNC_EVENT, resume);
+    if (hasSessionCookie()) void import("@/lib/progress-sync").then((m) => m.syncRollCall()).catch(() => {});
+    return () => window.removeEventListener(ROLL_CALL_SYNC_EVENT, resume);
   }, [puzzle.key]);
 
   const over = game.gaveUp || game.misses.length >= ROLL_CALL_STRIKES || game.found.length === total;
@@ -146,20 +127,19 @@ function Board({ puzzle, roster }: { puzzle: RollCallPuzzle; roster: [string, st
   }, [game.startedAt, game.endedAt]);
   const elapsed = game.startedAt ? (game.endedAt ?? now) - game.startedAt : 0;
 
-  function save(next: Saved) {
+  function save(next: Saved, now = false) {
     setGame(next);
-    write(KEY, next);
+    saveRollCall({ board: next, history: loadRollCall().history }, { now });
   }
 
   function start() {
-    if (!game.startedAt && !over) save({ ...game, startedAt: Date.now() });
+    if (!game.startedAt && !over) save({ ...game, day: puzzle.day, startedAt: Date.now() });
   }
 
   function finish(next: Saved) {
-    const done = { ...next, endedAt: next.endedAt ?? Date.now() };
-    save(done);
-    const h = { ...(read<Record<string, number>>(HISTORY_KEY) ?? {}), [puzzle.day]: done.found.length };
-    write(HISTORY_KEY, h);
+    const done = { ...next, day: puzzle.day, endedAt: next.endedAt ?? Date.now() };
+    setGame(done);
+    saveRollCall({ board: done, history: { ...loadRollCall().history, [puzzle.day]: done.found.length } }, { now: true });
     if (done.found.length === total) {
       moments.play(gameMoment("touchdown", `rollcall:${puzzle.key}`, "Perfect roll call!", `Roll Call #${puzzle.number} · ${total} for ${total}`));
     }

@@ -1201,6 +1201,42 @@ let doctorChecked = 0;
     }
     console.log("progress merge         : a new device, a stale streak and a tie all come out right");
   }
+  // Roll Call on the account (lib/roll-call-store.ts): each day's board is
+  // played once. The board finished first stands, so another device can't
+  // replay the day; a newer day beats an older one; scores follow the board.
+  {
+    const rc = await loadProjectTs(path.join(root, "lib/roll-call-store.ts"), root);
+    const g = (o) => ({ key: "2026-w14-leaders-rush", day: "2026-12-16", found: [], misses: [], clues: [], startedAt: 1000, endedAt: null, gaveUp: false, ...o });
+    const book = (board, history = {}) => ({ board, history });
+    const done10 = g({ found: Array.from({ length: 10 }, (_, i) => `p${i}`), misses: [{ id: "x", name: "X" }, { id: "y", name: "Y" }, { id: "z", name: "Z" }], endedAt: 5000 });
+    const done15 = g({ found: Array.from({ length: 15 }, (_, i) => `p${i}`), endedAt: 9000 });
+    const open = g({ found: ["p1", "p2"] });
+    const checks = [
+      ["a finished board beats an open one, either side", rc.mergeRollCall(book(open), book(done10)).board === done10 && rc.mergeRollCall(book(done10), book(open)).board === done10],
+      ["the board finished first stands", rc.mergeRollCall(book(done15), book(done10)).board === done10],
+      ["its score is the day's score", rc.mergeRollCall(book(done15, { "2026-12-16": 15 }), book(done10, { "2026-12-16": 10 })).history["2026-12-16"] === 10],
+      ["two open boards: the one further along", rc.mergeRollCall(book(g({})), book(open)).board === open],
+      ["a newer day beats an older board", rc.mergeRollCall(book(done10), book(g({ key: "2026-w14-big-game", day: "2026-12-17" }))).board.day === "2026-12-17"],
+      ["scores from both sides are kept", Object.keys(rc.mergeRollCall(book(null, { "2026-12-01": 4 }), book(null, { "2026-12-02": 9 })).history).length === 2],
+      ["a fresh device takes the account's board", rc.mergeRollCall(book(null), book(done10)).board === done10],
+      ["junk from the account is refused", rc.parseBook({ board: { key: 3, found: "all" }, history: { yesterday: 99, "2026-12-01": -1, "2026-12-02": 7 } }).board === null],
+      ["only real days and sane scores are kept", JSON.stringify(rc.parseBook({ history: { yesterday: 99, "2026-12-01": -1, "2026-12-02": 7 } }).history) === '{"2026-12-02":7}'],
+      ["a year and a bit of scores, no more", Object.keys(rc.parseHistory(Object.fromEntries(Array.from({ length: 500 }, (_, i) => [new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10), 5])))).length === rc.HISTORY_DAYS],
+      ["a saved board survives a round trip", rc.bookJson(rc.parseBook(JSON.parse(rc.bookJson(book(done10, { "2026-12-16": 10 }))))) === rc.bookJson(book(done10, { "2026-12-16": 10 }))],
+    ];
+    for (const [label, ok] of checks) if (!ok) problems.push(`Roll Call sync: ${label}`);
+    console.log(`roll call sync         : ${checks.length} merge rules hold (first finish stands, newer day wins)`);
+  }
+  // The site's link preview is a static file (lib/site-meta.ts, shot from
+  // app/brand/og). Missing, every shared link loses its picture; heavy, a
+  // chat app may give up on it.
+  {
+    const fsOg = await import("node:fs");
+    const sm = await loadProjectTs(path.join(root, "lib/site-meta.ts"), root);
+    const file = path.join(root, "public", sm.SITE_CARD.url);
+    if (!fsOg.existsSync(file)) problems.push(`Link preview: ${sm.SITE_CARD.url} isn't in public/`);
+    else if (fsOg.statSync(file).size > 400_000) problems.push(`Link preview: ${sm.SITE_CARD.url} is over 400 KB`);
+  }
   // Profile pictures (lib/avatar.ts): what a default looks like, what a
   // stored choice may hold, and which device's choice wins.
   {
@@ -1247,8 +1283,10 @@ let doctorChecked = 0;
     ["above-the-line", "WITH ppg AS (SELECT player, position, AVG(fantasy_pts) AS ppg FROM week_results WHERE season = 2024 GROUP BY player, position) SELECT player, position, ppg FROM ppg p WHERE ppg > (SELECT AVG(ppg) FROM ppg x WHERE x.position = p.position) ORDER BY position, ppg DESC", "rounding"],
     ["above-the-line", "SELECT player, position, AVG(fantasy_pts) AS ppg FROM week_results WHERE AVG(fantasy_pts) > 10 GROUP BY player", "aggregate-in-where"],
     ["have-you-seen-this-running-back", "SELECT week FROM week_results WHERE season = 2024 AND player = 'Christian McCaffrey' AND fantasy_pts = NULL", "no-rows"],
+    // One value read off a row: the advice is about the WHERE, never "which aggregate".
+    ["opening-day", "SELECT fantasy_pts FROM week_results WHERE player = 'Lamar Jackson' AND season = 2024 AND week = 2", "values", /WHERE/, /SUM|AVG|COUNT|aggregate/],
   ];
-  for (const [id, sql, want] of cases) {
+  for (const [id, sql, want, detailIs, detailIsNot] of cases) {
     doctorChecked++;
     const q = qs.QUESTIONS.find((x) => x.id === id);
     if (!q) {
@@ -1262,9 +1300,33 @@ let doctorChecked = 0;
     } catch (e) {
       error = e.message;
     }
-    const found = doc.diagnoseSql({ sql, error, mine, key: run(q.expected), orderMatters: q.orderMatters ?? false, schema: schemaOf(q) });
+    const found = doc.diagnoseSql({ sql, error, mine, key: run(q.expected), keySql: q.expected, orderMatters: q.orderMatters ?? false, schema: schemaOf(q) });
     if (!found.some((f) => f.kind === want)) {
       problems.push(`Query Doctor on ${id}: expected "${want}", got ${found.map((f) => f.kind).join(", ") || "nothing"} for: ${sql.slice(0, 70)}…`);
+    } else if (detailIs) {
+      const detail = found.find((f) => f.kind === want).detail;
+      if (!detailIs.test(detail) || (detailIsNot && detailIsNot.test(detail))) problems.push(`Query Doctor on ${id}: "${want}" advice reads "${detail}"`);
+    }
+  }
+  // A wrong number gets advice that fits the question: "which aggregate"
+  // only where one is in play (2026-12-15: Opening Day reads one value off a
+  // row and was told to check its SUM, AVG or COUNT). Synthetic one-cell
+  // grids, so only the two queries' text decides.
+  {
+    const cell = (v) => ({ columns: ["n"], values: [[v]] });
+    const advice = (sql, keySql) => doc.diagnoseSql({ sql, mine: cell(16.4), key: cell(25.1), keySql }).find((f) => f.kind === "values")?.detail ?? "";
+    const checks = [
+      ["neither aggregates", "SELECT n FROM t WHERE week = 2", "SELECT n FROM t WHERE week = 1", /which rows go in/, /SUM|AVG|COUNT|aggregate|worked out/],
+      ["the answer aggregates and the query doesn't", "SELECT n FROM t WHERE week = 2", "SELECT SUM(n) AS n FROM t", /across several rows/, null],
+      ["both aggregate", "SELECT SUM(n) AS n FROM t WHERE week > 2", "SELECT SUM(n) AS n FROM t", /which aggregate/, null],
+      ["the query aggregates and the answer doesn't", "SELECT MAX(n) AS n FROM t", "SELECT n FROM t WHERE week = 1", /doesn't need SUM/, null],
+      ["the answer computes its number", "SELECT n FROM t", "SELECT ROUND(n * 1.5, 1) AS n FROM t", /how the number is worked out/, null],
+      ["a join is named", "SELECT a.n FROM t a JOIN u b ON b.id = a.id", "SELECT a.n FROM t a JOIN u b ON b.id = a.id WHERE a.week = 1", /JOIN/, null],
+    ];
+    for (const [label, sql, keySql, want, not] of checks) {
+      doctorChecked++;
+      const d = advice(sql, keySql);
+      if (!want.test(d) || (not && not.test(d))) problems.push(`Query Doctor advice (${label}): got "${d}"`);
     }
   }
 }

@@ -38,6 +38,7 @@ import TeamDraftScene from "@/components/team-draft-scene";
 import type { NflTeamAbbr } from "@/lib/nfl-team-avatars";
 import { markFunnel } from "@/lib/funnel";
 import { AVATAR_KEY } from "@/lib/avatar";
+import { ROLL_CALL_HISTORY_KEY, ROLL_CALL_KEY } from "@/lib/roll-call-store";
 
 type State = "loading" | "signed-out" | "sending" | "sent" | "signed-in";
 type Mode = "login" | "signup" | "forgot" | "link";
@@ -366,6 +367,8 @@ export default function AccountPage() {
       saveProgress(EMPTY_PROGRESS);
       try {
         localStorage.removeItem(AVATAR_KEY);
+        localStorage.removeItem(ROLL_CALL_KEY);
+        localStorage.removeItem(ROLL_CALL_HISTORY_KEY);
       } catch {
         /* storage blocked */
       }

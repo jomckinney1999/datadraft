@@ -31,6 +31,12 @@ export type DoctorInput = {
   error?: string | null;
   mine?: Grid | null;
   key?: Grid | null;
+  /**
+   * The answer key's SQL. Only used to tell whether the answer is a
+   * calculation across rows, so the advice for a wrong value can say
+   * "which rows" rather than "which aggregate" on a question with none.
+   */
+  keySql?: string;
   orderMatters?: boolean;
   /** Tables and columns the question can use, for "did you mean". */
   schema?: { name: string; columns: string[] }[];
@@ -298,6 +304,29 @@ function textHints(sql: string): Finding[] {
   return out;
 }
 
+/** An aggregate call or a GROUP BY: the query works a value out across rows. */
+const AGGREGATES = /\b(?:SUM|AVG|COUNT|MIN|MAX|TOTAL|GROUP_CONCAT)\s*\(|\bGROUP\s+BY\b/i;
+/** Arithmetic or a function that changes a value (run on text with its strings blanked). */
+const COMPUTES = /[-+/%]|\w\s*\*\s*\w|\bCASE\b|\b(?:ROUND|ABS|CAST|JULIANDAY|STRFTIME|PRINTF|COALESCE|IFNULL)\s*\(/i;
+
+/**
+ * What to check when a number is wrong. "Which aggregate" is only advice
+ * where an aggregate is in play; on a question that reads one value off a
+ * row (Opening Day), the mistake is which rows the WHERE kept. Without the
+ * key's SQL, the learner's own query decides.
+ */
+function numberAdvice(sql: string, keySql?: string): string {
+  const youAggregate = AGGREGATES.test(sql);
+  const keyAggregates = keySql === undefined ? youAggregate : AGGREGATES.test(bare(keySql));
+  if (keyAggregates && youAggregate) return "Check the calculation behind it: which rows go in, and which aggregate (SUM, AVG, COUNT, MAX).";
+  if (keyAggregates) return "The answer is worked out across several rows: check which rows go in, and whether it needs SUM, AVG, COUNT or MAX.";
+  const rows = /\bJOIN\b/i.test(sql) ? "each condition in your WHERE and your JOIN" : "each condition in your WHERE";
+  const computed = COMPUTES.test(bare(keySql ?? sql));
+  const how = computed ? ", and how the number is worked out" : "";
+  if (youAggregate) return `This one doesn't need SUM, AVG, COUNT or MAX. Check which rows go in: compare ${rows} with the task${how}.`;
+  return `Check which rows go in: compare ${rows} with the task${how}.`;
+}
+
 function diagnoseResult(input: DoctorInput): Finding[] {
   const mine = input.mine;
   const key = input.key;
@@ -450,7 +479,7 @@ function diagnoseResult(input: DoctorInput): Finding[] {
         detail: "With a LIMIT, the ORDER BY decides which rows survive. Check the column you sort by, and DESC (biggest first) against ASC.",
       });
     } else {
-      out.push(...columnDiffs(mv, kv, key.columns, sql));
+      out.push(...columnDiffs(mv, kv, key.columns, sql, input.keySql));
     }
   }
 
@@ -458,7 +487,7 @@ function diagnoseResult(input: DoctorInput): Finding[] {
 }
 
 /** Same shape, different values: which column, and what kind of difference. */
-function columnDiffs(mv: unknown[][], kv: unknown[][], names: string[], sql: string): Finding[] {
+function columnDiffs(mv: unknown[][], kv: unknown[][], names: string[], sql: string, keySql?: string): Finding[] {
   const out: Finding[] = [];
   // A column holding the same values as the answer (in any order) is not the
   // problem. Pair rows by those columns, so a wrong number lines up with the
@@ -536,7 +565,7 @@ function columnDiffs(mv: unknown[][], kv: unknown[][], names: string[], sql: str
       kind: "values",
       title: `${code(name)} doesn't match the answer.`,
       detail: nums
-        ? "Check the calculation behind it: which rows go in, and which aggregate (SUM, AVG, COUNT, MAX)."
+        ? numberAdvice(sql, keySql)
         : "Different names or labels: check the filter, the join, or the CASE that makes it.",
     });
   });

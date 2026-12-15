@@ -23,6 +23,7 @@
 const PROGRESS_KEYS = ["sqlsports.progress.v1", "sqlsports.pass.checked"];
 const ATTEMPTS_KEY = "sqlsports.attempts.v1";
 const AVATAR_KEY = "sqlsports.avatar.v1";
+const ROLL_CALL_KEYS = ["sqlsports.rollcall.v1", "sqlsports.rollcall.history.v1"];
 const SAVE_MS = 2500;
 const SIGN_OUT_MS = 2500;
 
@@ -51,10 +52,10 @@ export async function signOutHere(): Promise<void> {
   }
   // Progress and attempt history in parallel, under one short cap. Each is
   // cleared from this browser only if its own save finished.
-  const [saved, attemptsSaved, avatarSaved] = await within(
-    Promise.all([sync.pushProgress(), sync.syncAttempts().then(() => true), sync.pushAvatarIfSignedIn()]),
+  const [saved, attemptsSaved, avatarSaved, rollCallSaved] = await within(
+    Promise.all([sync.pushProgress(), sync.syncAttempts().then(() => true), sync.pushAvatarIfSignedIn(), sync.syncRollCall()]),
     SAVE_MS,
-    [false, false, false] as [boolean, boolean, boolean],
+    [false, false, false, false] as [boolean, boolean, boolean, boolean],
   );
   await within(
     createClient()
@@ -69,6 +70,9 @@ export async function signOutHere(): Promise<void> {
     if (saved && attemptsSaved) localStorage.removeItem(ATTEMPTS_KEY);
     // The picture is yours, so it goes with the rest; kept if it never reached the account.
     if (avatarSaved) localStorage.removeItem(AVATAR_KEY);
+    // Today's Roll Call board is the account's too: left here, the next
+    // person to sign in would inherit it as their own day.
+    if (rollCallSaved) for (const k of ROLL_CALL_KEYS) localStorage.removeItem(k);
     sessionStorage.removeItem("sqlsports.synced.v1");
   } catch {
     /* storage blocked: nothing to clear */

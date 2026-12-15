@@ -68,7 +68,8 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Your progress</strong>: the same things kept in your browser (lessons, solved questions, streaks, XP,
-            attempts, your sport, team and username), so it can sync between devices.
+            attempts, your sport, team and username, and your Roll Call board and scores), so it can sync between
+            devices, and so each day&apos;s Roll Call is played once.
           </li>
           <li>
             <strong>Your profile picture</strong>, if you choose one: which kind (a photo, your Google or GitHub
