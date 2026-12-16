@@ -5,8 +5,8 @@
 // database. Import from here rather than typing a number into a lesson.
 
 export const FACTS = {
-  "rows": 1360,
-  "gamesTable": 1280,
+  "rows": 1372,
+  "gamesTable": 1295,
   "players": 20,
   "seasons": [
     2022,
@@ -17,7 +17,7 @@ export const FACTS = {
   ],
   "latest": {
     "season": 2026,
-    "week": 13
+    "week": 14
   },
   "teams": 18,
   "playerTeamPairs": 26,
@@ -38,28 +38,28 @@ export const FACTS = {
       }
     ]
   },
-  "over25": 308,
-  "boom30": 161,
+  "over25": 310,
+  "boom30": 162,
   "gamesPlayed": {
-    "Justin Jefferson": 72,
-    "Patrick Mahomes": 75,
-    "Saquon Barkley": 72,
-    "Josh Allen": 77,
+    "Justin Jefferson": 73,
+    "Patrick Mahomes": 76,
+    "Saquon Barkley": 73,
+    "Josh Allen": 78,
     "Davante Adams": 68,
-    "Ja'Marr Chase": 73,
-    "Travis Kelce": 77,
+    "Ja'Marr Chase": 74,
+    "Travis Kelce": 78,
     "A.J. Brown": 66,
     "Jalen Hurts": 68,
-    "Amon-Ra St. Brown": 78,
+    "Amon-Ra St. Brown": 79,
     "Lamar Jackson": 62,
     "Tyreek Hill": 54,
-    "Christian McCaffrey": 66,
-    "Derrick Henry": 79,
+    "Christian McCaffrey": 67,
+    "Derrick Henry": 80,
     "CeeDee Lamb": 75,
-    "George Kittle": 69,
+    "George Kittle": 70,
     "Puka Nacua": 51,
-    "Bijan Robinson": 63,
-    "Sam LaPorta": 54,
+    "Bijan Robinson": 64,
+    "Sam LaPorta": 55,
     "Jahmyr Gibbs": 61
   },
   "seasonPpg": {
@@ -104,7 +104,7 @@ export const FACTS = {
       ],
       [
         2026,
-        19.3
+        19.8
       ]
     ],
     "Bijan Robinson": [
@@ -122,7 +122,7 @@ export const FACTS = {
       ],
       [
         2026,
-        19.9
+        19.5
       ]
     ],
     "CeeDee Lamb": [
@@ -166,7 +166,7 @@ export const FACTS = {
       ],
       [
         2026,
-        22.6
+        21.9
       ]
     ],
     "Davante Adams": [
@@ -210,7 +210,7 @@ export const FACTS = {
       ],
       [
         2026,
-        15.8
+        15.3
       ]
     ],
     "George Kittle": [
@@ -232,7 +232,7 @@ export const FACTS = {
       ],
       [
         2026,
-        14.5
+        14.3
       ]
     ],
     "Ja'Marr Chase": [
@@ -254,7 +254,7 @@ export const FACTS = {
       ],
       [
         2026,
-        19.5
+        19.1
       ]
     ],
     "Jahmyr Gibbs": [
@@ -316,7 +316,7 @@ export const FACTS = {
       ],
       [
         2026,
-        21.7
+        22.7
       ]
     ],
     "Justin Jefferson": [
@@ -338,7 +338,7 @@ export const FACTS = {
       ],
       [
         2026,
-        16.5
+        16.4
       ]
     ],
     "Lamar Jackson": [
@@ -382,7 +382,7 @@ export const FACTS = {
       ],
       [
         2026,
-        18.6
+        18.2
       ]
     ],
     "Puka Nacua": [
@@ -418,7 +418,7 @@ export const FACTS = {
       ],
       [
         2026,
-        10.4
+        10
       ]
     ],
     "Saquon Barkley": [
@@ -440,7 +440,7 @@ export const FACTS = {
       ],
       [
         2026,
-        9.7
+        9.3
       ]
     ],
     "Travis Kelce": [
@@ -462,7 +462,7 @@ export const FACTS = {
       ],
       [
         2026,
-        12.3
+        13.1
       ]
     ],
     "Tyreek Hill": [
@@ -521,5 +521,5 @@ export const FACTS = {
 // so pages that only need a season or a week never import the dataset.
 // The verifier checks the two copies agree.
 export const SEASONS_ON_FILE: number[] = [2022,2023,2024,2025,2026];
-export const LATEST = {"season":2026,"week":13,"builtOn":"2026-12-08"} as const;
+export const LATEST = {"season":2026,"week":14,"builtOn":"2026-12-16"} as const;
 export const LEAGUE_META = {"season":2024,"teams":5,"rounds":2,"wireWeek":10} as const;
