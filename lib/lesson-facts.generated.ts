@@ -5,8 +5,8 @@
 // database. Import from here rather than typing a number into a lesson.
 
 export const FACTS = {
-  "rows": 1372,
-  "gamesTable": 1295,
+  "rows": 1386,
+  "gamesTable": 1311,
   "players": 20,
   "seasons": [
     2022,
@@ -17,12 +17,12 @@ export const FACTS = {
   ],
   "latest": {
     "season": 2026,
-    "week": 14
+    "week": 15
   },
   "teams": 18,
   "playerTeamPairs": 26,
   "movers": 5,
-  "possibleGames": 81,
+  "possibleGames": 82,
   "maxGame": {
     "pts": 55.4,
     "games": [
@@ -38,29 +38,29 @@ export const FACTS = {
       }
     ]
   },
-  "over25": 310,
-  "boom30": 162,
+  "over25": 314,
+  "boom30": 164,
   "gamesPlayed": {
-    "Justin Jefferson": 73,
-    "Patrick Mahomes": 76,
-    "Saquon Barkley": 73,
-    "Josh Allen": 78,
+    "Justin Jefferson": 74,
+    "Patrick Mahomes": 77,
+    "Saquon Barkley": 74,
+    "Josh Allen": 79,
     "Davante Adams": 68,
-    "Ja'Marr Chase": 74,
-    "Travis Kelce": 78,
+    "Ja'Marr Chase": 75,
+    "Travis Kelce": 79,
     "A.J. Brown": 66,
     "Jalen Hurts": 68,
-    "Amon-Ra St. Brown": 79,
+    "Amon-Ra St. Brown": 80,
     "Lamar Jackson": 62,
     "Tyreek Hill": 54,
-    "Christian McCaffrey": 67,
-    "Derrick Henry": 80,
-    "CeeDee Lamb": 75,
-    "George Kittle": 70,
+    "Christian McCaffrey": 68,
+    "Derrick Henry": 81,
+    "CeeDee Lamb": 76,
+    "George Kittle": 71,
     "Puka Nacua": 51,
-    "Bijan Robinson": 64,
-    "Sam LaPorta": 55,
-    "Jahmyr Gibbs": 61
+    "Bijan Robinson": 65,
+    "Sam LaPorta": 56,
+    "Jahmyr Gibbs": 62
   },
   "seasonPpg": {
     "A.J. Brown": [
@@ -104,7 +104,7 @@ export const FACTS = {
       ],
       [
         2026,
-        19.8
+        18.8
       ]
     ],
     "Bijan Robinson": [
@@ -122,7 +122,7 @@ export const FACTS = {
       ],
       [
         2026,
-        19.5
+        18.9
       ]
     ],
     "CeeDee Lamb": [
@@ -144,7 +144,7 @@ export const FACTS = {
       ],
       [
         2026,
-        22.6
+        21.3
       ]
     ],
     "Christian McCaffrey": [
@@ -166,7 +166,7 @@ export const FACTS = {
       ],
       [
         2026,
-        21.9
+        22.3
       ]
     ],
     "Davante Adams": [
@@ -210,7 +210,7 @@ export const FACTS = {
       ],
       [
         2026,
-        15.3
+        15.1
       ]
     ],
     "George Kittle": [
@@ -232,7 +232,7 @@ export const FACTS = {
       ],
       [
         2026,
-        14.3
+        14.2
       ]
     ],
     "Ja'Marr Chase": [
@@ -254,7 +254,7 @@ export const FACTS = {
       ],
       [
         2026,
-        19.1
+        19.7
       ]
     ],
     "Jahmyr Gibbs": [
@@ -272,7 +272,7 @@ export const FACTS = {
       ],
       [
         2026,
-        29.4
+        29.5
       ]
     ],
     "Jalen Hurts": [
@@ -316,7 +316,7 @@ export const FACTS = {
       ],
       [
         2026,
-        22.7
+        23.4
       ]
     ],
     "Justin Jefferson": [
@@ -338,7 +338,7 @@ export const FACTS = {
       ],
       [
         2026,
-        16.4
+        16.6
       ]
     ],
     "Lamar Jackson": [
@@ -382,7 +382,7 @@ export const FACTS = {
       ],
       [
         2026,
-        18.2
+        17.4
       ]
     ],
     "Puka Nacua": [
@@ -418,7 +418,7 @@ export const FACTS = {
       ],
       [
         2026,
-        10
+        9.8
       ]
     ],
     "Saquon Barkley": [
@@ -440,7 +440,7 @@ export const FACTS = {
       ],
       [
         2026,
-        9.3
+        9.2
       ]
     ],
     "Travis Kelce": [
@@ -462,7 +462,7 @@ export const FACTS = {
       ],
       [
         2026,
-        13.1
+        13
       ]
     ],
     "Tyreek Hill": [
@@ -521,5 +521,5 @@ export const FACTS = {
 // so pages that only need a season or a week never import the dataset.
 // The verifier checks the two copies agree.
 export const SEASONS_ON_FILE: number[] = [2022,2023,2024,2025,2026];
-export const LATEST = {"season":2026,"week":14,"builtOn":"2026-12-16"} as const;
+export const LATEST = {"season":2026,"week":15,"builtOn":"2026-12-22"} as const;
 export const LEAGUE_META = {"season":2024,"teams":5,"rounds":2,"wireWeek":10} as const;

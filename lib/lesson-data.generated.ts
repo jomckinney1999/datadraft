@@ -11,7 +11,7 @@
 export const SEASONS_ON_FILE: number[] = [2022,2023,2024,2025,2026];
 
 /** The newest season's last completed week at build time, and the build date. */
-export const LATEST = {"season":2026,"week":14,"builtOn":"2026-12-16"} as const;
+export const LATEST = {"season":2026,"week":15,"builtOn":"2026-12-22"} as const;
 
 /**
  * The example fantasy league, from Sleeper (see the builder for endpoints).
@@ -1425,6 +1425,20 @@ export const PACKED_WEEKS: PackedWeek[] = [
   [6,"BAL","RB",2026,14,8.6],
   [17,"PHI","RB",2026,14,6.1],
   [16,"DET","TE",2026,14,5.8],
+  [11,"BUF","QB",2026,15,32.5],
+  [9,"DET","RB",2026,15,30.2],
+  [4,"SF","RB",2026,15,28.2],
+  [8,"CIN","WR",2026,15,27.1],
+  [12,"MIN","WR",2026,15,19.4],
+  [7,"SF","TE",2026,15,13.8],
+  [6,"BAL","RB",2026,15,13.4],
+  [2,"ATL","RB",2026,15,11.5],
+  [18,"KC","TE",2026,15,11.2],
+  [17,"PHI","RB",2026,15,7.6],
+  [14,"KC","QB",2026,15,6.5],
+  [1,"DET","WR",2026,15,6.4],
+  [16,"DET","TE",2026,15,6.3],
+  [3,"DAL","WR",2026,15,4.1],
 ];
 
 /**
@@ -2733,25 +2747,41 @@ export const PACKED_GAMES: PackedGame[] = [
   ["2026_14_LA_SF",2026,14,"2026-12-13","Sunday","SF","LA",27,12,"outdoors","unknown",null],
   ["2026_14_BUF_GB",2026,14,"2026-12-13","Sunday","GB","BUF",37,40,"outdoors","unknown",null],
   ["2026_14_PIT_JAX",2026,14,"2026-12-14","Monday","JAX","PIT",27,9,"outdoors","unknown",null],
+  ["2026_15_SF_LAC",2026,15,"2026-12-17","Thursday","LAC","SF",21,31,"dome","unknown",null],
+  ["2026_15_SEA_PHI",2026,15,"2026-12-19","Saturday","PHI","SEA",17,25,"outdoors","unknown",null],
+  ["2026_15_CHI_BUF",2026,15,"2026-12-19","Saturday","BUF","CHI",34,28,"outdoors","unknown",null],
+  ["2026_15_CIN_CAR",2026,15,"2026-12-20","Sunday","CAR","CIN",45,20,"outdoors","unknown",null],
+  ["2026_15_MIA_GB",2026,15,"2026-12-20","Sunday","GB","MIA",28,7,"outdoors","unknown",null],
+  ["2026_15_JAX_HOU",2026,15,"2026-12-20","Sunday","HOU","JAX",10,16,"closed","unknown",null],
+  ["2026_15_CLE_NYG",2026,15,"2026-12-20","Sunday","NYG","CLE",21,13,"outdoors","unknown",null],
+  ["2026_15_BAL_PIT",2026,15,"2026-12-20","Sunday","PIT","BAL",13,13,"outdoors","unknown",null],
+  ["2026_15_NO_TB",2026,15,"2026-12-20","Sunday","TB","NO",20,32,"outdoors","unknown",null],
+  ["2026_15_IND_TEN",2026,15,"2026-12-20","Sunday","TEN","IND",20,14,"outdoors","unknown",null],
+  ["2026_15_ATL_WAS",2026,15,"2026-12-20","Sunday","WAS","ATL",21,22,"outdoors","unknown",null],
+  ["2026_15_NYJ_ARI",2026,15,"2026-12-20","Sunday","ARI","NYJ",14,35,"open","unknown",null],
+  ["2026_15_DAL_LA",2026,15,"2026-12-20","Sunday","LA","DAL",30,23,"dome","unknown",null],
+  ["2026_15_DEN_LV",2026,15,"2026-12-20","Sunday","LV","DEN",30,31,"dome","unknown",null],
+  ["2026_15_DET_MIN",2026,15,"2026-12-20","Sunday","MIN","DET",24,27,"dome","unknown",null],
+  ["2026_15_NE_KC",2026,15,"2026-12-21","Monday","KC","NE",20,23,"outdoors","unknown",null],
 ];
 
 /** [player, team, position, season, games, points] — real season totals. */
 export const SEASON_TOTALS: [string, string, string, number, number, number][] = [
-  ["Jahmyr Gibbs","DET","RB",2026,12,352.9],
-  ["Josh Allen","BUF","QB",2026,13,295.6],
-  ["CeeDee Lamb","DAL","WR",2026,13,293.5],
-  ["Christian McCaffrey","SF","RB",2026,13,284.7],
-  ["Amon-Ra St. Brown","DET","WR",2026,13,257],
-  ["Bijan Robinson","ATL","RB",2026,13,253.6],
-  ["Ja'Marr Chase","CIN","WR",2026,13,248.6],
-  ["Patrick Mahomes","KC","QB",2026,13,236.7],
-  ["Derrick Henry","BAL","RB",2026,13,198.6],
-  ["Justin Jefferson","MIN","WR",2026,12,196.9],
-  ["George Kittle","SF","TE",2026,13,185.4],
+  ["Jahmyr Gibbs","DET","RB",2026,13,383.1],
+  ["Josh Allen","BUF","QB",2026,14,328.1],
+  ["Christian McCaffrey","SF","RB",2026,14,312.9],
+  ["CeeDee Lamb","DAL","WR",2026,14,297.6],
+  ["Ja'Marr Chase","CIN","WR",2026,14,275.7],
+  ["Bijan Robinson","ATL","RB",2026,14,265.1],
+  ["Amon-Ra St. Brown","DET","WR",2026,14,263.4],
+  ["Patrick Mahomes","KC","QB",2026,14,243.2],
+  ["Justin Jefferson","MIN","WR",2026,13,216.3],
+  ["Derrick Henry","BAL","RB",2026,14,212],
+  ["George Kittle","SF","TE",2026,14,199.2],
+  ["Travis Kelce","KC","TE",2026,14,181.4],
   ["Puka Nacua","LA","WR",2026,7,173.6],
-  ["Travis Kelce","KC","TE",2026,13,170.2],
-  ["Sam LaPorta","DET","TE",2026,13,130.4],
-  ["Saquon Barkley","PHI","RB",2026,11,102.8],
+  ["Sam LaPorta","DET","TE",2026,14,136.7],
+  ["Saquon Barkley","PHI","RB",2026,12,110.4],
   ["Davante Adams","LA","WR",2026,6,102],
   ["Jalen Hurts","PHI","QB",2026,5,80],
   ["Lamar Jackson","BAL","QB",2026,4,79.1],
