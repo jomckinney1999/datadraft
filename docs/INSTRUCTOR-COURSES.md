@@ -46,9 +46,9 @@ Tools are taught on their own terms; the logos stay off our art, the same rule a
 
 This is the biggest open decision, and the plan depends on it.
 
-- **The owner on camera.** It's the most like Analyst Builder, and the cheapest. But it conflicts with the faceless-channel plan (the brand runs anonymously with Coach Blitz as host, and HR sign-off is still a launch gate). Decide this first.
+- **The owner on camera.** It's the most like Analyst Builder, and the cheapest. But it conflicts with the faceless-channel plan (the brand runs anonymously with Coach Query as host, and HR sign-off is still a launch gate). Decide this first.
 - **A hired instructor.** A working analyst who knows sports, paid per finished hour or on revenue share. Needs a contract that assigns the recordings to the business, and a business entity to sign it (`docs/BUSINESS-SETUP.md`).
-- **Faceless: Coach Blitz as host, the screen as the teacher.** A voice-over (the owner's or a hired voice) over screen capture, with Coach's pose pack (planned in PLAN.md, "Tools for the faceless channels") reacting in the corner. It keeps the brand anonymous and fits the site's look; it's the least like a class.
+- **Faceless: Coach Query as host, the screen as the teacher.** A voice-over (the owner's or a hired voice) over screen capture, with Coach's pose pack (planned in PLAN.md, "Tools for the faceless channels") reacting in the corner. It keeps the brand anonymous and fits the site's look; it's the least like a class.
 
 **Recommendation:** pilot with the faceless format, because it needs no HR or contract decision to start. If the pilot works, revisit a face.
 

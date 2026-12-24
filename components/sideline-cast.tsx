@@ -1,6 +1,6 @@
 // The sideline cast — people who stand beside the path, the way a Duolingo
 // unit has characters waiting by its chests. Same flat style and 120-unit box
-// as Coach Blitz so they read as one world.
+// as Coach Query so they read as one world.
 //
 //   Rookie — helmet on, tosses a football up and watches it come down.
 //   Ref    — striped shirt, whistle, signals touchdown every few seconds.

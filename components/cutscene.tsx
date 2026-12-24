@@ -126,7 +126,7 @@ function Portrait({ who, talking }: { who: Speaker; talking: boolean }) {
   return <CallerPortrait tone={who.tone ?? "ice"} size={92} />;
 }
 
-const nameOf = (who: Speaker) => (who.kind === "coach" ? "Coach Blitz" : who.name);
+const nameOf = (who: Speaker) => (who.kind === "coach" ? "Coach Query" : who.name);
 const titleOf = (who: Speaker) => (who.kind === "coach" ? "Your coach" : who.title);
 const toneOf = (who: Speaker) => (who.kind === "coach" ? "turf" : (who.tone ?? "ice"));
 

@@ -1,5 +1,5 @@
 /*
- * Motion for the illustrated cast — Coach Blitz, the Rookie and the Ref.
+ * Motion for the illustrated cast — Coach Query, the Rookie and the Ref.
  *
  * A CSS module rather than globals.css so the cast owns its own keyframes and
  * nothing else can collide with names like `blink` or `jump`.
@@ -78,7 +78,7 @@
   }
 }
 
-/* ── Coach Blitz moods ────────────────────────────────────── */
+/* ── Coach Query moods ────────────────────────────────────── */
 
 /* cheer: a real jump — squash on take-off and landing, hang at the top. */
 .jump {
@@ -150,7 +150,7 @@
 /* The wave pivots on the raised arm's shoulder, in viewBox units. */
 .waveR {
   transform-box: view-box;
-  transform-origin: 91px 68px;
+  transform-origin: 82px 74px;
   animation: wave 1.1s ease-in-out infinite;
 }
 
@@ -166,13 +166,13 @@
 
 .wiggleL {
   transform-box: view-box;
-  transform-origin: 29px 66px;
+  transform-origin: 38px 74px;
   animation: wiggleL 0.95s ease-in-out infinite;
 }
 
 .wiggleR {
   transform-box: view-box;
-  transform-origin: 91px 66px;
+  transform-origin: 82px 74px;
   animation: wiggleR 0.95s ease-in-out infinite;
 }
 
@@ -196,7 +196,7 @@
   }
 }
 
-/* angry: a short huff, and the left cleat tapping on its heel. */
+/* angry: a short huff, and the left sneaker tapping on its heel. */
 .huff {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -218,7 +218,7 @@
 
 .tap {
   transform-box: view-box;
-  transform-origin: 36px 111px;
+  transform-origin: 58px 111px;
   animation: tap 1.6s ease-in-out infinite;
 }
 
@@ -230,7 +230,7 @@
   }
   52%,
   68% {
-    transform: rotate(-16deg);
+    transform: rotate(9deg);
   }
   60%,
   76% {
@@ -371,7 +371,7 @@
 
 /* ── Coach: more moods (2026-10-03) ───────────────────────── */
 
-/* clap: the gloves swing in from the shoulders and meet; a spark on contact. */
+/* clap: the paws swing in from the shoulders and meet; a spark on contact. */
 .bounceQuick {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -390,13 +390,13 @@
 
 .clapL {
   transform-box: view-box;
-  transform-origin: 28px 72px;
+  transform-origin: 38px 77px;
   animation: clapL 0.5s ease-in-out infinite;
 }
 
 .clapR {
   transform-box: view-box;
-  transform-origin: 92px 72px;
+  transform-origin: 82px 77px;
   animation: clapR 0.5s ease-in-out infinite;
 }
 
@@ -445,7 +445,7 @@
   }
 }
 
-/* dance: raise the roof, side to side, a cleat up on each beat. */
+/* dance: raise the roof, side to side, a sneaker up on each beat. */
 .dance {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -567,7 +567,7 @@
 
 .flexR {
   transform-box: view-box;
-  transform-origin: 91px 70px;
+  transform-origin: 82px 75px;
   animation: flexR 1.4s ease-in-out infinite;
 }
 
@@ -624,7 +624,7 @@
 
 .jab {
   transform-box: view-box;
-  transform-origin: 91px 66px;
+  transform-origin: 82px 74px;
   animation: jab 1.2s ease-in-out infinite;
 }
 
@@ -637,6 +637,80 @@
   20%,
   35% {
     transform: translate(2.4px, -2px);
+  }
+}
+
+/* thumbs-up: a small nod with it, twice, then hold. Encouraging, not loud. */
+.nod {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: nod 2.8s ease-in-out infinite;
+}
+
+@keyframes nod {
+  0%,
+  40%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  10%,
+  28% {
+    transform: translateY(1px) scaleY(0.982);
+  }
+  19% {
+    transform: translateY(-1.4px) scaleY(1.012);
+  }
+}
+
+.thumb {
+  transform-box: view-box;
+  transform-origin: 38px 76px;
+  animation: thumb 2.8s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+}
+
+@keyframes thumb {
+  0%,
+  42%,
+  100% {
+    transform: rotate(0deg);
+  }
+  14%,
+  26% {
+    transform: rotate(-7deg);
+  }
+}
+
+/* laptop: the paws take turns on the keys, and the lid's bars pulse. */
+.typeL,
+.typeR {
+  animation: typing 0.36s ease-in-out infinite;
+}
+
+.typeR {
+  animation-delay: -0.18s;
+}
+
+@keyframes typing {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+.glow {
+  animation: glow 2.6s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
   }
 }
 

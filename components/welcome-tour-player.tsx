@@ -25,9 +25,9 @@ const ART = "h-full w-full";
 const STOPS: Stop[] = [
   {
     label: "welcome",
-    mood: "whistle",
+    mood: "happy",
     title: "Welcome to DataDraft",
-    body: "You practice data skills — SQL, Python, Excel and R — on real NFL numbers. It's free, there's no account to make, and your progress saves in this browser.",
+    body: "I'm Coach Query. Call me Q. You'll practice SQL, Python, Excel and R on real sports data, and I'll be here when you get stuck. It's free, there's no account to make, and your progress saves in this browser.",
     // The title card: the brand mark, since Coach is already the one talking.
     art: (
       <div className="flex h-full items-center justify-center gap-4">

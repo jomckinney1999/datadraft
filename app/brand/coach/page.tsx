@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Coach, { COACH_MOODS, type CoachMood } from "@/components/coach";
 
 /**
- * Coach Blitz's model sheet: every mood, moving, plus talking and facing
+ * Coach Query's model sheet: every mood, moving, plus talking and facing
  * left. Not linked from anywhere (robots keeps crawlers out of /brand/); it
  * exists so a new mood is checked beside the others before it ships, the
  * way the question art gets a contact sheet.
  */
 export const metadata: Metadata = {
-  title: "Coach Blitz — model sheet",
+  title: "Coach Query — model sheet",
   robots: { index: false, follow: false },
 };
 
@@ -19,8 +19,10 @@ const WHERE: Record<CoachMood, string> = {
   clap: "A right answer, a good score",
   dance: "A perfect day, the end of a replay",
   flex: "A right answer, a streak, a build",
-  point: "Look over there: a tour stop, the next step",
+  point: "Teaching: look at this, the next step",
   think: "Working a problem with you",
+  thumbsup: "A miss that ran fine: close, go again",
+  laptop: "Coding: the sandboxes, a build, waiting on a run",
   clipboard: "Scouting: the Film Room, cases, the Doctor",
   surprised: "A big number, a twist",
   shrug: "Ran fine, not quite the answer",
@@ -35,9 +37,9 @@ export default function CoachSheet() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <p className="label-broadcast text-turf">model sheet</p>
-      <h1 className="mt-1 font-display text-3xl font-bold text-ink">Coach Blitz, every mood</h1>
+      <h1 className="mt-1 font-display text-3xl font-bold text-ink">Coach Query, every mood</h1>
       <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-        Sixteen moods, each a pose, a face and a motion of its own. Hover one to see him hop; move the pointer and
+        Eighteen moods, each a pose, a face and a motion of its own. Hover one to see him hop; move the pointer and
         his eyes follow it.
       </p>
 
@@ -53,7 +55,7 @@ export default function CoachSheet() {
 
       <h2 className="mt-10 font-display text-xl font-bold text-ink">Talking, and facing left</h2>
       <div className="mt-4 flex flex-wrap items-end gap-6">
-        {(["idle", "happy", "point", "think", "clipboard", "shrug"] as CoachMood[]).map((m) => (
+        {(["idle", "happy", "point", "think", "thumbsup", "laptop", "clipboard", "shrug"] as CoachMood[]).map((m) => (
           <div key={m} className="flex flex-col items-center">
             <Coach mood={m} size={110} talking />
             <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-ink-muted">{m} · talking</p>

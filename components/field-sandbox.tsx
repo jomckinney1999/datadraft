@@ -146,7 +146,7 @@ export default function FieldSandbox() {
       <aside className="space-y-5">
         <div className="surface border border-panel-border bg-panel/70 p-4">
           <div className="flex items-center gap-3">
-            <Coach mood="idle" size={64} />
+            <Coach mood="laptop" size={64} />
             <p className="text-[12px] leading-relaxed text-ink-soft">
               No refs out here, rookie. Real NFL data, every query legal.
               Break something? Reset and run it back.

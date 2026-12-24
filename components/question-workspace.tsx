@@ -1022,7 +1022,7 @@ export default function QuestionWorkspace({
 
               {outcome?.error && (
                 <div className="mt-3 flex items-start gap-3 rounded-xl border border-gold/50 bg-gold/10 p-4">
-                  <Coach mood="facepalm" size={48} className="hidden shrink-0 sm:block" />
+                  <Coach mood="think" size={48} className="hidden shrink-0 sm:block" />
                   <div className="min-w-0">
                     <p role="alert" className="font-mono text-[12px] leading-relaxed text-gold">
                       {outcome.error}
@@ -1043,10 +1043,10 @@ export default function QuestionWorkspace({
 
               {verdict === "wrong" && (
                 <div className="mt-3 flex items-start gap-3 rounded-xl border border-ice/40 bg-ice/5 p-4">
-                  <Coach mood="shrug" size={48} className="hidden shrink-0 sm:block" />
+                  <Coach mood="thumbsup" size={48} className="hidden shrink-0 sm:block" />
                   <div className="min-w-0">
                     <p className="font-display text-base font-bold text-ice">
-                      Not quite what we&apos;re after.
+                      Not quite. Let&apos;s break this down.
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-ink-soft">
                       {fnTests

@@ -164,7 +164,7 @@ function TheoryCardView({ card }: { card: TheoryCard }) {
   return (
     <div className="lesson-prompt w-full text-left">
       <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-turf">
-        Coach Blitz&apos;s chalkboard
+        Coach Q&apos;s chalkboard
       </p>
       <h1 className="mt-3 font-display text-2xl font-bold leading-snug text-ink sm:text-3xl">
         {card.title}
@@ -1706,11 +1706,11 @@ export default function LessonPlayer({
                   <Coach
                     mood={
                       softError || codeError || runError || formulaError
-                        ? "facepalm"
+                        ? "think"
                         : feedback
                           ? feedback.correct
                             ? celebrationFor(`${lessonId}-${currentIdx}`)
-                            : "sad"
+                            : "thumbsup"
                           : "think"
                     }
                     size={88}
@@ -2456,7 +2456,7 @@ export default function LessonPlayer({
 
       {phase === "turnover" && (
         <div className="animate-fade-up flex flex-1 flex-col items-center justify-center gap-6 pb-10 pt-8 text-center">
-          <Coach mood="sad" size={140} />
+          <Coach mood="thumbsup" size={140} />
           <div>
             <p className="inline-flex rounded-full border border-gold/50 bg-gold/15 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
               Turnover on downs
@@ -2465,7 +2465,7 @@ export default function LessonPlayer({
               Drive stalled
             </h1>
             <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-ink-soft">
-              Fourth down and no conversion — happens to every offense. Throw a
+              Happens to every offense. Back to the film room: throw a
               challenge flag to rewind that last snap, or restart the whole
               drive.
             </p>

@@ -248,7 +248,7 @@ The owner asked whether a job board, scraping analyst jobs for people to find an
 
 ## Tools for the faceless channels (planned 2026-10-07, not built)
 
-The content playbook (linked from Notion HQ) runs the brand anonymously, with Coach Blitz as the host. These are the site-side tools that make the weekly content batch faster, in build order:
+The content playbook (linked from Notion HQ) runs the brand anonymously, with Coach Query as the host. These are the site-side tools that make the weekly content batch faster, in build order:
 
 1. **`/go/<channel>` links** for each bio (`/go/tiktok`, `/go/youtube`, `/go/x`, `/go/instagram`, `/go/linkedin`, `/go/newsletter`): a redirect to the home page that `components/site-analytics.tsx` counts as `/~go-<channel>`, the same marker pattern as `?ref=chart`. It's small, and it's how we learn which channel brings people who come back. Needs analytics switched on to read.
 2. **Coach's pose pack:** every one of the sixteen moods as a transparent PNG, mouth closed and mouth open, plus the Rookie and the Ref, exported from the real components by a script (an unlinked `/brand` page and a headless browser, like the Notion cover). It feeds the PNGtuber rig described in the playbook.

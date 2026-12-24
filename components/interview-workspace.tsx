@@ -297,7 +297,7 @@ export default function InterviewWorkspace({
             <Coach mood="clipboard" size={64} className="shrink-0" />
             <div>
               <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-turf">
-                Coach Blitz · interviewer
+                Coach Query · interviewer
               </p>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                 {interviewCase.role}

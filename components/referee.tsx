@@ -6,7 +6,7 @@
  * to a path node. This one fills the middle of a screen, so it is drawn the
  * way the rest of the art is: chunky shapes with the `night` outline, limbs
  * as outlined strokes (a wide night stroke under a narrower fill stroke), a
- * gold whistle on a turf lanyard like Coach Blitz's.
+ * gold whistle like Coach Query's, on a turf lanyard.
  *
  * Two poses, both always in the DOM, and the title screen's CSS swaps them
  * with `data-phase` on an ancestor (see `.title-gate` in globals.css):

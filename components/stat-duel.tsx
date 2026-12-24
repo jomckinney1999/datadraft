@@ -430,7 +430,7 @@ function Round({
         <div className="mt-6">
           <CloseMeter round={round} />
           <div className="mt-4 flex items-center justify-center gap-3">
-            <Coach mood={right ? celebrationFor(`duel-${round.n}-${round.prompt}`) : "sad"} size={56} />
+            <Coach mood={right ? celebrationFor(`duel-${round.n}-${round.prompt}`) : "shrug"} size={56} />
             <p className={`font-display text-lg font-bold ${right ? "text-turf" : "text-gold"}`}>
               {right ? (streak >= 2 ? `Called it. That's ${streak + 1} straight.` : "Called it.") : "Not this time."}{" "}
               <span className="font-sans text-sm font-normal text-ink-soft">

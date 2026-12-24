@@ -1,5 +1,5 @@
 /**
- * The last thing on the page: one more field, Coach Blitz, and the
+ * The last thing on the page: one more field, Coach Query, and the
  * button from the top of the page again.
  *
  * By this point the reader has scrolled through everything. This is not

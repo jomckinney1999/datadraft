@@ -105,8 +105,13 @@ export default function WelcomePage() {
       <main className="mx-auto min-h-screen w-full max-w-4xl px-4 pb-24 pt-8 sm:px-6">
         <header className="text-center">
           <div className="flex justify-center">
-            <Coach mood="whistle" size={96} />
+            <Coach mood="happy" size={112} />
           </div>
+          <p className="mt-2 text-sm font-semibold text-ink-soft">
+            I&apos;m Coach Query. Call me Q.
+            <br />
+            Let&apos;s turn data into decisions.
+          </p>
           <p className="label-broadcast mt-3 text-gold">start here</p>
           <h1 className="mt-1 font-display text-3xl font-bold text-ink sm:text-5xl">Your map of DataDraft</h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">

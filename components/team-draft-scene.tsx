@@ -154,7 +154,7 @@ export default function TeamDraftScene({
             <div className="flex shrink-0 flex-col items-center">
               <Coach mood={typing ? "whistle" : "happy"} size={112} talking={typing} />
               <span className="mt-1 rounded-full border border-turf/60 bg-turf/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-turf">
-                Coach Blitz
+                Coach Query
               </span>
             </div>
             <div className="cutscene-bubble relative min-h-[8rem] w-full rounded-2xl border-[3px] border-night bg-ink px-5 py-4 text-night">
@@ -163,7 +163,7 @@ export default function TeamDraftScene({
                 {typing && <span className="cutscene-caret">▍</span>}
               </p>
               <p className="sr-only" aria-live="polite">
-                Coach Blitz: {LINE}
+                Coach Query: {LINE}
               </p>
             </div>
             <button type="button" onClick={advance} className="press btn-gold shrink-0 !px-4 !py-2 text-sm">

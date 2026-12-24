@@ -33,9 +33,9 @@ export default function CoachEyes() {
       all.forEach((svg) => {
         const box = svg.getBoundingClientRect();
         if (box.bottom < 0 || box.top > window.innerHeight || !box.width) return;
-        // His eyes sit about 40% of the way down the figure.
+        // His eyes sit about a third of the way down the figure.
         const dx = px - (box.left + box.width / 2);
-        const dy = py - (box.top + box.height * 0.4);
+        const dy = py - (box.top + box.height * 0.34);
         const dist = Math.hypot(dx, dy) || 1;
         const pull = Math.min(1, dist / NEAR) * 0.6 + 0.4;
         const flip = svg.dataset.coachEyes === "left" ? -1 : 1;

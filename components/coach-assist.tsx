@@ -70,7 +70,7 @@ export default function CoachAssist(props: Props) {
         className="font-mono text-[11px] uppercase tracking-wider text-ice underline-offset-2 hover:underline"
       >
         {props.label ??
-          (props.mode === "hint" ? "Ask Coach Blitz" : "Ask Coach why")}
+          (props.mode === "hint" ? "Ask Coach Q" : "Ask Coach why")}
       </button>
       {open && (
         <div className="mt-2 rounded-xl border border-ice/30 bg-ice/5 px-3 py-2.5 text-sm leading-relaxed text-ink-soft">

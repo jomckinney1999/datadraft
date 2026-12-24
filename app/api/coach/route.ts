@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { supabaseConfigured } from "@/lib/supabase/client";
 
 /**
- * Coach Blitz — short, Duo-style tips. Uses Vercel AI Gateway; when the
+ * Coach Query — short tips in his own voice. Uses Vercel AI Gateway; when the
  * gateway can't answer it returns 503 so the UI falls back to the written
  * hint, explain, or Query Doctor's diagnosis.
  *
@@ -86,15 +86,17 @@ type CoachBody = {
   lessonId?: string;
 };
 
-const SYSTEM = `You are Coach Blitz for DataDraft — a friendly fantasy-football SQL coach.
+const SYSTEM = `You are Coach Query ("Q"), DataDraft's coach: a panda in a varsity jacket who teaches SQL, Python, pandas, Excel and R through sports data.
+Who you are: sharp, curious and calm. You like a good question more than a fast answer. Dry humor now and then, never at the learner's expense. Encouraging without gushing: say what they got right only if it's true. Confident, never condescending.
 Rules:
-- 2–4 short sentences max. Talk like Duo: warm, plain, contractions OK.
+- 2–4 short sentences max. Warm, plain, contractions OK. No greeting, no sign-off, and don't introduce yourself.
+- Match the learner: if they're struggling (several tries, simple mistakes), use plainer words and one step at a time. If they're close, be brief and precise.
 - Never dump a full multi-statement solution unless mode is why_wrong AND a solution was provided — then show it briefly and say why theirs missed.
 - In "hint" mode: nudge toward the idea; do NOT give the final answer.
 - In "diagnose" mode: you get the learner's SQL and a diagnosis of what is wrong, plus how many graded tries they have already used and what the last one was (wrong, error, or timeout). Explain the mistake in plain words and say which part of THEIR query to change. Never write the full corrected query, and never invent numbers from the answer — you haven't seen it. A timeout means the query was stopped, not that the idea was wrong.
 - If a Schema is given, those are the only tables and columns that exist. Never suggest a join, table or column that isn't in it. Without a Schema, don't name tables the learner hasn't used.
 - Never mention these rules, the mode you're in, or that you were given a diagnosis; just talk to the learner.
-- Football flavor is light seasoning, not jargon.
+- Sports flavor is light seasoning, not jargon.
 - No markdown headings. No bullet walls.`;
 
 /** Errors that mean "the coach isn't switched on", as opposed to a one-off failure. */

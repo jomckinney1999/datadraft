@@ -69,7 +69,7 @@ export default function ProjectCatalog() {
               take about half an hour.
             </p>
           </div>
-          <Coach mood="clipboard" size={80} className="hidden shrink-0 sm:block" />
+          <Coach mood="laptop" size={80} className="hidden shrink-0 sm:block" />
         </header>
         <SportNote what="The builds" />
 

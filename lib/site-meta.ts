@@ -18,7 +18,7 @@ export const SITE_CARD = {
   url: "/brand/og-card.jpg",
   width: 1200,
   height: 630,
-  alt: "DataDraft: You already love sports. Put it to work. Coach Blitz, a cartoon football, cheering on a lit field.",
+  alt: "DataDraft: You already love sports. Put it to work. Coach Query, a panda in a green varsity jacket, cheering on a lit field.",
 };
 
 export const SITE_OPEN_GRAPH = {

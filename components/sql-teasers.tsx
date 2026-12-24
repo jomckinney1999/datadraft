@@ -470,7 +470,7 @@ export default function SqlTeasers({ teasers }: { teasers: Teaser[] }) {
         {checked ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex min-w-0 items-start gap-3">
-              <Coach mood={right ? celebrationFor(t.id) : "shrug"} size={48} className="hidden shrink-0 sm:block" />
+              <Coach mood={right ? celebrationFor(t.id) : "thumbsup"} size={48} className="hidden shrink-0 sm:block" />
               <div className="min-w-0">
                 <p className={`font-display text-xl font-bold ${right ? "text-turf" : "text-gold"}`}>
                   {right ? (slot.retry ? "Got it this time." : "Nailed it!") : `Answer: ${t.choices[t.answer]}`}

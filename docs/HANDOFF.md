@@ -12,7 +12,7 @@ Education platform teaching SQL through fantasy football. Next.js 14 App Router 
 
 Four commits on `main`, all deployed:
 
-1. **Gamified learn MVP** — Duolingo-style lessons (`/learn`, `/learn/[lessonId]`): hearts, XP, combo streaks, re-queued misses, Coach Blitz SVG mascot, write-real-SQL exercises graded in-browser via sql.js.
+1. **Gamified learn MVP** — Duolingo-style lessons (`/learn`, `/learn/[lessonId]`): hearts, XP, combo streaks, re-queued misses, Coach Query SVG mascot, write-real-SQL exercises graded in-browser via sql.js.
 2. **Playbook styles + Practice Field** — 3-question quiz (`/learn/playbook`) sorts learners into Film Room General / Gunslinger / Dual-Threat, and lessons adapt (theory depth, trimmed recall MCs, hint visibility). `/field` is an ungraded sandbox over **real NFL data** (nflverse, 2025 season).
 3. **Fantasy palette + DataDraft Draft** — full recolor (turf green / championship gold / draft-night indigo), and course selection as a draft ceremony (`/learn/draft`): jersey name → draft board → *"With the first pick of the DataDraft, {username} selects…"*
 4. **Non-fan positioning** — "you don't have to watch football" callouts on landing, draft, roadmap, and field (decision logged in `docs/PLAN.md`).
@@ -37,9 +37,9 @@ Four commits on `main`, all deployed:
 - **Style tailoring hooks**: `film` cards on a lesson = extra theory shown only to Film Room Generals; `drillSkip: true` on an mc = removed for Gunslingers (only tag pure-recall checks, never gotcha questions); Gunslingers get hints behind a toggle + a collapsible chalkboard.
 - **Draft board**: `lib/draft.ts` TRACKS — one live track, three "declaring next season" (Contender Season / Analytics Combine / Dynasty Mode). These future names are placeholders; PLAN.md governs what's publicly promised.
 - **Practice Field data**: `scripts/build-field-dataset.mjs` downloads nflverse `stats_player` weekly CSVs (the NEW release tag — the old `player_stats` tag used by `lib/data/nflverse.ts` stops at 2024) → bakes `public/field-data.json` (~300 KB). Bump `WEEKLY_SEASON` and re-run each season. Schema/seed/drills in `lib/field-data.ts`, UI in `components/field-sandbox.tsx`.
-- **Palette** (fantasy football): tokens in `tailwind.config.ts` + CSS vars in `app/globals.css` — `night` #0C1022 indigo, `turf` #3FD973, `gold` #F2C94C, `ink`/`panel` neutrals. The old `teal`/`amber` names are dead — never reintroduce them. Coach Blitz's SVG hard-codes accent hexes by design (grep `#3FD973` / `#F2C94C`); nothing else should.
+- **Palette** (fantasy football): tokens in `tailwind.config.ts` + CSS vars in `app/globals.css` — `night` #0C1022 indigo, `turf` #3FD973, `gold` #F2C94C, `ink`/`panel` neutrals. The old `teal`/`amber` names are dead — never reintroduce them. Coach Query's SVG hard-codes accent hexes by design (grep `#3FD973` / `#F2C94C`); nothing else should.
 - **Light + dark mode** (added 2026-08-10): tokens are now `"r g b"` triplets behind `rgb(var(--c-x) / <alpha-value>)`, flipped by `data-theme` on `<html>`. Toggle in every header except the lesson player; blocking script in `app/layout.tsx` prevents a flash and must stay in sync with `components/theme-toggle.tsx`. **Don't delete the `.theme-switching` rule** — Chrome won't re-resolve `var()`-derived colors on elements with `transition-colors`, so without it everything stays painted in the old theme after a toggle. Full detail in `CLAUDE.md`. Note this pass also fixed leftover dead-teal/amber `rgba()` values still hardcoded in glow shadows and the `/learn` yard-lines gradient.
-- **Coach Blitz**: `components/coach.tsx`, inline SVG, `mood` prop (`idle|happy|sad|cheer|think`).
+- **Coach Query**: `components/coach.tsx`, inline SVG, `mood` prop (`idle|happy|sad|cheer|think`).
 
 ## Operational gotchas (learned the hard way)
 

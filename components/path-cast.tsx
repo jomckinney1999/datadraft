@@ -12,7 +12,7 @@
  *
  * — and this layer measures them and stands characters beside them:
  *
- *   • Coach Blitz beside your current play. When you come back having
+ *   • Coach Query beside your current play. When you come back having
  *     advanced, he hops node by node from where he last stood to where you are
  *     now; where he stood is remembered per board in localStorage.
  *   • A Rookie beside every chest and a Ref at every clear and end zone.
@@ -57,14 +57,14 @@ const LINES: Record<"angry" | "cheer" | "happy" | "fresh" | "idle" | "sleep", st
     "One drive. That's all I'm asking.",
     "You call that a two-minute drill?",
   ],
-  cheer: ["First down! Keep it moving.", "That's how you move the chains.", "Look at you go."],
+  cheer: ["First down! Keep it moving.", "That's how you move the chains.", "You're starting to think like an analyst."],
   happy: [
     "Good reps today.",
     "Film room's open if you want more.",
     "Hydrate. Then one more drive.",
   ],
-  fresh: ["First snap's yours, rookie.", "Helmet on. Let's see what you've got."],
-  idle: ["Let's get a rep in.", "Ball's on the tee.", "Warmups are over. Let's play."],
+  fresh: ["First snap's yours, rookie.", "Every great analyst starts somewhere.", "I'm Coach Query. Call me Q."],
+  idle: ["Let's turn data into decisions.", "Ball's on the tee.", "Let's see what the numbers are telling us."],
   sleep: [
     "Zzz… tap me when you're ready.",
     "I've been waiting. Wake me up.",
@@ -381,7 +381,7 @@ export default function PathCast({
           type="button"
           className={styles.walker}
           style={{ visibility: placed ? "visible" : "hidden", width: size, height: size }}
-          aria-label={`Coach Blitz: ${line}`}
+          aria-label={`Coach Query: ${line}`}
           onClick={() => {
             setLineIdx((i) => i + 1);
             setCelebrate(false);

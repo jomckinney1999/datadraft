@@ -13,7 +13,7 @@ import Coach, { type CoachMood } from "@/components/coach";
 
 export function SceneLine({
   mood = "idle",
-  name = "Coach Blitz",
+  name = "Coach Query",
   children,
   className = "",
 }: {

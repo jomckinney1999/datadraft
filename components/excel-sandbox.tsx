@@ -390,7 +390,7 @@ export default function ExcelSandbox() {
                 Get your reps
               </h2>
             </div>
-            <Coach mood="think" size={56} className="shrink-0" />
+            <Coach mood="laptop" size={56} className="shrink-0" />
           </div>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
             No grades. Pick a drill, write it on the Practice sheet, peek if
