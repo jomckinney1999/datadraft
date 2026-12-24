@@ -4,7 +4,7 @@
 
 Last updated: July 18, 2026
 
-This policy is issued by Jojo Lee McKinney, doing business as DataDraft (a sole proprietorship, [mailing address]).
+This policy is issued by Jojo Lee McKinney, doing business as DataDraft (a sole proprietorship).
 
 ---
 
@@ -20,7 +20,7 @@ This policy is issued by Jojo Lee McKinney, doing business as DataDraft (a sole 
 
 ## How to request a refund
 
-Email jomckinney1999@gmail.com with your account email and the reason for the request. We aim to respond within 2 business days and process approved refunds within 5-10 business days back to the original payment method via Stripe.
+Email datadraftofficial@gmail.com with your account email and the reason for the request. We aim to respond within 2 business days and process approved refunds within 5-10 business days back to the original payment method via Stripe.
 
 ## Chargebacks
 

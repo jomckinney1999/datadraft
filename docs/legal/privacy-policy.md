@@ -8,7 +8,7 @@ Last updated: July 18, 2026
 
 ## 1. Who we are
 
-**Jojo Lee McKinney, an individual doing business as DataDraft** ("DataDraft," "we," "us"), a sole proprietorship operating from [mailing address], operates the DataDraft website and Service. This policy explains what data we collect, why, and what your options are.
+**Jojo Lee McKinney, an individual doing business as DataDraft** ("DataDraft," "we," "us"), a sole proprietorship, operates the DataDraft website and Service. This policy explains what data we collect, why, and what your options are.
 
 ## 2. What we collect
 
@@ -73,4 +73,4 @@ We'll post updates here and, for material changes, notify you via email or an in
 
 ## 10. Contact
 
-Questions about this policy or your data: jomckinney1999@gmail.com, or by mail at [mailing address].
+Questions about this policy or your data: datadraftofficial@gmail.com. [Mailing address: to be decided before launch. Not a home address.]
