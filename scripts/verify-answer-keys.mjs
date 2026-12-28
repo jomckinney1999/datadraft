@@ -1122,6 +1122,18 @@ stage("Interview prep");
 let doctorChecked = 0;
 {
   const ip = await loadProjectTs(path.join(root, "lib/interview-patterns.ts"), root);
+  // A sport that isn't open (LIVE_SPORTS in lib/sport.ts) shows as "Coming
+  // soon", so nothing that lists questions may hand one out.
+  {
+    const sp = await loadProjectTs(path.join(root, "lib/sport.ts"), root);
+    const qs = await loadProjectTs(path.join(root, "lib/questions.ts"), root);
+    const search = await loadProjectTs(path.join(root, "lib/site-search.ts"), root);
+    const locked = new Set(qs.QUESTIONS.filter((q) => !sp.isSportLive(qs.sportOf(q))).map((q) => q.id));
+    if (!sp.isSportLive("nfl")) problems.push("football has to stay in LIVE_SPORTS: it's what everything falls back to");
+    if (qs.LIVE_QUESTIONS.length + locked.size !== qs.QUESTIONS.length) problems.push("LIVE_QUESTIONS isn't the bank less the locked sports");
+    for (const p of ip.PATTERNS) for (const q of ip.questionsFor(p)) if (locked.has(q.id)) problems.push(`Interview pattern "${p.name}" offers "${q.id}", whose sport is locked`);
+    for (const h of search.SEARCH_INDEX) if (locked.has(h.href.replace("/questions/", ""))) problems.push(`Site search offers "${h.href}", whose sport is locked`);
+  }
   for (const p of ip.PATTERNS) {
     const n = ip.questionsFor(p).length;
     if (n < ip.MIN_PER_PATTERN) problems.push(`Interview pattern "${p.name}" has ${n} SQL questions; it needs ${ip.MIN_PER_PATTERN}`);

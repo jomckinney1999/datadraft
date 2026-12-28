@@ -9,6 +9,8 @@ import {
   SOURCES,
 } from "@/lib/data-source";
 import AppNav from "@/components/app-nav";
+import { SoonTag } from "@/components/coming-soon";
+import { COMING_SOON, isSportLive } from "@/lib/sport";
 import {
   APP_DOWNLOADS,
   APP_PROVENANCE,
@@ -163,6 +165,7 @@ export default function DataPage() {
           tables={MLB_PROVENANCE}
           downloads={MLB_DOWNLOADS}
           practice="/questions?sport=mlb"
+          soon={!isSportLive("mlb")}
           credit={MLB_CREDIT}
         />
         <InventedDataset
@@ -172,6 +175,7 @@ export default function DataPage() {
           tables={NBA_PROVENANCE}
           downloads={NBA_DOWNLOADS}
           practice="/questions?sport=nba"
+          soon={!isSportLive("nba")}
           credit={NBA_CREDIT}
         />
 
@@ -225,10 +229,11 @@ export default function DataPage() {
             on a player returns the games they played and not a tidy 17 — and why
             the JOIN lessons have something real to teach.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Basketball and baseball are not covered yet. When they are, they will
-            be sourced and credited on this page the same way.
-          </p>
+          {COMING_SOON && (
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+              {COMING_SOON} The data they will run on is listed above.
+            </p>
+          )}
         </section>
 
         <div className="mt-10 flex flex-wrap gap-3 border-t border-panel-border pt-6">
@@ -258,6 +263,7 @@ function InventedDataset({
   downloads,
   practice,
   credit,
+  soon = false,
 }: {
   id: string;
   title: string;
@@ -267,10 +273,15 @@ function InventedDataset({
   practice: string;
   /** A real source's attribution, shown in full under the intro. */
   credit?: string;
+  /** A sport that isn't open yet: listed and labelled, with nothing to press. */
+  soon?: boolean;
 }) {
   return (
     <section id={id} className="mt-10 scroll-mt-20">
-      <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
+      <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-xl font-bold text-ink">
+        {title}
+        {soon && <SoonTag />}
+      </h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-soft">{intro}</p>
       {credit && <p className="mt-2 border-l-2 border-ice/60 pl-3 text-[13px] leading-relaxed text-ink">{credit}</p>}
       <div className="mt-4 space-y-2">
@@ -292,6 +303,7 @@ function InventedDataset({
           </div>
         ))}
       </div>
+      {!soon && (
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
           href={practice}
@@ -310,6 +322,7 @@ function InventedDataset({
           </a>
         ))}
       </div>
+      )}
     </section>
   );
 }

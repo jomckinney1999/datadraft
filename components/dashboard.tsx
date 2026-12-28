@@ -44,7 +44,7 @@ import {
 } from "@/lib/study-paths";
 import QotdCard from "@/components/qotd-card";
 import SportPicker, { SportOnly } from "@/components/sport-picker";
-import { SPORT_IDS, type Sport } from "@/lib/sport";
+import { LIVE_SPORTS, type Sport } from "@/lib/sport";
 import DuelCard from "@/components/duel-card";
 import { TourButton } from "@/components/welcome-tour";
 import PlayerMark from "@/components/player-mark";
@@ -78,8 +78,8 @@ export default function Dashboard({
    * progress (2026-10-06). */
   arts: { duel: ReactNode; useCases: UseCaseArts; courses: Record<string, ReactNode> };
   qotd: Question;
-  /** Today's SQL question in each sport; the chosen sport's card shows. */
-  qotdBySport: Record<Sport, Question>;
+  /** Today's SQL question in each open sport; the chosen sport's card shows. */
+  qotdBySport: Partial<Record<Sport, Question>>;
   day: string;
   /** Counted on the server, so the bank isn't bundled to print one number. */
   questionCount: number;
@@ -282,12 +282,12 @@ export default function Dashboard({
           </h2>
           <div className="mt-3 space-y-3">
             <SportPicker month={Number(day.slice(5, 7))} label="Your sport" compact />
-            {SPORT_IDS.map((sp) => (
+            {LIVE_SPORTS.map((sp) => (
               <SportOnly key={sp} sport={sp}>
-                <QotdCard question={qotdBySport[sp]} day={day} done={qotdDone} streak={liveQotdStreak(progress, day)} hydrated={hydrated} variant="compact" />
+                <QotdCard question={qotdBySport[sp] ?? qotd} day={day} done={qotdDone} streak={liveQotdStreak(progress, day)} hydrated={hydrated} variant="compact" />
               </SportOnly>
             ))}
-            {SPORT_IDS.map((sp) => (
+            {LIVE_SPORTS.map((sp) => (
               <SportOnly key={sp} sport={sp}>
                 <DuelCard day={day} compact art={arts.duel} sport={sp} />
               </SportOnly>

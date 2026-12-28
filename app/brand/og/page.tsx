@@ -3,6 +3,7 @@ import FieldBackdrop from "@/components/field-backdrop";
 import Coach from "@/components/coach";
 import { Football } from "@/components/art-kit";
 import { Baseball, Basketball } from "@/components/ball-props";
+import { LIVE_LEAGUES } from "@/lib/sport";
 
 /**
  * The site's link preview (og:image), drawn from the site's own parts and
@@ -47,7 +48,7 @@ export default function OgCard() {
           <p className="mt-8 font-mono text-[17px] font-bold uppercase tracking-[0.16em] text-gold">
             SQL · Python · Excel · R
           </p>
-          <p className="mt-2 text-[26px] text-ink-soft">Daily questions on real NFL, MLB and NBA data</p>
+          <p className="mt-2 text-[26px] text-ink-soft">Daily questions on real {LIVE_LEAGUES} data</p>
         </div>
 
         <div className="relative h-full flex-1">

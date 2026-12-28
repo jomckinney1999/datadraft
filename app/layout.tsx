@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+import { LIVE_SPORTS } from "@/lib/sport";
 import { SITE_CARD, SITE_DESCRIPTION, SITE_OPEN_GRAPH, SITE_TITLE } from "@/lib/site-meta";
 import SiteAnalytics from "@/components/site-analytics";
 import ErrorReporter from "@/components/error-reporter";
@@ -61,14 +62,15 @@ export const viewport: Viewport = {
 /**
  * The chosen sport (components/sport-picker.tsx), on <html> before first
  * paint, so every page's per-sport content and the picker are right in the
- * server's HTML. Read from the same key as lib/sport.ts (SPORT_KEY). The
+ * server's HTML. Read from the same key as lib/sport.ts (SPORT_KEY), and a
+ * sport that's locked (not in LIVE_SPORTS) counts as no choice. The
  * minimal look (lib/look.ts, LOOK_KEY) rides along for the same reason.
  */
 const SPORT_SCRIPT = `
 (function(){try{
 var s=localStorage.getItem("sqlsports.sport.v1");
 var d=document.documentElement;d.setAttribute("data-sport-ready","");
-if(s==="nfl"||s==="mlb"||s==="nba")d.setAttribute("data-sport",s);
+if(${JSON.stringify(LIVE_SPORTS)}.indexOf(s)>-1)d.setAttribute("data-sport",s);
 if(localStorage.getItem("sqlsports.look.v1")==="minimal")d.setAttribute("data-look","minimal");
 }catch(e){}})();
 `;

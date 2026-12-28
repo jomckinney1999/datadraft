@@ -42,7 +42,7 @@ import type { FnTest } from "@/lib/fn-tests";
 import { FACTS } from "@/lib/lesson-facts.generated";
 import { WEEKLY_2024 } from "@/lib/question-frames.generated";
 import { isLeagueOnly } from "@/lib/practice-schemas";
-import { sportOfTables, type Sport } from "@/lib/sport";
+import { isSportLive, sportOfTables, type Sport } from "@/lib/sport";
 import { SPORT_QUESTIONS } from "@/lib/questions-sports";
 import { PYTHON_QUESTIONS, type PythonArt } from "@/lib/questions-python";
 
@@ -7154,7 +7154,15 @@ ORDER BY player;`,
   ...PYTHON_QUESTIONS,
 ];
 
-export const QUESTION_COUNT = QUESTIONS.length;
+/**
+ * The questions a visitor can open: every one whose sport is live
+ * (LIVE_SPORTS in lib/sport.ts). Lists, counts, search, the sitemap and
+ * "next question" read this; the rotations and the verifier read QUESTIONS,
+ * so a locked sport's daily keeps its place in the queue.
+ */
+export const LIVE_QUESTIONS: Question[] = QUESTIONS.filter((q) => isSportLive(sportOfTables(q.tables)));
+
+export const QUESTION_COUNT = LIVE_QUESTIONS.length;
 
 export function getQuestion(id: string): Question | undefined {
   return QUESTIONS.find((q) => q.id === id);
@@ -7203,6 +7211,11 @@ function dailyStride(n: number): number {
 
 export function questionsIn(lang: QuestionLang): Question[] {
   return QUESTIONS.filter((q) => q.lang === lang);
+}
+
+/** The ones a visitor can open in a language (see LIVE_QUESTIONS). */
+export function liveQuestionsIn(lang: QuestionLang): Question[] {
+  return LIVE_QUESTIONS.filter((q) => q.lang === lang);
 }
 
 /**

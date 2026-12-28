@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import { REPO_URL, SUPPORT_EMAIL, feedbackHref } from "@/lib/site";
+import { LIVE_LEAGUES } from "@/lib/sport";
 
 const COLUMNS = [
   {
@@ -69,8 +70,8 @@ export default function SiteFooter() {
               Data<span className="text-turf">Draft</span>
             </p>
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-soft">
-              LeetCode for sports data. SQL, Python, R and Excel on real NFL,
-              MLB and NBA seasons — a new question every day, courses that run
+              LeetCode for sports data. SQL, Python, R and Excel on real{" "}
+              {LIVE_LEAGUES} seasons — a new question every day, courses that run
               your code, projects worth your name.
             </p>
             <p className="mt-4 font-mono text-[10px] uppercase tracking-widest text-ink-muted">

@@ -20,12 +20,17 @@
  * question, the bank, faces, and the nav, whose football-only games and
  * builds (`nflOnly` in lib/nav.ts) step aside on the baseball and basketball
  * sites rather than sit there as football in a baseball fan's menu.
+ *
+ * Sports that aren't open yet (LIVE_SPORTS in lib/sport.ts) are listed greyed
+ * out with "Coming soon". With only one open there's nothing to choose, so
+ * the first-visit screen isn't rendered at all.
  */
 
 import { useEffect, useRef, useState } from "react";
 import SportIcon from "@/components/sport-icon";
 import { CALL } from "@/components/sport-picker";
-import { SPORTS, readSport, saveSport, type Sport } from "@/lib/sport";
+import { LockPane, SoonTag } from "@/components/coming-soon";
+import { MANY_SPORTS, SPORTS, isSportLive, readSport, saveSport, type Sport } from "@/lib/sport";
 import { playSfx } from "@/lib/sfx";
 
 function choose(s: Sport) {
@@ -83,19 +88,27 @@ export function SportSwitcher({ className = "" }: { className?: string }) {
                 <button
                   type="button"
                   data-sport={s.id}
+                  disabled={!isSportLive(s.id)}
+                  data-locked={isSportLive(s.id) ? undefined : true}
+                  aria-label={isSportLive(s.id) ? undefined : `${s.label}, coming soon`}
                   onClick={() => {
                     choose(s.id);
                     setOpen(false);
                   }}
-                  className="sport-tile flex w-full items-center gap-2.5 rounded-xl border-2 px-2.5 py-2 text-left"
+                  className="sport-tile relative flex w-full items-center gap-2.5 rounded-xl border-2 px-2.5 py-2 text-left"
                 >
                   <SportIcon sport={s.id} className="h-7 w-7" />
                   <span className="min-w-0">
                     <span className="block font-display text-sm font-bold text-ink">{s.label}</span>
-                    <span className="block font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-                      {s.league} · {s.season}
-                    </span>
+                    {isSportLive(s.id) ? (
+                      <span className="block font-mono text-[9px] uppercase tracking-wider text-ink-muted">
+                        {s.league} · {s.season}
+                      </span>
+                    ) : (
+                      <SoonTag />
+                    )}
                   </span>
+                  {!isSportLive(s.id) && <LockPane />}
                 </button>
               </li>
             ))}
@@ -107,6 +120,7 @@ export function SportSwitcher({ className = "" }: { className?: string }) {
 }
 
 export function SportGate() {
+  if (!MANY_SPORTS) return null;
   return (
     <div className="sport-gate" role="dialog" aria-modal="true" aria-labelledby="sport-gate-title">
       <div className="sport-gate-card surface w-full max-w-2xl rounded-3xl border border-panel-border bg-panel p-6 text-center sm:p-8">
@@ -123,15 +137,23 @@ export function SportGate() {
             <button
               key={s.id}
               type="button"
+              disabled={!isSportLive(s.id)}
+              data-locked={isSportLive(s.id) ? undefined : true}
+              aria-label={isSportLive(s.id) ? undefined : `${s.label}, coming soon`}
               onClick={() => choose(s.id)}
-              className="sport-gate-pick group flex flex-row items-center gap-3 rounded-2xl border-2 border-panel-border bg-night/40 p-4 text-left transition-colors hover:border-gold sm:flex-col sm:text-center"
+              className="sport-gate-pick group relative flex flex-row items-center gap-3 rounded-2xl border-2 border-panel-border bg-night/40 p-4 text-left transition-colors hover:border-gold sm:flex-col sm:text-center"
             >
               <SportIcon sport={s.id} className="h-12 w-12 transition-transform group-hover:-translate-y-0.5 sm:h-16 sm:w-16" />
               <span className="min-w-0">
                 <span className="block font-display text-lg font-bold text-ink">{s.label}</span>
                 <span className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">{s.league}</span>
-                <span className="mt-1 block text-xs leading-snug text-ink-muted">{s.blurb}</span>
+                {isSportLive(s.id) ? (
+                  <span className="mt-1 block text-xs leading-snug text-ink-muted">{s.blurb}</span>
+                ) : (
+                  <SoonTag />
+                )}
               </span>
+              {!isSportLive(s.id) && <LockPane />}
             </button>
           ))}
         </div>

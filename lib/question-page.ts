@@ -6,8 +6,8 @@
  */
 
 import { createElement } from "react";
-import { QUESTIONS, isDailyQuestion, leagueDay, questionOfTheDay, questionsIn, schemaFor, type Question } from "@/lib/questions";
-import { SPORT_IDS, sportOfTables, type Sport } from "@/lib/sport";
+import { QUESTIONS, isDailyQuestion, leagueDay, liveQuestionsIn, questionOfTheDay, schemaFor, type Question } from "@/lib/questions";
+import { LIVE_SPORTS, sportOfTables, type Sport } from "@/lib/sport";
 import { TOPICS, topicsOf } from "@/lib/topics";
 import { questionIsFree } from "@/lib/pass-gates";
 import { hintLadder } from "@/lib/hint-ladder";
@@ -42,7 +42,7 @@ export function workspaceProps(question: Question) {
   // "Next" stays inside the language you are already working in. Throwing
   // someone from a SQL question straight into a 30 MB R download because it
   // happened to be the next array entry is not a next question, it is an exit.
-  const pool = questionsIn(question.lang);
+  const pool = liveQuestionsIn(question.lang);
   const index = pool.findIndex((q) => q.id === question.id);
   const next = pool[(index + 1) % pool.length];
   const prev = pool[(index - 1 + pool.length) % pool.length];
@@ -55,7 +55,7 @@ export function workspaceProps(question: Question) {
     // page moves to that sport's daily rather than changing nothing.
     sportDailies:
       isQotd && question.lang === "sql"
-        ? (Object.fromEntries(SPORT_IDS.map((sp) => [sp, questionOfTheDay(day, "sql", sp).id])) as Record<Sport, string>)
+        ? (Object.fromEntries(LIVE_SPORTS.map((sp) => [sp, questionOfTheDay(day, "sql", sp).id])) as Partial<Record<Sport, string>>)
         : null,
     day,
     prevDay: previousDay(day),

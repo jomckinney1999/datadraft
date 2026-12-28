@@ -10,7 +10,8 @@
 import { COURSES } from "@/lib/courses";
 import { INTERVIEW_CASES } from "@/lib/interview-cases";
 import { liveProjects } from "@/lib/projects";
-import { LANG_LABEL, QUESTIONS } from "@/lib/questions";
+import { LANG_LABEL, LIVE_QUESTIONS } from "@/lib/questions";
+import { isSportLive } from "@/lib/sport";
 import { NAV } from "@/lib/nav";
 import { EXCEL_GUIDE, GUIDES_BASE, PANDAS_GUIDE, PATTERN_GUIDES, TOPIC_GUIDES } from "@/lib/pattern-guides";
 import { TOPICS } from "@/lib/topics";
@@ -74,7 +75,7 @@ export const SEARCH_INDEX: SearchHit[] = (() => {
     }
   }
 
-  const questions = QUESTIONS.map((q) =>
+  const questions = LIVE_QUESTIONS.map((q) =>
     hit(
       "question",
       `/questions/${q.id}`,
@@ -112,8 +113,12 @@ export const SEARCH_INDEX: SearchHit[] = (() => {
     hit("guide", g.href, g.h1, "Interview guide with answers and practice", `${g.href.replace(/[/-]/g, " ")} ${g.metaDescription} ${g.mistakes.map((m) => `${m.title} ${m.body}`).join(" ")}`),
   );
   const filters = [
-    hit("topic", "/questions?sport=mlb", "Baseball questions", "SQL on real MLB games and box scores", "mlb baseball"),
-    hit("topic", "/questions?sport=nba", "Basketball questions", "SQL on real NBA games and box scores", "nba basketball hoops"),
+    isSportLive("mlb")
+      ? hit("topic", "/questions?sport=mlb", "Baseball questions", "SQL on real MLB games and box scores", "mlb baseball")
+      : hit("topic", "/data#mlb", "Baseball", "Coming soon. The data it will run on", "mlb baseball"),
+    isSportLive("nba")
+      ? hit("topic", "/questions?sport=nba", "Basketball questions", "SQL on real NBA games and box scores", "nba basketball hoops")
+      : hit("topic", "/data#nba", "Basketball", "Coming soon. The data it will run on", "nba basketball hoops"),
     hit("topic", "/questions?lang=python", "Python questions", "pandas and core Python, graded in your browser", "python pandas"),
     hit("topic", "/questions?lang=r", "R questions", "dplyr in your browser", "r dplyr tidyverse"),
     hit("topic", "/questions?lang=excel", "Excel questions", "Real formulas, graded on the value", "excel spreadsheet formula vlookup xlookup"),

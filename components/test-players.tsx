@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { QUESTIONS } from "@/lib/questions";
 import { LIVE_LESSONS } from "@/lib/lesson-index.generated";
-import { sportOfTables } from "@/lib/sport";
+import { isSportLive, sportOfTables } from "@/lib/sport";
 import { leagueDay } from "@/lib/league-day";
 import {
   PERSONAS,
@@ -99,7 +99,7 @@ export default function TestPlayers() {
         Start as a persona
       </p>
       <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {PERSONAS.map((p) => (
+        {PERSONAS.filter((p) => !p.sport || isSportLive(p.sport)).map((p) => (
           <li
             key={p.id}
             className="flex flex-col rounded-xl border border-panel-border bg-night/40 p-4"

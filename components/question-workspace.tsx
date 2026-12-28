@@ -224,7 +224,7 @@ export default function QuestionWorkspace({
   tables: { table: string; columns: string[] }[];
   isQotd: boolean;
   /** Today's SQL daily per sport, when this question is one of them. */
-  sportDailies?: Record<Sport, string> | null;
+  sportDailies?: Partial<Record<Sport, string>> | null;
   /** A friend's daily result, from a /questions/<id>/vs/<n>-<tries> link. */
   challenge?: DailyResult | null;
   /** Solvable without the Season Pass (lib/pass-gates.ts). */

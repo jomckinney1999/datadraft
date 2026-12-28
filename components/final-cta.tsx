@@ -11,7 +11,7 @@
  */
 
 import { SportOnly } from "@/components/sport-picker";
-import type { Sport } from "@/lib/sport";
+import { LIVE_LEAGUES, MANY_SPORTS, type Sport } from "@/lib/sport";
 import Coach from "@/components/coach";
 import StickerLink from "@/components/sticker-cta";
 import WaitlistForm from "@/components/waitlist-form";
@@ -36,8 +36,8 @@ export default function FinalCta({ doors }: { doors: { sport: Sport; id: string 
         </h2>
         <p className="reveal mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg">
           Today&apos;s question is waiting and it doesn&apos;t need an
-          account. Ninety seconds from now you&apos;ll have run real SQL on a
-          real season of the sport you picked.
+          account. Ninety seconds from now you&apos;ll have run real SQL on{" "}
+          {MANY_SPORTS ? "a real season of the sport you picked" : `real ${LIVE_LEAGUES} stats`}.
         </p>
         <div className="reveal mt-8 flex flex-wrap items-center justify-center gap-4">
           {doors.map((d) => (

@@ -18,6 +18,7 @@
  */
 
 import { ImageResponse } from "next/og";
+import { LIVE_LEAGUES } from "@/lib/sport";
 import { OG, OG_SIZE, OgFrame, ogFonts } from "@/lib/og";
 
 export const runtime = "edge";
@@ -144,7 +145,7 @@ export async function GET(req: Request) {
 
   return new ImageResponse(
     (
-      <OgFrame tagline="SQL · Python · Excel · R on real NFL, MLB and NBA data">
+      <OgFrame tagline={`SQL · Python · Excel · R on real ${LIVE_LEAGUES} data`}>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <span style={{ fontSize: 30, color: OG.gold, letterSpacing: 4 }}>LEETCODE FOR FOOTBALL DATA</span>
           <span style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.05, marginTop: 12 }}>

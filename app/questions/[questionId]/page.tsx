@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import QuestionArt from "@/components/question-art";
 import QuestionWorkspace from "@/components/question-workspace";
+import SportLocked from "@/components/sport-locked";
 import { QUESTIONS, getQuestion } from "@/lib/questions";
 import { workspaceProps } from "@/lib/question-page";
 import { LANG_LABEL } from "@/lib/question-meta";
-import { sportOfTables } from "@/lib/sport";
+import { SITE_OPEN_GRAPH } from "@/lib/site-meta";
+import { isSportLive, sportInfo, sportOfTables } from "@/lib/sport";
 
 export const revalidate = 3600;
 
@@ -19,6 +22,11 @@ export async function generateMetadata({ params: paramsIn }: { params: Promise<{
   // Titles repeat across languages and sports (Biggest Jump in Python and
   // R, Blowout in the NFL and NBA), so the other one says which it is.
   const sport = sportOfTables(q.tables);
+  // A sport that isn't open yet: say so, and keep it out of search until it is.
+  if (!isSportLive(sport)) {
+    const title = `${sportInfo(sport).label} is coming soon — DataDraft`;
+    return { title, robots: { index: false }, openGraph: { ...SITE_OPEN_GRAPH, title, url: "./" } };
+  }
   const tag = sport !== "nfl" ? sport.toUpperCase() : q.lang !== "sql" ? LANG_LABEL[q.lang] : "";
   const title = `${q.title}${tag ? ` (${tag})` : ""} — DataDraft`;
   // The ask is one plain sentence of at most 160 characters (the verifier
@@ -46,5 +54,15 @@ export default async function QuestionPage({ params: paramsIn }: { params: Promi
   const params = await paramsIn;
   const question = getQuestion(params.questionId);
   if (!question) notFound();
+  const sport = sportOfTables(question.tables);
+  if (!isSportLive(sport)) {
+    return (
+      <SportLocked
+        sport={sport}
+        what={`“${question.title}”`}
+        art={<QuestionArt art={question.art} className="absolute inset-0 h-full w-full" />}
+      />
+    );
+  }
   return <QuestionWorkspace {...workspaceProps(question)} />;
 }

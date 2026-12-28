@@ -7,7 +7,7 @@
  */
 import { readFileSync } from "node:fs";
 
-const CSS = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const CSS = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8").replaceAll("\r\n", "\n");
 
 /** Pull the "r g b" triplets out of one :root block. */
 function themeTokens(startMarker) {

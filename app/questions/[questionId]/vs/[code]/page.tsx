@@ -13,12 +13,12 @@
  */
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import QuestionWorkspace from "@/components/question-workspace";
 import { LANG_LABEL, getQuestion } from "@/lib/questions";
 import { workspaceProps } from "@/lib/question-page";
 import { parseDailyResult } from "@/lib/daily-share";
-import { sportInfo, sportOfTables } from "@/lib/sport";
+import { isSportLive, sportInfo, sportOfTables } from "@/lib/sport";
 
 export const revalidate = 3600;
 
@@ -54,5 +54,7 @@ export default async function ChallengePage({ params: paramsIn }: { params: Prom
   const params = await paramsIn;
   const question = getQuestion(params.questionId);
   if (!question) notFound();
+  // A challenge on a sport that isn't open yet: the question's own page says so.
+  if (!isSportLive(sportOfTables(question.tables))) redirect(`/questions/${question.id}`);
   return <QuestionWorkspace {...workspaceProps(question)} challenge={parseDailyResult(params.code)} />;
 }

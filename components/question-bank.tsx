@@ -49,7 +49,7 @@ import PrepArt, { hasPrepArt } from "@/components/prep-art";
 import { FACTS } from "@/lib/lesson-facts.generated";
 import { DATASETS, datasetOf, type DatasetId } from "@/lib/practice-schemas";
 import SportPicker, { SportOnly } from "@/components/sport-picker";
-import { SPORT_IDS, isSport, readSport, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
+import { LIVE_LEAGUES, LIVE_SPORTS, MANY_SPORTS, isSportLive, readSport, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
 
 type LangFilter = "all" | QuestionLang;
 
@@ -136,6 +136,8 @@ function MinDaily({ q, n, done }: { q: Pick<Question, "id" | "title" | "difficul
 
 /** What the list shows for one question: no key, prelude or hints. */
 export type BankItem = Pick<Question, "id" | "title" | "lang" | "difficulty" | "tier" | "tags" | "tables" | "prompt" | "ask"> & {
+  /** Its place in the whole bank, which stays put when a sport opens. */
+  n: number;
   art: QuestionArtId;
   /** LeetCode-style topics, worked out on the server (lib/topics.ts). */
   topics: TopicId[];
@@ -161,8 +163,8 @@ export default function QuestionBank({
   list: BankItem[];
   /** Today's question in each language, for the card. */
   dailies: Record<QuestionLang, Question>;
-  /** Today's SQL question in each sport: the SQL slot shows the chosen sport's. */
-  sportDailies: Record<Sport, Question>;
+  /** Today's SQL question in each open sport: the SQL slot shows the chosen sport's. */
+  sportDailies: Partial<Record<Sport, Question>>;
   /** This month in league time, for the picker's "In season". */
   month: number;
   /** ?sport=mlb: opens the list on that sport. */
@@ -195,7 +197,7 @@ export default function QuestionBank({
    * (remembered per browser), and "All sports" shows everything without
    * changing that choice. Before anyone chooses, it's all of them.
    */
-  const [sport, setSport] = useState<Sport | "all">(isSport(initialSport) ? initialSport : "all");
+  const [sport, setSport] = useState<Sport | "all">(isSportLive(initialSport) ? initialSport : "all");
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
   /** Only the questions saved for later. */
   const [savedOnly, setSavedOnly] = useState(false);
@@ -251,7 +253,7 @@ export default function QuestionBank({
   useEffect(() => {
     const on = (e: Event) => {
       const next = (e as CustomEvent<Sport>).detail;
-      if (isSport(next)) setSport(next);
+      if (isSportLive(next)) setSport(next);
     };
     window.addEventListener("datadraft:sport", on);
     return () => window.removeEventListener("datadraft:sport", on);
@@ -266,7 +268,7 @@ export default function QuestionBank({
     setSaved(new Set(savedIds()));
     setStarted(draftIds());
     setHydrated(true);
-    if (!isSport(initialSport)) {
+    if (!isSportLive(initialSport)) {
       const chosen = readSport();
       if (chosen) setSport(chosen);
     } else {
@@ -327,7 +329,7 @@ export default function QuestionBank({
   // nothing to start. Which one shows is CSS on html[data-qlang] (qlangScript).
 
   /** A stable number per question, LeetCode-style: its place in the bank. */
-  const numberOf = useMemo(() => new Map(list.map((q, i) => [q.id, i + 1])), [list]);
+  const numberOf = useMemo(() => new Map(list.map((q) => [q.id, q.n])), [list]);
 
   /** Every filter but the topic, so the topic row can count what each would leave. */
   const passes = (q: BankItem) => {
@@ -370,7 +372,9 @@ export default function QuestionBank({
             Questions
           </h1>
           <p data-min-hide className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-            SQL on real NFL, MLB and NBA data; Python, R and Excel on the NFL.
+            {MANY_SPORTS
+              ? `SQL on real ${LIVE_LEAGUES} data; Python, R and Excel on the NFL.`
+              : `SQL, Python, R and Excel on real ${LIVE_LEAGUES} data.`}{" "}
             One problem at a time, and a wrong answer costs nothing.
           </p>
           <div className="mt-3 flex items-center justify-center gap-2">
@@ -403,17 +407,17 @@ export default function QuestionBank({
                   chosen sport's (CSS on html[data-sport], set before first
                   paint). Python, R and Excel are football for now. */}
               {l === "sql" ? (
-                (Object.keys(sportDailies) as Sport[]).map((sp) => (
+                (Object.entries(sportDailies) as [Sport, Question][]).map(([sp, daily]) => (
                   <div key={sp} data-qotd-sport={sp}>
-                    <MinDaily q={sportDailies[sp]} n={numberOf.get(sportDailies[sp].id)} done={qotdDone} />
+                    <MinDaily q={daily} n={numberOf.get(daily.id)} done={qotdDone} />
                     <div data-min-hide>
                     <QotdCard
-                      question={sportDailies[sp]}
+                      question={daily}
                       day={day}
                       done={qotdDone}
                       streak={liveQotdStreak(progress, day)}
                       hydrated={hydrated}
-                      art={<QuestionArt art={sportDailies[sp].art} className="qotd-hero-art" />}
+                      art={<QuestionArt art={daily.art} className="qotd-hero-art" />}
                     />
                     </div>
                   </div>
@@ -443,7 +447,7 @@ export default function QuestionBank({
               row: the Draft Room and the other games are in the Questions
               menu, and two big cards here pushed the bank off the screen. */}
           <div className="mt-4" data-min-hide>
-            {SPORT_IDS.map((sp) => (
+            {LIVE_SPORTS.map((sp) => (
               <SportOnly key={sp} sport={sp}>
                 <DuelCard day={day} compact sport={sp} art={<QuestionArt art="scale" className="h-full w-full" />} />
               </SportOnly>

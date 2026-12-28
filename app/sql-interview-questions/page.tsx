@@ -8,7 +8,7 @@ import { EXCEL_GUIDE, GUIDES_BASE, PANDAS_GUIDE, TOPIC_GUIDES, guideForPattern }
 import { WAREHOUSE_NOTES, WAREHOUSE_NOTES_PATH } from "@/lib/warehouse-dialects";
 import QuestionArt from "@/components/question-art";
 import { datasetOf } from "@/lib/practice-schemas";
-import { QUESTIONS, questionOfTheDay, leagueDay } from "@/lib/questions";
+import { QUESTIONS, liveQuestionsIn, questionOfTheDay, leagueDay } from "@/lib/questions";
 import { PAYWALL_LIVE } from "@/lib/season-pass";
 import { SITE_URL } from "@/lib/site";
 
@@ -21,7 +21,7 @@ import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
-const SQL_COUNT = QUESTIONS.filter((q) => q.lang === "sql").length;
+const SQL_COUNT = liveQuestionsIn("sql").length;
 const TITLE = "SQL Interview Questions, with Answers: the 9 Patterns Analyst Screens Test";
 const DESCRIPTION = `The nine SQL patterns data analyst interviews keep testing, each with the shape of the answer, the mistakes interviewers watch for, a worked example and practice questions you run in your browser. ${SQL_COUNT} SQL questions on real NFL data.`;
 

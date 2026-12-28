@@ -3,7 +3,7 @@ import QuestionBank, { type BankItem, type BankPattern } from "@/components/ques
 import { QUESTIONS, leagueDay, questionOfTheDay, type Question, type QuestionLang } from "@/lib/questions";
 import { PATTERNS, questionsFor } from "@/lib/interview-patterns";
 import { topicsOf } from "@/lib/topics";
-import { SPORT_IDS, type Sport } from "@/lib/sport";
+import { LIVE_LEAGUES, LIVE_SPORTS, MANY_SPORTS, isSportLive, sportOfTables, type Sport } from "@/lib/sport";
 
 const LANGS: QuestionLang[] = ["sql", "python", "r", "excel"];
 
@@ -15,7 +15,7 @@ function forCard(q: Question): Question {
 export const metadata: Metadata = {
   title: "Questions — DataDraft",
   description:
-    "LeetCode-style SQL, Python, R and Excel problems on real NFL, MLB and NBA data, plus practice databases for the store and app schemas interviews use. A new Question of the Day for every sport and language."
+    `LeetCode-style SQL, Python, R and Excel problems on real ${LIVE_LEAGUES} data, plus practice databases for the store and app schemas interviews use. A new Question of the Day for every ${MANY_SPORTS ? "sport and language" : "language"}.`,
 };
 
 // The day's question changes at midnight Eastern, so the page can't be baked
@@ -31,12 +31,14 @@ export default async function QuestionsPage({ searchParams: searchParamsIn }: Pr
   const day = leagueDay();
   // Worked out here and passed down, so the page's JavaScript carries a
   // list, not the bank (2026-10-06).
-  const list: BankItem[] = QUESTIONS.map(({ id, title, lang, difficulty, tier, tags, tables, art, prompt, ask, expected }) => ({
-    id, title, lang, difficulty, tier, tags, tables, art, prompt, ask,
+  // Numbered by place in the whole bank, then the locked sports taken out,
+  // so a question's number doesn't change the day a sport opens.
+  const list: BankItem[] = QUESTIONS.map((q, i) => ({ ...q, n: i + 1 })).filter((q) => isSportLive(sportOfTables(q.tables))).map(({ n, id, title, lang, difficulty, tier, tags, tables, art, prompt, ask, expected }) => ({
+    n, id, title, lang, difficulty, tier, tags, tables, art, prompt, ask,
     topics: topicsOf({ lang, tags, expected, title, ask }),
   }));
   const dailies = Object.fromEntries(LANGS.map((l) => [l, forCard(questionOfTheDay(day, l))])) as Record<QuestionLang, Question>;
-  const sportDailies = Object.fromEntries(SPORT_IDS.map((sp) => [sp, forCard(questionOfTheDay(day, "sql", sp))])) as Record<Sport, Question>;
+  const sportDailies = Object.fromEntries(LIVE_SPORTS.map((sp) => [sp, forCard(questionOfTheDay(day, "sql", sp))])) as Partial<Record<Sport, Question>>;
   const month = Number(day.slice(5, 7));
   const patterns: BankPattern[] = PATTERNS.map((p) => ({ id: p.id, name: p.name, asks: p.asks, ids: questionsFor(p).map((q) => q.id) }));
   return (

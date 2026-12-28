@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { leagueDay, questionOfTheDay } from "@/lib/questions";
-import { isSport } from "@/lib/sport";
+import { isSportLive } from "@/lib/sport";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -12,6 +12,6 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  */
 export default async function SportDailyPage({ params: paramsIn }: { params: Promise<{ sport: string }> }) {
   const params = await paramsIn;
-  const sport = isSport(params.sport) ? params.sport : "nfl";
+  const sport = isSportLive(params.sport) ? params.sport : "nfl";
   redirect(`/questions/${questionOfTheDay(leagueDay(), "sql", sport).id}`);
 }

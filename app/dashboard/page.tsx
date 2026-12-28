@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SPORT_IDS, type Sport } from "@/lib/sport";
+import { LIVE_SPORTS, type Sport } from "@/lib/sport";
 import Dashboard from "@/components/dashboard";
 import QuestionArt from "@/components/question-art";
 import CourseArt from "@/components/course-art";
@@ -7,7 +7,7 @@ import ProjectArt from "@/components/project-art";
 import PrepArt from "@/components/prep-art";
 import { COURSES } from "@/lib/courses";
 import { getLiveWeek } from "@/lib/live-nfl";
-import { QUESTIONS, leagueDay, questionOfTheDay, type Question } from "@/lib/questions";
+import { QUESTION_COUNT, leagueDay, questionOfTheDay, type Question } from "@/lib/questions";
 import { pathCatalog } from "@/lib/analyst-path-catalog";
 
 export const metadata: Metadata = {
@@ -34,9 +34,9 @@ export default async function DashboardPage() {
     <Dashboard
       live={live}
       qotd={questionOfTheDay(day)}
-      qotdBySport={Object.fromEntries(SPORT_IDS.map((sp) => [sp, questionOfTheDay(day, "sql", sp)])) as Record<Sport, Question>}
+      qotdBySport={Object.fromEntries(LIVE_SPORTS.map((sp) => [sp, questionOfTheDay(day, "sql", sp)])) as Partial<Record<Sport, Question>>}
       day={day}
-      questionCount={QUESTIONS.length}
+      questionCount={QUESTION_COUNT}
       catalog={pathCatalog()}
       arts={{
         duel: <QuestionArt art="scale" className="h-full w-full" />,

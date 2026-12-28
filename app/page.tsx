@@ -5,7 +5,7 @@ import SupportWidget from "@/components/support-widget";
 import QotdPanel from "@/components/qotd-panel";
 import SportPicker, { SportOnly } from "@/components/sport-picker";
 import SportsBackdrop from "@/components/sports-backdrop";
-import { SPORT_IDS, sportInfo, sportOfTables, type Sport } from "@/lib/sport";
+import { LIVE_LEAGUES, LIVE_SPORTS, MANY_SPORTS, isSportLive, sportInfo, sportOfTables } from "@/lib/sport";
 import { SPORT_FACTS } from "@/lib/sport-facts.generated";
 import QuestionArt from "@/components/question-art";
 import SuccessStories from "@/components/success-stories";
@@ -31,10 +31,10 @@ import PricingSection from "@/components/pricing-section";
 import FinalCta from "@/components/final-cta";
 import {
   LANG_LABEL,
-  QUESTIONS,
+  LIVE_QUESTIONS,
   leagueDay,
   frontDoorQuestion,
-  questionsIn,
+  liveQuestionsIn as questionsIn,
   schemaFor,
 } from "@/lib/questions";
 import { INTERVIEW_CASES } from "@/lib/interview-cases";
@@ -150,7 +150,7 @@ export default async function Home() {
   // Step 1 is choosing a sport (2026-12-05), so each sport has its own easy
   // question, and CSS on html[data-sport] shows the chosen one (no flash, no
   // swap after hydration). Football is what shows before anyone chooses.
-  const doors = SPORT_IDS.map((sport) => ({ sport, ...frontDoorQuestion(day, sport) }));
+  const doors = LIVE_SPORTS.map((sport) => ({ sport, ...frontDoorQuestion(day, sport) }));
   const month = Number(day.slice(5, 7));
   // Never throws: null when nflverse is unreachable, and the strip hides.
   const live = await getLiveWeek();
@@ -166,17 +166,21 @@ export default async function Home() {
 
   // Each number is also a door: hover lights it, a click goes to the thing
   // it counts. Tones rotate so no two neighbours glow the same colour.
-  // Seasons and stat lines count all three sports. A "season" is one sport's
-  // year, so 2024 NFL and 2024 MLB are two; stat lines are player-games.
-  const sportCount = (s: Sport) => QUESTIONS.filter((q) => sportOfTables(q.tables) === s).length;
-  const seasonCount = FACTS.seasons.length + SPORT_FACTS.mlb.seasons.length + SPORT_FACTS.nba.seasons.length;
-  const statLines = FACTS.rows + SPORT_FACTS.mlb.statLines + SPORT_FACTS.nba.statLines;
+  // Seasons and stat lines count every open sport (LIVE_SPORTS). A "season"
+  // is one sport's year, so 2024 NFL and 2024 MLB are two; stat lines are
+  // player-games.
+  const others = (["mlb", "nba"] as const).filter((s) => isSportLive(s));
+  const bySport = LIVE_SPORTS.map(
+    (s) => `${LIVE_QUESTIONS.filter((q) => sportOfTables(q.tables) === s).length} ${sportInfo(s).label.toLowerCase()}`,
+  );
+  const seasonCount = others.reduce<number>((n, s) => n + SPORT_FACTS[s].seasons.length, FACTS.seasons.length);
+  const statLines = others.reduce<number>((n, s) => n + SPORT_FACTS[s].statLines, FACTS.rows);
 
   const PROOF: { value: number; label: string; note: string; href: string; tone: "turf" | "ice" | "gold" }[] = [
     {
-      value: QUESTIONS.length,
+      value: LIVE_QUESTIONS.length,
       label: "Questions",
-      note: `${sqlCount} SQL · ${questionsIn("python").length} Python · ${questionsIn("r").length} R · ${questionsIn("excel").length} Excel, across ${sportCount("nfl")} football, ${sportCount("mlb")} baseball and ${sportCount("nba")} basketball. Graded on what your code produces.`,
+      note: `${sqlCount} SQL · ${questionsIn("python").length} Python · ${questionsIn("r").length} R · ${questionsIn("excel").length} Excel${MANY_SPORTS ? ` (${bySport.join(", ")})` : ""}. Graded on what your code produces.`,
       href: "/questions",
       tone: "gold",
     },
@@ -204,14 +208,14 @@ export default async function Home() {
     {
       value: seasonCount,
       label: "Real seasons",
-      note: `NFL ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}, MLB ${SPORT_FACTS.mlb.seasons[0]}–${SPORT_FACTS.mlb.seasons.at(-1)}, NBA ${SPORT_FACTS.nba.seasons[0]} to ${SPORT_FACTS.nba.seasons.at(-1)}. Pinned so the answers hold still.`,
+      note: `NFL ${FACTS.seasons[0]} through week ${FACTS.latest.week} of ${FACTS.latest.season}${others.map((s) => `, ${sportInfo(s).league} ${SPORT_FACTS[s].seasons[0]} to ${SPORT_FACTS[s].seasons.at(-1)}`).join("")}. Pinned so the answers hold still.`,
       href: "/data",
       tone: "turf",
     },
     {
       value: statLines,
       label: "Stat lines",
-      note: "One per game a player actually played, in all three sports.",
+      note: "One per game a player actually played.",
       href: "/data",
       tone: "ice",
     },
@@ -279,8 +283,8 @@ export default async function Home() {
               Learn to code on the games you already follow:{" "}
               <span className="text-ink">SQL</span>,{" "}
               <span className="text-ink">Python</span> and{" "}
-              <span className="text-ink">Excel</span> on real NFL, MLB and
-              NBA stats. Pick your sport, solve today&apos;s question, then
+              <span className="text-ink">Excel</span> on real {LIVE_LEAGUES}{" "}
+              stats. {MANY_SPORTS ? "Pick your sport, solve" : "Solve"} today&apos;s question, then
               take the skills to work on Monday.
             </p>
 
@@ -425,7 +429,7 @@ export default async function Home() {
           <ChartYourLeague />
           <LiveWeekStrip live={live} />
         </div>
-        {(["mlb", "nba"] as const).map((sp) => (
+        {others.map((sp) => (
           <SportOnly key={sp} sport={sp}>
             <SportDataBand sport={sp} />
           </SportOnly>
@@ -462,7 +466,7 @@ export default async function Home() {
 
           <div className="sequence relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 sm:py-28">
             <p className="reveal inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-5 py-2 font-display text-lg font-bold text-gold shadow-[0_0_40px_-10px_rgb(var(--c-gold)/0.5)] sm:text-xl">
-              {QUESTIONS.length} hands-on questions
+              {LIVE_QUESTIONS.length} hands-on questions
             </p>
             <h2 className="reveal mx-auto mt-6 max-w-2xl font-display text-2xl font-bold leading-snug sm:text-4xl">
               <span className="text-sheen">Four languages</span>

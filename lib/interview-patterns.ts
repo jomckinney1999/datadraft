@@ -9,7 +9,7 @@
  * MIN_PER_PATTERN SQL questions: a pattern with one question isn't practice.
  */
 
-import { QUESTIONS, type Question } from "@/lib/questions";
+import { LIVE_QUESTIONS, type Question } from "@/lib/questions";
 
 export type Pattern = {
   id: string;
@@ -81,7 +81,7 @@ export const PATTERNS: Pattern[] = [
 
 export function questionsFor(pattern: Pattern): Question[] {
   const wanted = pattern.tags.map((t) => t.toLowerCase());
-  return QUESTIONS.filter((q) => q.lang === "sql" && q.tags.some((t) => wanted.includes(t.toLowerCase())));
+  return LIVE_QUESTIONS.filter((q) => q.lang === "sql" && q.tags.some((t) => wanted.includes(t.toLowerCase())));
 }
 
 export function patternOf(id: string): Pattern | undefined {

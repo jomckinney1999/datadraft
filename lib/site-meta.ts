@@ -1,3 +1,5 @@
+import { LIVE_LEAGUES } from "@/lib/sport";
+
 /**
  * The site's own title, description and link preview, in one place: the
  * root layout uses them for every page, and a page that sets its own
@@ -10,9 +12,8 @@
  * JPEG, so a link preview is one fast file. Re-shoot it when the look
  * changes; the per-question and per-game cards stay on /api/og/*.
  */
-export const SITE_TITLE = "DataDraft — SQL practice on real NFL, MLB and NBA data";
-export const SITE_DESCRIPTION =
-  "You already love sports. Put it to work: practice SQL, Python and Excel on real NFL, MLB and NBA stats, chart your own league, and take the skills to work.";
+export const SITE_TITLE = `DataDraft — SQL practice on real ${LIVE_LEAGUES} data`;
+export const SITE_DESCRIPTION = `You already love sports. Put it to work: practice SQL, Python and Excel on real ${LIVE_LEAGUES} stats, chart your own league, and take the skills to work.`;
 
 export const SITE_CARD = {
   url: "/brand/og-card.jpg",

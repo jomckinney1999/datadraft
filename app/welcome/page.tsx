@@ -12,7 +12,8 @@ import { TourButton } from "@/components/welcome-tour";
 import { COURSES } from "@/lib/courses";
 import { INTERVIEW_CASES } from "@/lib/interview-cases";
 import { liveProjects } from "@/lib/projects";
-import { QUESTION_COUNT, questionsIn } from "@/lib/questions";
+import { QUESTION_COUNT, liveQuestionsIn } from "@/lib/questions";
+import { LIVE_LEAGUES } from "@/lib/sport";
 import TransitionLink from "@/components/transition-link";
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ type Area = {
 };
 
 export default function WelcomePage() {
-  const sql = questionsIn("sql").length;
+  const sql = liveQuestionsIn("sql").length;
   const courses = COURSES.filter((c) => c.moduleId).length;
   const builds = liveProjects().length;
   const cases = INTERVIEW_CASES.length;
@@ -46,7 +47,7 @@ export default function WelcomePage() {
       label: "every day · 90 seconds",
       title: "Questions",
       art: <QuestionArt art="chalkboard" className="h-full w-full" />,
-      what: `${QUESTION_COUNT} problems on real NFL, MLB and NBA data (${sql} of them SQL, plus Python, Excel and R). Each is a situation, a table or two, and a result to produce. Graded on your result, not your wording, so any correct query passes.`,
+      what: `${QUESTION_COUNT} problems on real ${LIVE_LEAGUES} data (${sql} of them SQL, plus Python, Excel and R). Each is a situation, a table or two, and a result to produce. Graded on your result, not your wording, so any correct query passes.`,
       bullets: [
         { name: "Question of the Day", href: "/questions", note: "One per language, the same for everyone. Solve one a day to build a streak." },
         { name: "Stat Duel", href: "/questions/duel", note: "Five head-to-heads a day on real numbers. No code; every answer shows the SQL that proves it." },

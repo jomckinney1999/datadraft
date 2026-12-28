@@ -12,11 +12,15 @@
  *
  * Pages that show different content per sport render each version and wrap
  * it in `data-sport-only`, so the swap is CSS too (see SportOnly below).
+ *
+ * A sport that isn't open yet (LIVE_SPORTS in lib/sport.ts) keeps its tile,
+ * greyed out under a "Coming soon" sticker, and the tile can't be pressed.
  */
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import SportIcon from "@/components/sport-icon";
-import { SPORTS, readSport, saveSport, type Sport } from "@/lib/sport";
+import { LockPane, SoonTag } from "@/components/coming-soon";
+import { MANY_SPORTS, SPORTS, isSportLive, readSport, saveSport, type Sport } from "@/lib/sport";
 import { playSfx } from "@/lib/sfx";
 
 /** What the switch shouts, and the sound it makes. */
@@ -74,7 +78,10 @@ export default function SportPicker({
     window.addEventListener("datadraft:sport", on);
     return () => window.removeEventListener("datadraft:sport", on);
   }, []);
-  const current = value ?? chosen;
+  // With one sport open, "All sports" is that sport: no such tile, and the
+  // open one reads as chosen.
+  const showAll = allowAll && MANY_SPORTS;
+  const current = (value === "all" && !showAll ? undefined : value) ?? chosen;
   // The last switch, for its moment; n remounts it so a quick second switch replays.
   const [fx, setFx] = useState<{ sport: Sport; n: number } | null>(null);
   const fxTimer = useRef<number | undefined>(undefined);
@@ -85,8 +92,8 @@ export default function SportPicker({
       {label && (
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-ink-muted">{label}</p>
       )}
-      <div role="group" aria-label="Sport" className={`mt-2 grid gap-2 ${allowAll ? "grid-cols-4 gap-1.5 sm:gap-2" : "grid-cols-3"}`}>
-        {allowAll && (
+      <div role="group" aria-label="Sport" className={`mt-2 grid gap-2 ${showAll ? "grid-cols-4 gap-1.5 sm:gap-2" : "grid-cols-3"}`}>
+        {showAll && (
           <button
             type="button"
             aria-pressed={current === "all"}
@@ -99,12 +106,26 @@ export default function SportPicker({
         )}
         {SPORTS.map((s) => {
           const inSeason = s.months.includes(month);
+          const shape = `sport-tile relative flex flex-col items-center gap-1 rounded-2xl border-2 text-center sm:flex-row sm:gap-2 sm:text-left ${compact ? "px-2 py-2" : showAll ? "px-1 py-2 sm:px-4 sm:py-3" : "px-2 py-2.5 sm:px-4 sm:py-3"}`;
+          const name = `block font-display font-bold leading-tight text-ink sm:text-base ${showAll ? "text-[12px] min-[360px]:text-[13px]" : "text-[14px]"}`;
+          if (!isSportLive(s.id)) {
+            return (
+              <button key={s.id} type="button" disabled data-locked aria-label={`${s.label}, coming soon`} className={shape}>
+                <SportIcon sport={s.id} />
+                <span className="min-w-0">
+                  <span className={name}>{s.label}</span>
+                  <SoonTag />
+                </span>
+                <LockPane />
+              </button>
+            );
+          }
           return (
             <button
               key={s.id}
               type="button"
               data-sport={s.id}
-              data-filter-off={allowAll && current === "all" ? true : undefined}
+              data-filter-off={showAll && current === "all" ? true : undefined}
               aria-pressed={current === s.id}
               onClick={() => {
                 if (current !== s.id) {
@@ -121,13 +142,13 @@ export default function SportPicker({
               data-fx={fx?.sport === s.id ? (fx.n % 2 ? "a" : "b") : undefined}
               // On a phone three tiles share 360px, so the icon sits over
               // the name; from sm up they sit side by side.
-              className={`sport-tile relative flex flex-col items-center gap-1 rounded-2xl border-2 text-center sm:flex-row sm:gap-2 sm:text-left ${compact ? "px-2 py-2" : allowAll ? "px-1 py-2 sm:px-4 sm:py-3" : "px-2 py-2.5 sm:px-4 sm:py-3"}`}
+              className={shape}
             >
               {fx?.sport === s.id && <SportFx key={fx.n} sport={s.id} />}
               <SportIcon sport={s.id} />
               <span className="min-w-0">
-                <span className={`block font-display font-bold leading-tight text-ink sm:text-base ${allowAll ? "text-[12px] min-[360px]:text-[13px]" : "text-[14px]"}`}>{s.label}</span>
-                <span className={`block whitespace-nowrap font-mono text-[9px] font-bold uppercase ${allowAll ? "tracking-normal sm:tracking-wider" : "tracking-wider"} ${inSeason ? "text-turf" : "text-ink-muted"}`}>
+                <span className={name}>{s.label}</span>
+                <span className={`block whitespace-nowrap font-mono text-[9px] font-bold uppercase ${showAll ? "tracking-normal sm:tracking-wider" : "tracking-wider"} ${inSeason ? "text-turf" : "text-ink-muted"}`}>
                   {inSeason ? "In season" : s.league}
                 </span>
               </span>

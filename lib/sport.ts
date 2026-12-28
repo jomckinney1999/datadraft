@@ -54,6 +54,40 @@ export const SPORTS: SportInfo[] = [
 
 export const SPORT_IDS: Sport[] = SPORTS.map((s) => s.id);
 
+/**
+ * The sports that are open (2026-12-24, the owner's call: baseball and
+ * basketball are locked, shown greyed out with "Coming soon", until they
+ * launch). **This list is the whole switch:** add "mlb" or "nba" back here
+ * and its tiles, dailies, questions, duel, search results, sitemap entries
+ * and the copy that names the leagues all come back. A locked sport's
+ * choice isn't thrown away; a browser that had picked baseball gets football
+ * until baseball opens, then baseball again.
+ */
+export const LIVE_SPORTS: Sport[] = ["nfl"];
+
+export function isSportLive(v: unknown): v is Sport {
+  return typeof v === "string" && (LIVE_SPORTS as string[]).includes(v);
+}
+
+/** There's a choice to make: hides "All sports" and the first-visit sport screen when there isn't. */
+export const MANY_SPORTS = LIVE_SPORTS.length > 1;
+
+/** "a", "a and b", "a, b and c". */
+function listOf(items: string[]): string {
+  return items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/** The open leagues, for copy: "NFL" today, "NFL, MLB and NBA" with all three. */
+export const LIVE_LEAGUES = listOf(SPORTS.filter((s) => isSportLive(s.id)).map((s) => s.league));
+
+/** "Baseball and basketball are coming soon.", or "" when nothing is locked. */
+export const COMING_SOON = (() => {
+  const locked = SPORTS.filter((s) => !isSportLive(s.id)).map((s) => s.label.toLowerCase());
+  if (!locked.length) return "";
+  const names = listOf(locked);
+  return `${names[0].toUpperCase()}${names.slice(1)} ${locked.length > 1 ? "are" : "is"} coming soon.`;
+})();
+
 /** The choice, per browser. Read before first paint by the inline script in app/layout.tsx. */
 export const SPORT_KEY = "sqlsports.sport.v1";
 
@@ -93,11 +127,11 @@ export function sportClaimScript(s: Sport): string {
   return `try{localStorage.setItem(${JSON.stringify(SPORT_KEY)},${JSON.stringify(s)});document.documentElement.setAttribute("data-sport",${JSON.stringify(s)})}catch(e){}`;
 }
 
-/** The sport the browser chose, or null before they've chosen. Safe on the server. */
+/** The sport the browser chose, or null before they've chosen (or when it's locked). Safe on the server. */
 export function readSport(): Sport | null {
   try {
     const v = localStorage.getItem(SPORT_KEY);
-    return isSport(v) ? v : null;
+    return isSportLive(v) ? v : null;
   } catch {
     return null;
   }
@@ -105,6 +139,7 @@ export function readSport(): Sport | null {
 
 /** Remember the choice and put it on <html> so CSS that keys on it updates at once. */
 export function saveSport(s: Sport): void {
+  if (!isSportLive(s)) return;
   try {
     localStorage.setItem(SPORT_KEY, s);
   } catch {

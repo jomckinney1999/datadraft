@@ -198,6 +198,8 @@ Before building the real version, these need real decisions (not made yet):
 
 ## Three sports: MLB and NBA added (decided 2026-12-05, the owner's call)
 
+**Locked since 2026-12-24, the owner's call:** baseball and basketball show on the site greyed out as "Coming soon", and only football can be played. `LIVE_SPORTS` in `lib/sport.ts` opens them again. The rest of this section is the plan they launch on.
+
 **The owner overrode the retention trigger below** (2026-12-05): "add MLB and NBA now, and it's step 1, choose your sport. The marketing is learning code through sports, which has always been the central thesis." What shipped that day:
 
 - **Data, pinned like the NFL's and checked by the verifier.** MLB from Retrosheet's parsed CSVs (`scripts/build-mlb-dataset.mjs`): every regular-season game of 2023–2025 and every 2025 batting and pitching line. Retrosheet's 2026 files weren't published yet; rebuild when they are. NBA from ESPN's box scores as republished by sportsdataverse/hoopR (`scripts/build-nba-dataset.mjs`): every game of 2023-24 to 2025-26 and every 2025-26 regular-season box score. Both are fetched only by a question that uses them.

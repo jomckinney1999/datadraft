@@ -15,6 +15,7 @@
  */
 
 import { EMPTY_PROGRESS, type Progress } from "@/lib/progress";
+import type { Sport } from "@/lib/sport";
 
 const PREFIX = "sqlsports.";
 /** The saved players themselves, never part of a snapshot. */
@@ -133,6 +134,8 @@ export type Persona = {
   name: string;
   who: string;
   tests: string;
+  /** Lives on this sport's site, so it's offered only while that sport is open. */
+  sport?: Sport;
 };
 
 export const PERSONAS: Persona[] = [
@@ -159,12 +162,14 @@ export const PERSONAS: Persona[] = [
     name: "Baseball fan",
     who: "Baseball site, five MLB questions solved.",
     tests: "The MLB site: switcher, daily, warm-up, faces and what's hidden for non-football sports.",
+    sport: "mlb",
   },
   {
     id: "hoops",
     name: "Hoops fan",
     who: "Basketball site, nothing solved yet.",
     tests: "The NBA site from a fresh start, with the sport already chosen.",
+    sport: "nba",
   },
 ];
 

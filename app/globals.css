@@ -4601,6 +4601,79 @@ html[data-sport="nba"] [data-qotd-sport="nba"] {
   }
 }
 
+/* ── A sport that isn't open yet ───────────────────────────────
+   LIVE_SPORTS in lib/sport.ts; components/coming-soon.tsx. Whatever is
+   locked stays on show: drained of colour, under a dark striped pane, with
+   a gold "Coming soon" sticker on top of both. The sport's name sits above
+   the pane too, in grey, so it still reads. */
+.lock-pane {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 9px, rgb(var(--c-night) / 0.4) 9px 18px),
+    rgb(var(--c-night) / 0.4);
+}
+.lock-dim,
+[data-locked] > svg {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+[data-locked] .font-display {
+  position: relative;
+  z-index: 1;
+  color: rgb(var(--c-ink-muted));
+}
+[data-locked] {
+  cursor: not-allowed;
+}
+.sport-tile[data-locked],
+.sport-tile[data-locked]:hover,
+.sport-gate-pick[data-locked]:hover {
+  border-color: rgb(var(--c-panel-border));
+  border-style: dashed;
+  transform: none;
+}
+.soon-tag {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  margin-top: 0.125rem;
+  border: 2px solid rgb(var(--c-night));
+  border-radius: 0.45rem;
+  background: rgb(var(--c-gold));
+  box-shadow: 0 2px 0 rgb(var(--c-night));
+  padding: 0.05rem 0.4rem;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: rgb(var(--c-night));
+  transform: rotate(-3deg);
+}
+.soon-tag svg {
+  width: 0.7em;
+  height: 0.7em;
+}
+/* Three tiles across a 320px phone: the words alone, or the stickers touch. */
+@media (max-width: 359px) {
+  .sport-tile .soon-tag svg {
+    display: none;
+  }
+}
+.soon-tag[data-size="lg"] {
+  gap: 0.5rem;
+  border-width: 3px;
+  border-radius: 0.8rem;
+  box-shadow: 0 5px 0 rgb(var(--c-night));
+  padding: 0.3rem 1rem;
+  font-size: clamp(1.35rem, 6vw, 2.1rem);
+}
+
 /* ── Switching sport: the moment ───────────────────────────────
    components/sport-picker.tsx's SportFx. The tile squashes and springs
    (two keyframe names, alternated by data-fx, so a second switch replays),
@@ -5096,6 +5169,21 @@ html[data-look="minimal"] .sport-tile .font-display {
 html[data-look="minimal"] .sport-tile .font-mono,
 html[data-look="minimal"] .sport-tile svg {
   display: none;
+}
+/* A locked sport in it: the name, then the words, in plain grey. */
+html[data-look="minimal"] .soon-tag {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  color: rgb(var(--c-ink-muted));
+  transform: none;
+}
+html[data-look="minimal"] .lock-pane {
+  background: rgb(var(--c-night) / 0.35);
 }
 html[data-look="minimal"] nav[aria-label="Topics"] {
   flex-wrap: nowrap;

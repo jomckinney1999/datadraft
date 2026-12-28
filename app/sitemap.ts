@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { COURSES } from "@/lib/courses";
 import { INTERVIEW_CASES } from "@/lib/interview-cases";
 import { liveProjects } from "@/lib/projects";
-import { QUESTIONS } from "@/lib/questions";
+import { LIVE_QUESTIONS } from "@/lib/questions";
 import { SITE_URL } from "@/lib/site";
 import { PAYWALL_LIVE } from "@/lib/season-pass";
 import { EXCEL_GUIDE, GUIDES_BASE, PANDAS_GUIDE, PATTERN_GUIDES, TOPIC_GUIDES } from "@/lib/pattern-guides";
@@ -52,6 +52,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...COURSES.filter((c) => c.moduleId).map((c) => at(`/learn/track/${c.moduleId}`, 0.6, "monthly")),
     ...liveProjects().map((p) => at(`/projects/${p.id}`, 0.6, "monthly")),
     ...INTERVIEW_CASES.map((c) => at(`/projects/case/${c.id}`, 0.5, "monthly")),
-    ...QUESTIONS.map((q) => at(`/questions/${q.id}`, 0.6, "monthly")),
+    ...LIVE_QUESTIONS.map((q) => at(`/questions/${q.id}`, 0.6, "monthly")),
   ];
 }

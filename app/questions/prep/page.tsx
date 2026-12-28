@@ -9,7 +9,7 @@ import { pathCatalog } from "@/lib/analyst-path-catalog";
 import { ANALYST_FORMATS, ANALYST_MC } from "@/lib/analyst-screen";
 import { challengeTasks } from "@/lib/data-challenge";
 import { MOCK_FORMATS } from "@/lib/mock-interview";
-import { QUESTIONS } from "@/lib/questions";
+import { liveQuestionsIn } from "@/lib/questions";
 
 export const metadata: Metadata = {
   title: "The analyst path — DataDraft",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const CARD = "surface rounded-2xl border border-panel-border bg-panel";
 
 export default function HiringPrepPage() {
-  const sql = QUESTIONS.filter((q) => q.lang === "sql").length;
+  const sql = liveQuestionsIn("sql").length;
   const tasks = challengeTasks();
   const graded = tasks.filter((t) => t.kind === "sql").length;
   const online = ANALYST_FORMATS.find((f) => f.id === "online");
