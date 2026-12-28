@@ -59,9 +59,9 @@ The live handoff between Claude Code and Grok Build. Put the newest entry first.
 
 ## 2026-12-07 · Claude Code · Stage 5, "Say which lessons actually run"
 
-**Branch:** `claude/confident-noether-f2yndo`, from `main` at `10b5cba`.
+**Branch:** `claude/confident-noether-f2yndo`, from `main` at `f9f7009`.
 
-**What was already on main (owner, `437b666`):** every course in `lib/courses.ts` has `liveCode` and a `runs` line, which `/learn`, the landing page's course rail and each course roadmap all show. `LESSON_ONLY_UNITS` marks views (u20), temp tables (sa-temp), triggers (u21) and indexes (u22) as lessons, and the roadmap shows the note on those units. The verifier's "Catalogue says what runs" stage fails when a course's `liveCode` disagrees with its exercises, or when a lesson-only unit starts grading a CREATE statement. I checked this against the code, and it's right: SQL, Advanced SQL, Python, Stats, Excel and R are live; Tableau, Power BI, Git and AI aren't.
+**What was already on main (owner, `17375cf`):** every course in `lib/courses.ts` has `liveCode` and a `runs` line, which `/learn`, the landing page's course rail and each course roadmap all show. `LESSON_ONLY_UNITS` marks views (u20), temp tables (sa-temp), triggers (u21) and indexes (u22) as lessons, and the roadmap shows the note on those units. The verifier's "Catalogue says what runs" stage fails when a course's `liveCode` disagrees with its exercises, or when a lesson-only unit starts grading a CREATE statement. I checked this against the code, and it's right: SQL, Advanced SQL, Python, Stats, Excel and R are live; Tableau, Power BI, Git and AI aren't.
 
 **What this session changed (copy only, no new content and no logic):**
 
@@ -75,6 +75,6 @@ The live handoff between Claude Code and Grok Build. Put the newest entry first.
 **For the owner to decide (statuses not changed):**
 
 1. Stage 5 looks complete on `main` plus this branch. Whether it's Done is your call.
-2. `main` already has `f6dbb34` (stage 6, skills) and `10b5cba` (stage 7, analyst and engineer orders), which the roadmap lists as Next and Later.
+2. `main` already has `a942541` (stage 6, skills) and `f9f7009` (stage 7, analyst and engineer orders), which the roadmap lists as Next and Later.
 
 **Open, and left out of Stage 5 on purpose:** see `docs/KNOWN_ISSUES.md`.

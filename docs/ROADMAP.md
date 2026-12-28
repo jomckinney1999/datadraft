@@ -1,6 +1,6 @@
 # DataDraft roadmap
 
-The owner's roadmap, as given to Claude Code and Grok Build on 2026-12-07 and sourced from `main` at `0b6b360`. **Statuses updated 2026-12-07** to match the owner's roadmap canvas, which the owner shared: stages 1–12 are Done and 13 is Later. **Only the owner changes a status or a priority.** An AI that thinks a status is wrong says so in `docs/AI_HANDOFF.md` and leaves the status alone. A stage is Done only on the owner's word, with code and tests behind it, never because work on it has started.
+The owner's roadmap, as given to Claude Code and Grok Build on 2026-12-07 and sourced from `main` at `fcd1a67`. **Statuses updated 2026-12-07** to match the owner's roadmap canvas, which the owner shared: stages 1–12 are Done and 13 is Later. **Only the owner changes a status or a priority.** An AI that thinks a status is wrong says so in `docs/AI_HANDOFF.md` and leaves the status alone. A stage is Done only on the owner's word, with code and tests behind it, never because work on it has started.
 
 Redshift and Spark stay on the roadmap, but nothing for them is built until the Season Pass is selling. The same goes for any recurring infrastructure or model cost: say why it's needed now, what it costs, and whether something we already run does the job.
 
@@ -41,4 +41,4 @@ Redshift and Spark stay on the roadmap, but nothing for them is built until the 
 
 ## Where the code stands against this (checked 2026-12-07)
 
-Stages 5–12 were marked Done on the owner's canvas after the owner's commits on `main` (`437b666` for 5, `f6dbb34` for 6, `10b5cba` for 7, `224cd1b` for 8, `b936859` for 9, `8bbe8e1` for 10–12). One caveat for stages 2–3: until 2026-12-07 the attempts column (migration 0010) wasn't in production, so attempts didn't follow the account on the live site. It was applied that day, and the first production sign-in synced attempts (checked in the database).
+Stages 5–12 were marked Done on the owner's canvas after the owner's commits on `main` (`17375cf` for 5, `a942541` for 6, `f9f7009` for 7, `2fcec46` for 8, `78b9d66` for 9, `cbc4f35` for 10–12). One caveat for stages 2–3: until 2026-12-07 the attempts column (migration 0010) wasn't in production, so attempts didn't follow the account on the live site. It was applied that day, and the first production sign-in synced attempts (checked in the database).

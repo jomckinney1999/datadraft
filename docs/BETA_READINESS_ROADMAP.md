@@ -2,7 +2,7 @@
 
 A product-readiness roadmap. It sits beside the curriculum roadmap (`docs/ROADMAP.md`) and doesn't change it. The curriculum roadmap decides what DataDraft teaches. This one decides whether the product is ready for customers.
 
-**Audited 2026-12-07 by Claude Code**, on branch `claude/confident-noether-f2yndo` (main at `8bbe8e1` merged in). Only the owner changes a status or a priority.
+**Audited 2026-12-07 by Claude Code**, on branch `claude/confident-noether-f2yndo` (main at `cbc4f35` merged in). Only the owner changes a status or a priority.
 
 ## How to read the evidence
 
